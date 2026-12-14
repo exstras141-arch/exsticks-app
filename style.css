@@ -137,7 +137,7 @@ code {
 
 /* ------------------------------------------------------------------- run */
 .runrow { display: flex; gap: 10px; margin-top: 14px; }
-.run {
+.runbtn {
   flex: 1;
   padding: 18px;
   border: none;
@@ -150,8 +150,8 @@ code {
   cursor: pointer;
   box-shadow: 0 8px 26px rgba(255, 59, 59, .28);
 }
-.run:active { transform: translateY(1px); }
-.run:disabled {
+.runbtn:active { transform: translateY(1px); }
+.runbtn:disabled {
   background: #2A3442;
   color: var(--dim);
   box-shadow: none;

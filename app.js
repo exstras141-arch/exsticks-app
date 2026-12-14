@@ -236,6 +236,10 @@ function fail(msg) {
 async function refreshRuns() {
   const repo = repoEl.value.trim();
   if (!repo.includes("/")) return;
+  if (!tokenEl.value.trim()) {
+    runsEl.innerHTML = '<div class="runrow muted">paste the GitHub token to see the run history</div>';
+    return;
+  }
   const r = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=8");
   if (r.status === 401 || r.status === 403) {
     runsEl.innerHTML = '<div class="runrow muted">token rejected - fix the token to see runs</div>';
