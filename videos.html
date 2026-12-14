@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ExSticks - Video Vault</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cg stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'%3E%3Ccircle cx='32' cy='15' r='7'/%3E%3Cpath d='M32 22v16M32 38l-9 13M32 38l9 13M34 52h24'/%3E%3C/g%3E%3Ccircle cx='44' cy='44' r='4' fill='%23FF3B3B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero slim">
+  <nav class="nav">
+    <a href="index.html">RUN</a>
+    <a href="videos.html" class="on">VAULT</a>
+    <button id="gearBtn" class="gear" title="setup">&#9881;</button>
+  </nav>
+  <h1>VIDEO <span class="run">VAULT</span></h1>
+  <p class="sub">Every Short ever rendered - cloud or PC - with a button to
+     flag a mistake. Flags become issues; the agent fixes them.</p>
+</header>
+
+<main>
+
+  <section class="card" id="setup" hidden>
+    <h2>Setup <span class="hint">needed only to flag mistakes</span></h2>
+    <label class="fld">
+      <span>GitHub token <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=ExSticks+RUN+web"
+         target="_blank" rel="noopener">create one &#8599;</a></span>
+      <input id="token" type="password" autocomplete="off" spellcheck="false"
+             placeholder="ghp_... (repo + workflow scope)">
+    </label>
+    <p class="sec">Saved only in this browser, sent straight to
+       <code>api.github.com</code>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Every render <button id="refreshBtn" class="ghost">&#8635; refresh</button></h2>
+    <div id="gallery" class="gallery"><div class="muted">loading&hellip;</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Open mistake flags</h2>
+    <div id="flags" class="flags"><div class="muted">loading&hellip;</div></div>
+  </section>
+
+  <section class="links">
+    <a href="index.html">RUN dashboard</a>
+    <a href="https://www.youtube.com/@exsticks2.0" target="_blank" rel="noopener">@exsticks2.0</a>
+    <a href="https://github.com/exstras141-arch/exsticks-app" target="_blank" rel="noopener">Source</a>
+  </section>
+
+</main>
+
+<!-- player + flag modal -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="mTitle" class="mtitle"></span>
+      <button id="mClose" class="ghost">&#10005;</button>
+    </div>
+    <video id="mVideo" controls playsinline preload="metadata"></video>
+    <div id="mMeta" class="mmeta"></div>
+
+    <div class="flagform">
+      <div class="flagrow">
+        <label>at <input id="fTime" type="text" placeholder="0.0s" readonly></label>
+        <label>category
+          <select id="fCat">
+            <option>caption</option>
+            <option>motion</option>
+            <option>audio</option>
+            <option>pacing</option>
+            <option>style</option>
+            <option>idea</option>
+            <option>other</option>
+          </select>
+        </label>
+      </div>
+      <textarea id="fNote" rows="2" placeholder="what is wrong? (be specific - the agent fixes it)"></textarea>
+      <button id="fSend" class="runbtn small">&#9873; Flag this mistake</button>
+      <div id="fMsg" class="muted"></div>
+    </div>
+  </div>
+</div>
+
+<footer>ExSticks RUN &mdash; video vault</footer>
+<script src="videos.js"></script>
+</body>
+</html>

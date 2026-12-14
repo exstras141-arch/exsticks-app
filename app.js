@@ -57,6 +57,7 @@ function setRunning(v) {
   runBtn.disabled = v;
   runBtn.textContent = v ? "RUNNING..." : "RUN";
   cancelBtn.hidden = !(v && activeRunId);
+  pollProgress();          // pick up fresh progress the moment RUN fires
 }
 
 /* ---------------------------------------------------------------- chips */
@@ -286,16 +287,94 @@ async function refreshRuns() {
   }
 }
 
+/* ------------------------------------------------------------- progress */
+const PROGRESS_REPO = "exstras141-arch/exsticks-app";
+let progTimer = null;
+
+async function fetchProgress() {
+  const r = await gh("GET", "/repos/" + PROGRESS_REPO +
+                           "/contents/state/progress.json");
+  if (r.status === 200 && r.data && r.data.content) {
+    try {
+      return JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+    } catch (e) { /* corrupt - ignore */ }
+  }
+  return null;
+}
+
+/** Coarse fallback: completed job steps of the active cloud run. */
+async function cloudStepProgress() {
+  const repo = repoEl.value.trim();
+  if (!repo.includes("/")) return null;
+  const runs = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=6");
+  if (runs.status !== 200) return null;
+  const run = ((runs.data && runs.data.workflow_runs) || []).find(
+    (r) => r.status !== "completed" && r.event === "workflow_dispatch");
+  if (!run) return null;
+  const jobs = await gh("GET", "/repos/" + repo + "/actions/runs/" +
+                               run.id + "/jobs");
+  if (jobs.status !== 200 || !jobs.data || !jobs.data.jobs) return null;
+  const steps = jobs.data.jobs[0].steps || [];
+  const done = steps.filter((s) => s.status === "completed").length;
+  const cur = steps.find((s) => s.status === "in_progress");
+  return {
+    phase: "cloud run",
+    pct: steps.length ? Math.round((done / steps.length) * 100) : 0,
+    detail: "run #" + run.run_number + (cur ? " - " + cur.name : ""),
+    source: "actions",
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function renderProgress(p) {
+  if (!p) return;
+  const age = (Date.now() - Date.parse(p.updated_at || 0)) / 1000;
+  const live = age < 180;
+  const pct = Math.max(0, Math.min(100, Number(p.pct) || 0));
+  $("progPhase").textContent = (p.phase || "?") +
+    (p.source ? " - " + p.source : "");
+  $("progPct").textContent = pct + "%";
+  const fill = $("progFill");
+  fill.style.width = pct + "%";
+  fill.classList.toggle("stale", !live);
+  const when = age < 90 ? Math.max(1, Math.round(age)) + "s ago"
+                        : Math.round(age / 60) + "m ago";
+  $("progDetail").textContent = (p.detail || "") +
+    (live ? " - updated " + when : " - last update " + when);
+}
+
+async function pollProgress() {
+  clearTimeout(progTimer);
+  let p = await fetchProgress();
+  const age = p ? (Date.now() - Date.parse(p.updated_at || 0)) / 1000 : 1e9;
+  if (age > 60 && running) {
+    const s = await cloudStepProgress();
+    if (s) p = s;
+  }
+  renderProgress(p);
+  progTimer = setTimeout(pollProgress, document.hidden ? 60000
+                        : running ? 4000 : 20000);
+}
+
 /* ------------------------------------------------------------------ init */
 function init() {
   loadPrefs();
   buildChips();
+  // the setup bar stays hidden on the finished site once configured
+  $("setup").hidden = !!tokenEl.value.trim();
+  $("gearBtn").addEventListener("click", () => {
+    $("setup").hidden = !$("setup").hidden;
+    if (!$("setup").hidden) tokenEl.focus();
+  });
   runBtn.addEventListener("click", startRun);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
-  tokenEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
+  tokenEl.addEventListener("change", () => {
+    savePrefs(); refreshRuns(); pollProgress();
+  });
   refreshRuns();
+  pollProgress();
 }
 
 init();

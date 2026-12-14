@@ -10,11 +10,16 @@
 <meta name="description" content="ExSticks RUN - one tap to render and schedule the daily Short from your phone.">
 <title>ExSticks RUN</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cg stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'%3E%3Ccircle cx='32' cy='15' r='7'/%3E%3Cpath d='M32 22v16M32 38l-9 13M32 38l9 13M20 28h24'/%3E%3C/g%3E%3Ccircle cx='44' cy='44' r='4' fill='%23FF3B3B'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=2ea9d52e">
+<link rel="stylesheet" href="style.css?v=b6085d9c">
 </head>
 <body>
 
 <header class="hero">
+  <nav class="nav">
+    <a href="index.html" class="on">RUN</a>
+    <a href="videos.html">VAULT</a>
+    <button id="gearBtn" class="gear" title="setup">&#9881;</button>
+  </nav>
   <div class="hero-art" aria-hidden="true">
     <svg viewBox="0 0 120 120" width="72" height="72">
       <g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none">
@@ -57,6 +62,15 @@
       <button class="chip wf" data-wf="build-apk.yml">build APK</button>
     </div>
 
+    <div class="progress" id="progress">
+      <div class="prow">
+        <span id="progPhase" class="pphase">idle</span>
+        <span id="progPct" class="ppct">0%</span>
+      </div>
+      <div class="pbar"><div class="pfill" id="progFill"></div></div>
+      <div class="pdetail" id="progDetail">no render yet today</div>
+    </div>
+
     <div class="runrow">
       <button id="runBtn" class="runbtn">RUN</button>
       <button id="cancelBtn" class="cancel" hidden>&#9632; cancel run</button>
@@ -80,6 +94,6 @@
 </main>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=2ea9d52e"></script>
+<script src="app.js?v=b6085d9c"></script>
 </body>
 </html>
