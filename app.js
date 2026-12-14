@@ -1,0 +1,297 @@
+/* ExSticks RUN - web edition.
+ *
+ * Same remote control as the Android app: POST a workflow_dispatch to
+ * pipeline.yml, then poll /actions/runs until the run finishes.  Everything
+ * runs in this browser straight against api.github.com - no server, no
+ * secrets in the page.  The pipeline itself checks the channel before it
+ * touches YouTube, so nothing here can double-post.
+ */
+"use strict";
+
+const API = "https://api.github.com";
+const PIPELINE = "pipeline.yml";
+const ACTIONS = ["all", "fallback", "render", "post", "verify", "learn", "analytics"];
+const POLL_MS = 5000;
+const MAX_POLLS = 180; // 15 minutes, same as the app
+
+const $ = (id) => document.getElementById(id);
+const repoEl = $("repo");
+const tokenEl = $("token");
+const runBtn = $("runBtn");
+const cancelBtn = $("cancelBtn");
+const statusEl = $("status");
+const logEl = $("log");
+const runsEl = $("runs");
+const chipsEl = $("chips");
+
+let action = "all";
+let workflow = PIPELINE;
+let running = false;
+let pollTimer = null;
+let activeRunId = null;
+
+/* ------------------------------------------------------------- storage */
+function loadPrefs() {
+  repoEl.value = localStorage.getItem("mf_repo") || "exstras141-arch/mindframe-studio";
+  tokenEl.value = localStorage.getItem("mf_token") || "";
+}
+
+function savePrefs() {
+  localStorage.setItem("mf_repo", repoEl.value.trim());
+  localStorage.setItem("mf_token", tokenEl.value.trim());
+}
+
+/* --------------------------------------------------------------- chrome */
+function setStatus(text, kind) {
+  statusEl.textContent = text;
+  statusEl.className = "status " + (kind || "idle");
+}
+
+function log(text) {
+  logEl.textContent += text;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function setRunning(v) {
+  running = v;
+  runBtn.disabled = v;
+  runBtn.textContent = v ? "RUNNING..." : "RUN";
+  cancelBtn.hidden = !(v && activeRunId);
+}
+
+/* ---------------------------------------------------------------- chips */
+function buildChips() {
+  for (const a of ACTIONS) {
+    const b = document.createElement("button");
+    b.className = "chip" + (a === action ? " on" : "");
+    b.dataset.action = a;
+    b.textContent = a;
+    b.addEventListener("click", () => {
+      action = a;
+      for (const c of chipsEl.children) c.classList.toggle("on", c.dataset.action === a);
+    });
+    chipsEl.appendChild(b);
+  }
+  for (const b of $("wfchips").children) {
+    b.addEventListener("click", () => {
+      workflow = b.dataset.wf;
+      for (const c of $("wfchips").children) c.classList.toggle("on", c === b);
+    });
+  }
+}
+
+/* ----------------------------------------------------------- github api */
+async function gh(method, path, body) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const tok = tokenEl.value.trim();
+  if (tok) headers.Authorization = "Bearer " + tok;
+  const init = { method, headers };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(body);
+  }
+  let res;
+  try {
+    res = await fetch(API + path, init);
+  } catch (e) {
+    return { status: 0, data: null, error: String(e) };
+  }
+  let data = null;
+  const text = await res.text();
+  if (text) {
+    try { data = JSON.parse(text); } catch (e) { data = { raw: text.slice(0, 400) }; }
+  }
+  return { status: res.status, data };
+}
+
+/* ------------------------------------------------------------------ run */
+async function startRun() {
+  if (running) return;
+  const repo = repoEl.value.trim();
+  const token = tokenEl.value.trim();
+
+  if (!repo.includes("/") || repo.includes(" ")) {
+    setStatus("Set the repository first, e.g. exstras141-arch/mindframe-studio", "err");
+    return;
+  }
+  if (!token) {
+    setStatus("Paste a GitHub token first (repo + workflow scope)", "err");
+    return;
+  }
+  savePrefs();
+
+  activeRunId = null;
+  setRunning(true);
+  logEl.textContent = "";
+  setStatus("dispatching action=" + action + " ...", "busy");
+  log("POST .../actions/workflows/" + workflow + "/dispatches  {" + action + "}\n");
+
+  const since = Date.now() - 60000;
+  const body = workflow === PIPELINE
+    ? { ref: "main", inputs: { action: action } }
+    : { ref: "main" };
+
+  const r = await gh("POST", "/repos/" + repo + "/actions/workflows/" + workflow + "/dispatches", body);
+
+  if (r.status === 204) {
+    setStatus("queued - waiting for a runner ...", "busy");
+    log("204 accepted - the cloud is on it\n");
+    await refreshRuns();
+    watch(repo, since, 0);
+  } else if (r.status === 404) {
+    fail("404 - repository or workflow not found. Check owner/repo and that " +
+         ".github/workflows/" + workflow + " is pushed.");
+  } else if (r.status === 401 || r.status === 403) {
+    fail(r.status + " - token rejected. Use a token with repo scope and Actions: write.");
+  } else if (r.status === 0) {
+    fail("network error: " + (r.error || "blocked") +
+         " - check your connection (and that api.github.com is reachable).");
+  } else {
+    fail("HTTP " + r.status + ": " + JSON.stringify(r.data || {}).slice(0, 300));
+  }
+}
+
+/** Poll the workflow run until it completes (or we time out). */
+async function watch(repo, since, polls) {
+  if (pollTimer) clearTimeout(pollTimer);
+  if (polls >= MAX_POLLS) {
+    setRunning(false);
+    setStatus("still running - open the run on GitHub for live logs", "busy");
+    log("\ntimed out after 15 min (the render can take longer)\n");
+    refreshRuns();
+    return;
+  }
+
+  const g = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=20");
+  if (g.status !== 200) {
+    log("status query HTTP " + g.status + "\n");
+  } else {
+    const run = findRun(g.data, since);
+    if (!run) {
+      setStatus("waiting for the runner to pick it up ...", "busy");
+    } else {
+      activeRunId = run.id;
+      cancelBtn.hidden = !running;
+      const line = "run #" + run.run_number + " " + run.status +
+        (run.conclusion ? " / " + run.conclusion : "");
+      if (statusEl.textContent.indexOf(line) === -1) log(line + "\n");
+
+      if (run.status === "completed") {
+        setRunning(false);
+        activeRunId = null;
+        if (run.conclusion === "success") {
+          setStatus("DONE - the pipeline finished", "ok");
+          log("\nSUCCESS\n" + run.html_url + "\n");
+        } else {
+          setStatus("FAILED (" + run.conclusion + ") - see the log", "err");
+          log("\n" + String(run.conclusion).toUpperCase() + "\n" + run.html_url + "\n");
+        }
+        refreshRuns();
+        return;
+      }
+      setStatus("running: " + run.status + " ...", "busy");
+      refreshRuns();
+    }
+  }
+
+  pollTimer = setTimeout(() => watch(repo, since, polls + 1), POLL_MS);
+}
+
+function findRun(data, since) {
+  const runs = (data && data.workflow_runs) || [];
+  for (const r of runs) {
+    if (r.event !== "workflow_dispatch") continue;
+    if (Date.parse(r.created_at) >= since) return r;
+  }
+  return null;
+}
+
+async function cancelRun() {
+  const repo = repoEl.value.trim();
+  if (!activeRunId) return;
+  setStatus("cancelling run #" + activeRunId + " ...", "busy");
+  const r = await gh("DELETE", "/repos/" + repo + "/actions/runs/" + activeRunId);
+  if (r.status === 204) {
+    log("cancel requested\n");
+    setRunning(false);
+    activeRunId = null;
+    setStatus("run cancelled", "ok");
+  } else {
+    fail("cancel failed - HTTP " + r.status);
+  }
+  refreshRuns();
+}
+
+function fail(msg) {
+  setRunning(false);
+  activeRunId = null;
+  setStatus("FAILED: " + msg, "err");
+  log("\n" + msg + "\n");
+}
+
+/* ----------------------------------------------------------- run history */
+async function refreshRuns() {
+  const repo = repoEl.value.trim();
+  if (!repo.includes("/")) return;
+  const r = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=8");
+  if (r.status === 401 || r.status === 403) {
+    runsEl.innerHTML = '<div class="runrow muted">token rejected - fix the token to see runs</div>';
+    return;
+  }
+  if (r.status !== 200) {
+    runsEl.innerHTML = '<div class="runrow muted">HTTP ' + r.status + " loading runs failed</div>";
+    return;
+  }
+  const runs = (r.data && r.data.workflow_runs) || [];
+  if (!runs.length) {
+    runsEl.innerHTML = '<div class="runrow muted">no runs yet</div>';
+    return;
+  }
+  runsEl.innerHTML = "";
+  for (const run of runs) {
+    const item = document.createElement("div");
+    item.className = "runitem";
+
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = "#" + run.run_number;
+
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = run.name + " - " +
+      new Date(run.created_at).toLocaleString([], {
+        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+      });
+
+    const badge = document.createElement("span");
+    const st = run.status === "completed" ? run.conclusion : run.status;
+    badge.className = "badge " + (st || "");
+    badge.textContent = st || run.status;
+
+    const link = document.createElement("a");
+    link.href = run.html_url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "logs \u2197";
+
+    item.append(num, name, badge, link);
+    runsEl.appendChild(item);
+  }
+}
+
+/* ------------------------------------------------------------------ init */
+function init() {
+  loadPrefs();
+  buildChips();
+  runBtn.addEventListener("click", startRun);
+  cancelBtn.addEventListener("click", cancelRun);
+  $("refreshBtn").addEventListener("click", refreshRuns);
+  repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
+  tokenEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
+  refreshRuns();
+}
+
+init();

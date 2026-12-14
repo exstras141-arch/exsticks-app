@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="ExSticks RUN - one tap to render and schedule the daily Short from your phone.">
+<title>ExSticks RUN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cg stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'%3E%3Ccircle cx='32' cy='15' r='7'/%3E%3Cpath d='M32 22v16M32 38l-9 13M32 38l9 13M20 28h24'/%3E%3C/g%3E%3Ccircle cx='44' cy='44' r='4' fill='%23FF3B3B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 120 120" width="72" height="72">
+      <g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none">
+        <circle cx="60" cy="24" r="13"/>
+        <path d="M60 37v34M60 71L38 104M60 71l22 33M34 52h52"/>
+      </g>
+      <circle cx="93" cy="88" r="7" fill="#FF3B3B"/>
+    </svg>
+  </div>
+  <h1>EXSTICKS <span class="dot">&middot;</span> MindFrame <span class="run">RUN</span></h1>
+  <p class="sub">One tap: the cloud renders and posts today&rsquo;s Short at <b>11 PM IST</b> &mdash;
+     even if your PC is off. Nothing double-posts: the workflow checks the channel first.</p>
+</header>
+
+<main>
+
+  <section class="card" id="setup">
+    <h2>Setup <span class="hint">once &mdash; saved only in this browser</span></h2>
+    <label class="fld">
+      <span>Repository</span>
+      <input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="owner/repo">
+    </label>
+    <label class="fld">
+      <span>GitHub token <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=ExSticks+RUN+web"
+         target="_blank" rel="noopener">create one &#8599;</a></span>
+      <input id="token" type="password" autocomplete="off" spellcheck="false"
+             placeholder="ghp_... (repo + workflow scope)">
+    </label>
+    <p class="sec">Your token never leaves this device except as an
+       <code>Authorization</code> header straight to <code>api.github.com</code>.
+       There is no server in the middle.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pick an action</h2>
+    <div class="chips" id="chips"></div>
+    <div class="chips subchips" id="wfchips">
+      <button class="chip wf on" data-wf="pipeline.yml">pipeline</button>
+      <button class="chip wf" data-wf="build-apk.yml">build APK</button>
+    </div>
+
+    <div class="runrow">
+      <button id="runBtn" class="run">RUN</button>
+      <button id="cancelBtn" class="cancel" hidden>&#9632; cancel run</button>
+    </div>
+
+    <div id="status" class="status idle">idle &mdash; set the repo + token, pick an action, hit RUN</div>
+    <pre id="log" class="log" aria-live="polite"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Recent runs <button id="refreshBtn" class="ghost">&#8635; refresh</button></h2>
+    <div id="runs" class="runs"><div class="runrow muted">loading&hellip;</div></div>
+  </section>
+
+  <section class="links">
+    <a href="https://github.com/exstras141-arch/exsticks-app/releases/latest/download/ExSticks-RUN-v1.0.apk">Download the APK</a>
+    <a href="https://www.youtube.com/@exsticks2.0" target="_blank" rel="noopener">@exsticks2.0</a>
+    <a href="https://github.com/exstras141-arch/exsticks-app" target="_blank" rel="noopener">Source</a>
+  </section>
+
+</main>
+
+<footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
+<script src="app.js"></script>
+</body>
+</html>
