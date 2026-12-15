@@ -331,6 +331,70 @@ footer {
   color: var(--dimmer);
 }
 
+/* ------------------------------------------------------------ automation */
+.auto {
+  margin-top: 12px;
+  padding: 13px 15px;
+  background: #0C1219;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.autolabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--dimmer);
+}
+.autostate {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  line-height: 1.25;
+  color: var(--dim);
+}
+.autostate.on  { color: #5FE39B; }
+.autostate.off { color: #FF6B6B; }
+.autodetail {
+  font: 11.5px ui-monospace, Consolas, monospace;
+  color: var(--dimmer);
+  margin-top: 2px;
+}
+.toggle {
+  flex: none;
+  width: 62px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #2A1A1D;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+  padding: 0;
+}
+.toggle .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FF6B6B;
+  transition: left .2s, background .2s;
+}
+.toggle.on {
+  background: #123324;
+  border-color: #2c8f5f;
+}
+.toggle.on .knob {
+  left: 33px;
+  background: #5FE39B;
+}
+.toggle:disabled { opacity: .5; cursor: wait; }
+
 /* -------------------------------------------------------------- gallery */
 .gallery {
   display: grid;

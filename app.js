@@ -287,6 +287,84 @@ async function refreshRuns() {
   }
 }
 
+/* ----------------------------------------------------------- automation */
+const AUTOMATION_RAW = "https://raw.githubusercontent.com/"
+  + "exstras141-arch/exsticks-app/main/state/automation.json";
+const APP_CONTENTS = "/repos/exstras141-arch/exsticks-app"
+  + "/contents/state/automation.json";
+let autoState = null;
+
+function renderAutomation(d) {
+  autoState = d;
+  const on = d.active !== false;
+  const st = $("autoState");
+  st.textContent = on ? "ACTIVE" : "PAUSED";
+  st.className = "autostate " + (on ? "on" : "off");
+  const btn = $("autoBtn");
+  btn.setAttribute("aria-pressed", String(on));
+  btn.classList.toggle("on", on);
+  let detail = on
+    ? "runs daily: render 17:00 \u00b7 upload 21:00 \u00b7 public 23:00 IST"
+    : "paused \u2014 nothing will render or post until you resume";
+  if (d.updated_at) {
+    detail += " \u00b7 set " + String(d.updated_at).slice(0, 16)
+      .replace("T", " ");
+  }
+  $("autoDetail").textContent = detail;
+}
+
+async function fetchAutomation() {
+  try {
+    const r = await fetch(AUTOMATION_RAW + "?ts=" + Date.now(),
+                          { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    renderAutomation(await r.json());
+  } catch (e) {
+    $("autoState").textContent = "UNKNOWN";
+    $("autoState").className = "autostate";
+    $("autoDetail").textContent = "cannot read the switch (" + e.message
+      + ") - pipeline keeps running on its last state";
+  }
+}
+
+async function toggleAutomation() {
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) {
+    $("setup").hidden = false;
+    tokenEl.focus();
+    return;
+  }
+  const cur = autoState ? autoState.active !== false : true;
+  const next = !cur;
+  const ok = confirm(next
+    ? "Resume the daily automation? Renders, uploads and publishing turn back on."
+    : "Pause the daily automation? Nothing will render, upload or publish until you resume.");
+  if (!ok) return;
+  $("autoBtn").disabled = true;
+  const r0 = await gh("GET", APP_CONTENTS);
+  const body = {
+    message: "automation " + (next ? "on" : "off") + " (website toggle)",
+    content: btoa(JSON.stringify({
+      active: next,
+      updated_at: new Date().toISOString(),
+      by: "website",
+    }, null, 2)),
+  };
+  if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
+  const r = await gh("PUT", APP_CONTENTS, body);
+  $("autoBtn").disabled = false;
+  if (r.status === 200 || r.status === 201) {
+    renderAutomation({ active: next,
+                       updated_at: new Date().toISOString(),
+                       by: "website" });
+  } else if (r.status === 401 || r.status === 403) {
+    alert("token rejected - check the scope (repo+workflow)");
+  } else {
+    alert("could not save the switch: HTTP " + r.status);
+    fetchAutomation();
+  }
+}
+
 /* ------------------------------------------------------------- progress */
 const PROGRESS_REPO = "exstras141-arch/exsticks-app";
 let progTimer = null;
@@ -366,6 +444,9 @@ function init() {
     $("setup").hidden = !$("setup").hidden;
     if (!$("setup").hidden) tokenEl.focus();
   });
+  $("autoBtn").addEventListener("click", toggleAutomation);
+  fetchAutomation();
+  setInterval(fetchAutomation, 60000);
   runBtn.addEventListener("click", startRun);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
