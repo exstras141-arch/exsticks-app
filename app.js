@@ -314,17 +314,33 @@ function renderAutomation(d) {
 }
 
 async function fetchAutomation() {
-  try {
-    const r = await fetch(AUTOMATION_RAW + "?ts=" + Date.now(),
-                          { cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    renderAutomation(await r.json());
-  } catch (e) {
-    $("autoState").textContent = "UNKNOWN";
-    $("autoState").className = "autostate";
-    $("autoDetail").textContent = "cannot read the switch (" + e.message
-      + ") - pipeline keeps running on its last state";
+  // the contents API first - it is strongly consistent, while the raw
+  // CDN can serve a stale copy for ~5 minutes after a toggle
+  let d = null;
+  const tok = (tokenEl.value || "").trim();
+  if (tok) {
+    const r = await gh("GET", APP_CONTENTS);
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        d = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+      } catch (e) { /* corrupt - fall through to raw */ }
+    }
   }
+  if (!d) {
+    try {
+      const r = await fetch(AUTOMATION_RAW + "?ts=" + Date.now(),
+                            { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      d = await r.json();
+    } catch (e) {
+      $("autoState").textContent = "UNKNOWN";
+      $("autoState").className = "autostate";
+      $("autoDetail").textContent = "cannot read the switch (" + e.message
+        + ") - pipeline keeps running on its last state";
+      return;
+    }
+  }
+  renderAutomation(d);
 }
 
 async function toggleAutomation() {
