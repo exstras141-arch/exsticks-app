@@ -1,8 +1,8 @@
 {
- "phase": "done",
- "pct": 100.0,
- "detail": "video.mp4 ready",
+ "phase": "hold",
+ "pct": 0.0,
+ "detail": "ON HOLD - waiting for approval to post",
  "source": "local",
  "date": "2026-12-15",
- "updated_at": "2026-12-15T04:49:54+00:00"
+ "updated_at": "2026-12-15T05:31:51+00:00"
 }
