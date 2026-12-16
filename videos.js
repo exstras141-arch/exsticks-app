@@ -213,7 +213,12 @@ function renderGallery() {
     card.innerHTML =
       '<div class="vthumb" data-date="' + e.date + '">'
       + (e.thumb ? '<img loading="lazy" src="' + e.thumb + '" alt=""'
-                 + ' onerror="this.remove()">'   // deleted YT video: no thumb
+                 // deleted YT video: img.youtube answers 404 but still
+                 // sends a decodable 120px gray box (a real hqdefault is
+                 // 480px), so neither handler alone is enough - drop any
+                 // thumb that decodes below the real size
+                 + ' onload="if(this.naturalWidth<480)this.remove()"'
+                 + ' onerror="this.remove()">'
                  : '<div class="vthumb-empty">&#9654;</div>')
       + (e.video ? '<span class="vplay">&#9654;</span>' : "")
       + (flagN ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
