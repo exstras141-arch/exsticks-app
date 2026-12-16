@@ -467,6 +467,60 @@ footer {
 .badge.src-cloud { color: #9FD3FF; border-color: #2c5f8f; }
 .badge.src-local { color: #C6B4FF; border-color: #4b3f7a; }
 .badge.src-archive { color: var(--dim); }
+.badge.ig { color: #FF7BE5; border-color: #7a2f66; }
+
+/* ------------------------------------------- segments + live view counts */
+.segs { display: flex; gap: 8px; margin-bottom: 8px; }
+.seg {
+  flex: 1;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dim);
+  background: #0C1219;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.seg:hover { color: var(--text); border-color: #2c5f8f; }
+.seg.on {
+  color: #fff;
+  background: #14202c;
+  border-color: var(--red);
+  box-shadow: inset 0 -2px 0 var(--red);
+}
+.seg-n { font-weight: 500; color: var(--dimmer); font-size: 12px; }
+.seg.on .seg-n { color: #9FD3FF; }
+.counts-when { font-size: 11.5px; margin: 0 0 10px; }
+
+.vviews {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vw {
+  font-size: 11.5px;
+  color: var(--dim);
+  background: #101823;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.vw b {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.vw.yt b { color: #FF6B6B; }
+.vw.ig b { color: #FF7BE5; }
+.vw.none {
+  color: var(--dimmer);
+  border-style: dashed;
+  background: transparent;
+}
 
 /* ---------------------------------------------------------------- flags */
 .flags { display: flex; flex-direction: column; gap: 7px; }

@@ -12,7 +12,13 @@ const STUDIO = "exstras141-arch/mindframe-studio";
 const INDEX_REPO = "exstras141-arch/exsticks-app";
 
 const $ = (id) => document.getElementById(id);
+const COUNTS_URL = "https://raw.githubusercontent.com/exstras141-arch/"
+  + "exsticks-app/main/counts.json";
+const COUNTS_MS = 60000;          // browser refreshes every minute
 let entries = [];
+let counts = null;                // {youtube:{id:{views,likes}}, instagram:{...}}
+let countsUpdated = "";
+let segment = localStorage.getItem("mf_seg") || "youtube";
 let openFlags = [];
 let current = null;
 
@@ -78,19 +84,115 @@ function statusBadge(e) {
   return '<span class="badge">' + (e.status || "rendered") + "</span>";
 }
 
+function igBadge(e) {
+  if (!e.instagram) return "";
+  return '<a class="badge ig" target="_blank" rel="noopener" href="'
+    + (e.ig_url || "https://www.instagram.com/reel/" + e.instagram + "/")
+    + '">reel &#8599;</a>';
+}
+
 function sourceBadge(e) {
   const s = e.source === "cloud" ? "cloud" : e.source === "archive" ? "youtube" : "pc";
   return '<span class="badge src-' + (e.source || "local") + '">' + s + "</span>";
 }
 
+/* -------------------------------------------------------- live counts */
+function fmt(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K";
+  return String(n);
+}
+
+/* Under every card: the live view count for that platform, straight from
+ * counts.json (refreshed by the automation every 30 minutes). */
+function viewsHtml(e) {
+  const yt = e.youtube && counts && counts.youtube
+    ? counts.youtube[e.youtube] : null;
+  const ig = e.instagram && counts && counts.instagram
+    ? counts.instagram[e.instagram] : null;
+  const gone = e.youtube && counts && counts.missing
+    && counts.missing.indexOf(e.youtube) >= 0;
+  const out = [];
+  if (yt) out.push('<span class="vw yt">&#9654; <b>' + fmt(yt.views)
+    + "</b> views</span>");
+  if (ig) out.push('<span class="vw ig">&#128247; <b>' + fmt(ig.views)
+    + "</b> views</span>");
+  if (!out.length) {
+    if (gone) return '<span class="vw none">video unavailable</span>';
+    return '<span class="vw none">'
+      + (e.status === "published" ? "views syncing&hellip;" : "not posted yet")
+      + "</span>";
+  }
+  return out.join("");
+}
+
+async function loadCounts() {
+  let data = null;
+  try {
+    // raw.githubusercontent is rate-limit free; the ?v= busts its CDN cache
+    const r = await fetch(COUNTS_URL + "?v=" + Date.now(),
+                          { cache: "no-store" });
+    if (r.ok) data = await r.json();
+  } catch (e) { data = null; }
+  if (!data || !data.youtube) {
+    // strong fallback: the contents API (consistent, but metered)
+    const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/counts.json");
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        data = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+      } catch (e) { data = null; }
+    }
+  }
+  if (!data) return;
+  const fresh = data.updated || "";
+  if (counts && fresh && fresh === countsUpdated) return;   // nothing new
+  counts = data;
+  countsUpdated = fresh;
+  const when = $("countsWhen");
+  if (when) {
+    when.textContent = fresh
+      ? "live counts - updated " + fresh.replace("T", " ").slice(0, 16) + " UTC"
+        + " (auto-refresh every 30 min)"
+      : "live counts";
+  }
+  renderGallery();
+}
+
+/* ------------------------------------------------------------ segments */
+function segCount(seg) {
+  return entries.filter((e) => (seg === "instagram" ? !!e.instagram : true)
+  ).length;
+}
+
+function renderSegs() {
+  const yt = $("segYtN"), ig = $("segIgN");
+  if (yt) yt.textContent = "(" + segCount("youtube") + ")";
+  if (ig) ig.textContent = "(" + segCount("instagram") + ")";
+  for (const b of document.querySelectorAll(".seg")) {
+    b.classList.toggle("on", b.dataset.seg === segment);
+    b.setAttribute("aria-selected", b.dataset.seg === segment ? "true" : "false");
+  }
+}
+
+function inSegment(e) {
+  // every Short lands on YouTube; Instagram only gets the posted Reels
+  return segment === "instagram" ? !!e.instagram : true;
+}
+
 function renderGallery() {
   const g = $("gallery");
-  if (!entries.length) {
-    g.innerHTML = '<div class="muted">no renders yet</div>';
+  renderSegs();
+  const shown = entries.filter(inSegment);
+  if (!shown.length) {
+    g.innerHTML = segment === "instagram"
+      ? '<div class="muted">no Reels posted yet - the first one lands at '
+        + "23:00 with the YouTube publish</div>"
+      : '<div class="muted">no renders yet</div>';
     return;
   }
   g.innerHTML = "";
-  for (const e of entries) {
+  for (const e of shown) {
     const card = document.createElement("div");
     card.className = "vcard";
     const flagN = openFlags.filter((f) => f.date === e.date).length;
@@ -103,8 +205,9 @@ function renderGallery() {
       + "</div>"
       + '<div class="vinfo">'
       + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
-      + statusBadge(e) + "</div>"
+      + statusBadge(e) + igBadge(e) + "</div>"
       + '<div class="vtitle">' + escapeHtml(e.title || "Short") + "</div>"
+      + '<div class="vviews">' + viewsHtml(e) + "</div>"
       + "</div>";
     const thumb = card.querySelector(".vthumb");
     thumb.addEventListener("click", () => openPlayer(e));
@@ -118,23 +221,46 @@ function escapeHtml(s) {
   }[c]));
 }
 
+function platformMeta(e) {
+  const bits = [];
+  const yt = e.youtube && counts && counts.youtube
+    ? counts.youtube[e.youtube] : null;
+  const ig = e.instagram && counts && counts.instagram
+    ? counts.instagram[e.instagram] : null;
+  if (yt) bits.push("YouTube: " + fmt(yt.views) + " views / "
+    + fmt(yt.likes) + " likes");
+  if (ig) bits.push("Instagram: " + fmt(ig.views) + " views / "
+    + fmt(ig.likes) + " likes");
+  if (e.instagram) {
+    bits.push('<a class="badge ig" target="_blank" rel="noopener" href="'
+      + (e.ig_url || "https://www.instagram.com/reel/" + e.instagram + "/")
+      + '">open Reel &#8599;</a>');
+  }
+  return bits.length ? bits.join(" &middot; ") : "";
+}
+
 /* -------------------------------------------------------------- player */
 function openPlayer(e) {
   current = e;
   $("mTitle").textContent = e.date + " - " + (e.title || "Short");
   const v = $("mVideo");
+  const live = platformMeta(e);
   if (e.video) {
     v.src = e.video;
     v.hidden = false;
-    $("mMeta").innerHTML = sourceBadge(e) + " " + statusBadge(e)
-      + (e.size ? " <span class='muted'>" + (e.size / 1e6).toFixed(1) + " MB</span>" : "");
+    $("mMeta").innerHTML = sourceBadge(e) + " " + statusBadge(e) + " "
+      + igBadge(e)
+      + (e.size ? " <span class='muted'>" + (e.size / 1e6).toFixed(1)
+        + " MB</span>" : "")
+      + (live ? "<br>" + live : "");
   } else {
     // archive entries only survive on YouTube
     v.removeAttribute("src");
     v.hidden = true;
-    $("mMeta").innerHTML = statusBadge(e)
+    $("mMeta").innerHTML = statusBadge(e) + " " + igBadge(e)
       + ' <a class="badge success" target="_blank" rel="noopener" href="https://youtu.be/'
-      + (e.youtube || "") + '">watch on YouTube &#8599;</a>';
+      + (e.youtube || "") + '">watch on YouTube &#8599;</a>'
+      + (live ? "<br>" + live : "");
   }
   $("fTime").value = "";
   $("fNote").value = "";
@@ -268,8 +394,20 @@ function init() {
   $("mVideo").addEventListener("timeupdate", () => {
     $("fTime").value = $("mVideo").currentTime.toFixed(1) + "s";
   });
+  // YouTube / Instagram segments
+  for (const b of document.querySelectorAll(".seg")) {
+    b.addEventListener("click", () => {
+      segment = b.dataset.seg;
+      localStorage.setItem("mf_seg", segment);
+      renderGallery();
+    });
+  }
   loadIndex();
   loadFlags();
+  loadCounts();
+  // live view counts: refresh every minute (the file itself is rewritten
+  // by the automation every 30 minutes)
+  setInterval(loadCounts, COUNTS_MS);
 }
 
 init();
