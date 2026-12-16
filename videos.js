@@ -58,18 +58,32 @@ function gh(method, path, body) {
 /* ------------------------------------------------------------- gallery */
 async function loadIndex() {
   const g = $("gallery");
-  const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/videos.json");
-  if (r.status !== 200 || !r.data || !r.data.content) {
+  let data = null;
+
+  // raw.githubusercontent carries no rate limit and never403s; the
+  // contents API is only a fallback (unauthenticated quota is 60/hour
+  // per IP and the gallery used to blank out when it ran out).
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/" + INDEX_REPO
+      + "/main/videos.json?v=" + Date.now(), { cache: "no-store" });
+    if (r.ok) data = await r.json();
+  } catch (e) { data = null; }
+
+  if (!data) {
+    const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/videos.json");
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        data = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+      } catch (e) { data = null; }
+    }
+  }
+
+  if (!Array.isArray(data)) {
     g.innerHTML = '<div class="muted">no vault index yet - the first '
       + "render will appear here</div>";
     return;
   }
-  try {
-    entries = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
-  } catch (e) {
-    g.innerHTML = '<div class="muted">index unreadable</div>';
-    return;
-  }
+  entries = data;
   entries.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   renderGallery();
 }
