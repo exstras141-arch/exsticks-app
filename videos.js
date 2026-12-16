@@ -212,7 +212,8 @@ function renderGallery() {
     const flagN = openFlags.filter((f) => f.date === e.date).length;
     card.innerHTML =
       '<div class="vthumb" data-date="' + e.date + '">'
-      + (e.thumb ? '<img loading="lazy" src="' + e.thumb + '" alt="">'
+      + (e.thumb ? '<img loading="lazy" src="' + e.thumb + '" alt=""'
+                 + ' onerror="this.remove()">'   // deleted YT video: no thumb
                  : '<div class="vthumb-empty">&#9654;</div>')
       + (e.video ? '<span class="vplay">&#9654;</span>' : "")
       + (flagN ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")

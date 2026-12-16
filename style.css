@@ -425,6 +425,13 @@ footer {
   display: block;
 }
 .vthumb-empty { color: #39434f; font-size: 30px; }
+/* thumb failed to load (deleted YouTube video) - img is removed by
+   onerror, so the box itself shows the placeholder glyph */
+.vthumb:empty::after {
+  content: "\25B6";
+  color: #39434f;
+  font-size: 30px;
+}
 .vplay {
   position: absolute;
   left: 8px;
