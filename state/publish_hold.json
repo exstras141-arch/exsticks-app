@@ -1,7 +1,6 @@
 {
- "date": "2026-12-16",
- "active": false,
- "reason": "released after QC pass on the simply re-render (owner approved sample v4 + chose re-render + start fresh)",
- "set_at": "2026-12-16T06:35:00+00:00",
- "released_at": "2026-12-16T12:40:00+00:00"
+ "date": "2026-12-17",
+ "active": true,
+ "reason": "owner requested hold: do not post today until explicitly released",
+ "set_at": "2026-12-17T05:10:00+00:00"
 }
