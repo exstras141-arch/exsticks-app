@@ -1,8 +1,8 @@
 {
- "phase": "render",
- "pct": 69.3,
- "detail": "frame 600/866 - eta 639s",
+ "phase": "done",
+ "pct": 100.0,
+ "detail": "video.mp4 ready",
  "source": "local",
  "date": "2026-12-18",
- "updated_at": "2026-12-18T03:44:29+00:00"
+ "updated_at": "2026-12-18T03:54:45+00:00"
 }
