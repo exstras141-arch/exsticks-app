@@ -450,6 +450,72 @@ async function pollProgress() {
                         : running ? 4000 : 20000);
 }
 
+/* ------------------------------------------------------------- live edit */
+const EDIT_REQ = "/repos/exstras141-arch/exsticks-app"
+  + "/contents/state/edit_request.json";
+const EDIT_ST = "/repos/exstras141-arch/exsticks-app"
+  + "/contents/state/edit_status.json";
+const EDIT_IMG = "https://raw.githubusercontent.com/"
+  + "exstras141-arch/exsticks-app/main/state/edit_preview.jpg";
+let editSeq = 0;
+
+function editSettings() {
+  const s = {
+    env: $("edEnv").value,
+    action: $("edAction").value,
+    speed: Number($("edSpeed").value),
+    t: Number($("edT").value),
+    blender: $("ed3d").checked,
+  };
+  if ($("edMood").value) s.mood = $("edMood").value;
+  return s;
+}
+
+async function sendEdit(cmd) {
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) { $("setup").hidden = false; tokenEl.focus(); return; }
+  editSeq = Math.max(editSeq + 1, Math.floor(Date.now() / 1000));
+  const req = { seq: editSeq, cmd, settings: editSettings(),
+                ts: new Date().toISOString() };
+  const body = {
+    message: "live " + cmd + " seq " + editSeq,
+    content: btoa(JSON.stringify(req, null, 1)),
+  };
+  const r0 = await gh("GET", EDIT_REQ);
+  if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
+  const r = await gh("PUT", EDIT_REQ, body);
+  if (r.status === 200 || r.status === 201) {
+    $("edStatus").textContent = (cmd === "apply" ? "applying" : "rendering")
+      + " - the frame appears here in about a minute...";
+    $("liveBadge").textContent = "sent";
+    setTimeout(pollEdit, 8000);
+  } else if (r.status === 401 || r.status === 403) {
+    alert("token rejected - check the scope (repo)");
+  } else {
+    alert("could not send the edit: HTTP " + r.status);
+  }
+}
+
+async function pollEdit() {
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) return;
+  const r = await gh("GET", EDIT_ST);
+  if (r.status === 200 && r.data && r.data.content) {
+    let st = null;
+    try { st = JSON.parse(atob(r.data.content.replace(/\n/g, ""))); }
+    catch (e) { /* corrupt - ignore */ }
+    if (!st) return;
+    $("liveBadge").textContent = st.state || "?";
+    $("edStatus").textContent = (st.message || "")
+      + (st.seq ? " - request #" + st.seq : "");
+    if (st.preview_at && st.state === "done") {
+      const img = $("edImg");
+      img.hidden = false;
+      img.src = EDIT_IMG + "?ts=" + Date.now();
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ init */
 function init() {
   loadPrefs();
@@ -461,6 +527,16 @@ function init() {
     if (!$("setup").hidden) tokenEl.focus();
   });
   $("autoBtn").addEventListener("click", toggleAutomation);
+  $("edPreview").addEventListener("click", () => sendEdit("preview"));
+  $("edApply").addEventListener("click", () => sendEdit("apply"));
+  $("edSpeed").addEventListener("input", () => {
+    $("edSpeedVal").textContent = Number($("edSpeed").value).toFixed(2);
+  });
+  $("edT").addEventListener("input", () => {
+    $("edTVal").textContent = $("edT").value + "s";
+  });
+  setInterval(() => { if ((tokenEl.value || "").trim()) pollEdit(); }, 30000);
+  pollEdit();
   fetchAutomation();
   setInterval(fetchAutomation, 60000);
   runBtn.addEventListener("click", startRun);
