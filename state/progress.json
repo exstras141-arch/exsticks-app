@@ -1,8 +1,8 @@
 {
- "phase": "blender",
- "pct": 39.5,
- "detail": "3D frame 460/1158 - eta 11507s",
+ "phase": "render",
+ "pct": 0.0,
+ "detail": "music + scenes",
  "source": "local",
  "date": "2026-12-19",
- "updated_at": "2026-12-19T12:03:26+00:00"
+ "updated_at": "2026-12-19T13:09:13+00:00"
 }
