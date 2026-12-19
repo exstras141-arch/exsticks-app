@@ -1,8 +1,8 @@
 {
- "phase": "render",
- "pct": 0.0,
- "detail": "frame 0/878 - eta 2139s",
- "source": "local",
+ "phase": "blender",
+ "pct": 60.4,
+ "detail": "3D frame 540/866 - eta 10028s",
+ "source": "cloud",
  "date": "2026-12-19",
- "updated_at": "2026-12-19T08:55:12+00:00"
+ "updated_at": "2026-12-19T08:57:56+00:00"
 }
