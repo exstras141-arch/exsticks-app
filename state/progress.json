@@ -1,8 +1,8 @@
 {
- "phase": "blender",
- "pct": 68.9,
- "detail": "3D frame 620/866 - eta 7581s",
- "source": "cloud",
+ "phase": "export",
+ "pct": 1.9,
+ "detail": "choreography 720/1158",
+ "source": "local",
  "date": "2026-12-19",
- "updated_at": "2026-12-19T09:39:31+00:00"
+ "updated_at": "2026-12-19T09:40:15+00:00"
 }
