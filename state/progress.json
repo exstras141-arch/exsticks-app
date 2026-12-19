@@ -1,8 +1,8 @@
 {
- "phase": "render",
- "pct": 2.0,
- "detail": "blender 3D frames",
+ "phase": "export",
+ "pct": 1.0,
+ "detail": "choreography 0/1158",
  "source": "local",
  "date": "2026-12-19",
- "updated_at": "2026-12-19T09:15:58+00:00"
+ "updated_at": "2026-12-19T09:16:03+00:00"
 }
