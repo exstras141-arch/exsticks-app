@@ -1,8 +1,8 @@
 {
- "phase": "export",
- "pct": 2.3,
- "detail": "choreography 720/854",
+ "phase": "render",
+ "pct": 0.0,
+ "detail": "music + scenes",
  "source": "local",
- "date": "2026-12-19",
- "updated_at": "2026-12-19T17:37:53+00:00"
+ "date": "2026-12-20",
+ "updated_at": "2026-12-20T03:46:18+00:00"
 }
