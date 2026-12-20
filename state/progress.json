@@ -1,8 +1,8 @@
 {
- "phase": "render",
- "pct": 77.7,
- "detail": "frame 900/1158 - eta 737s",
+ "phase": "export",
+ "pct": 1.6,
+ "detail": "choreography 360/854",
  "source": "local",
  "date": "2026-12-20",
- "updated_at": "2026-12-20T04:29:17+00:00"
+ "updated_at": "2026-12-20T04:30:28+00:00"
 }
