@@ -1,8 +1,8 @@
 {
- "phase": "export",
- "pct": 1.6,
- "detail": "choreography 480/1158",
- "source": "local",
+ "phase": "render",
+ "pct": 0.0,
+ "detail": "music + scenes",
+ "source": "cloud",
  "date": "2026-12-20",
- "updated_at": "2026-12-20T16:00:23+00:00"
+ "updated_at": "2026-12-20T16:02:37+00:00"
 }
