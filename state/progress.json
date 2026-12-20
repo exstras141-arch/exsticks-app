@@ -1,8 +1,8 @@
 {
- "phase": "instagram",
- "pct": 0.0,
- "detail": "posting the Reel to Instagram",
+ "phase": "render",
+ "pct": 51.8,
+ "detail": "frame 600/1158 - eta 2398s",
  "source": "local",
  "date": "2026-12-20",
- "updated_at": "2026-12-20T17:30:04+00:00"
+ "updated_at": "2026-12-20T17:30:48+00:00"
 }
