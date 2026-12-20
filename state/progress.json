@@ -1,8 +1,8 @@
 {
- "phase": "done",
- "pct": 100.0,
- "detail": "video.mp4 ready",
+ "phase": "export",
+ "pct": 2.1,
+ "detail": "choreography 600/854",
  "source": "local",
  "date": "2026-12-20",
- "updated_at": "2026-12-20T04:41:43+00:00"
+ "updated_at": "2026-12-20T04:44:47+00:00"
 }
