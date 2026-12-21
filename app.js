@@ -365,6 +365,58 @@ function fail(msg) {
 }
 
 /* ----------------------------------------------------------- run history */
+const runJobs = new Map();   // run id -> jobs (fetched once per run)
+
+function stepDuration(step) {
+  if (!step.started_at || !step.completed_at) return "";
+  const s = (Date.parse(step.completed_at) - Date.parse(step.started_at)) / 1000;
+  if (!isFinite(s) || s < 0) return "";
+  return s < 60 ? Math.round(s) + "s"
+                : Math.floor(s / 60) + "m " + Math.round(s % 60) + "s";
+}
+
+function stepHtml(step) {
+  const st = step.conclusion || step.status || "queued";
+  const icon = st === "success" ? "\u2713"
+    : st === "failure" ? "\u2717"
+    : st === "in_progress" ? "\u25CF"
+    : st === "skipped" || st === "cancelled" ? "\u2013" : "\u25CB";
+  return '<div class="step ' + st + '"><span class="sicon">' + icon +
+    '</span><span class="sname">' + esc(step.name) +
+    '</span><span class="sdur">' + stepDuration(step) + "</span></div>";
+}
+
+async function toggleRunDetail(item, run, repo) {
+  const open = item.querySelector(".runjobs");
+  if (open) {
+    open.remove();
+    item.classList.remove("open");
+    item.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const box = document.createElement("div");
+  box.className = "runjobs";
+  box.innerHTML = '<div class="muted">loading steps&hellip;</div>';
+  item.classList.add("open");
+  item.setAttribute("aria-expanded", "true");
+  item.appendChild(box);
+
+  let jobs = runJobs.get(run.id);
+  if (!jobs) {
+    const r = await gh("GET", "/repos/" + repo + "/actions/runs/" + run.id + "/jobs");
+    jobs = (r.status === 200 && r.data && r.data.jobs) || [];
+    runJobs.set(run.id, jobs);
+  }
+  if (!item.contains(box)) return;                 // closed while loading
+  if (!jobs.length) {
+    box.innerHTML = '<div class="muted">no job details yet</div>';
+    return;
+  }
+  box.innerHTML = jobs.map((job) =>
+    '<div class="job"><div class="jobname">' + esc(job.name) +
+    '</div>' + (job.steps || []).map(stepHtml).join("") + "</div>").join("");
+}
+
 function relTime(iso) {
   const s = (Date.now() - Date.parse(iso)) / 1000;
   if (!isFinite(s)) return "";
@@ -407,6 +459,20 @@ async function refreshRuns() {
   for (const run of runs) {
     const item = document.createElement("div");
     item.className = "runitem";
+    item.tabIndex = 0;
+    item.setAttribute("role", "button");
+    item.setAttribute("aria-expanded", "false");
+    item.title = "tap for the steps of this run";
+    item.addEventListener("click", (ev) => {
+      if (ev.target.closest("a")) return;          // let the logs link work
+      toggleRunDetail(item, run, repo);
+    });
+    item.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        toggleRunDetail(item, run, repo);
+      }
+    });
 
     const num = document.createElement("span");
     num.className = "num";
@@ -556,29 +622,27 @@ function renderAutomationNews(d) {
 }
 
 async function fetchAutomationNews() {
-  const tok = (tokenEl.value || "").trim();
-  const headers = { Accept: "application/vnd.github+json" };
-  if (tok) headers.Authorization = "Bearer " + tok;
   let d = null;
-  try {
-    // the contents API is strongly consistent; raw can serve a stale copy
-    const r = await fetch("https://api.github.com/repos/exstras141-arch/"
-      + "exsticks-app/contents/state/automation_news.json",
-      { headers, cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const j = await r.json();
-    d = JSON.parse(atob(j.content.replace(/\n/g, "")));
-  } catch (e) {
+  const tok = (tokenEl.value || "").trim();
+  if (tok) {
+    const r = await gh("GET", APP_CONTENTS_NEWS);
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        d = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+      } catch (e) { /* corrupt - fall through to raw */ }
+    }
+  }
+  if (!d) {
     try {
       const r = await fetch(AUTOMATION_NEWS_RAW + "?ts=" + Date.now(),
                             { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       d = await r.json();
-    } catch (e2) {
+    } catch (e) {
       $("autoStateNews").textContent = "UNKNOWN";
       $("autoStateNews").className = "autostate";
       $("autoDetailNews").textContent = "cannot read the switch ("
-        + e2.message + ") - pipeline keeps running on its last state";
+        + e.message + ") - pipeline keeps running on its last state";
       return;
     }
   }
@@ -976,7 +1040,7 @@ function init() {
   fetchAutomation();
   setInterval(fetchAutomation, 60000);
   fetchAutomationNews();
-  setInterval(fetchAutomationNews, 120000);
+  setInterval(fetchAutomationNews, 60000);
   fetchAutomationExdoc();
   setInterval(fetchAutomationExdoc, 60000);
   runBtn.addEventListener("click", startRun);

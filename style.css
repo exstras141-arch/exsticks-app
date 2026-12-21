@@ -535,7 +535,43 @@ input[type="range"]::-moz-range-thumb {
   border: 1px solid var(--line);
   border-radius: 10px;
   font-size: 13px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
 }
+.runitem:hover { border-color: var(--line-hi); }
+.runitem.open { border-color: var(--line-hi); background: #0C1219; }
+.runitem .runjobs {
+  flex-basis: 100%;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 8px;
+  display: grid;
+  gap: 8px;
+  cursor: default;
+}
+.jobname {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--dimmer);
+  margin-bottom: 4px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 2px 0;
+  color: var(--dim);
+}
+.step .sicon { width: 14px; text-align: center; flex: none; }
+.step.success .sicon { color: var(--green); }
+.step.failure .sicon { color: #FF8A8A; }
+.step.in_progress .sicon { color: var(--amber); }
+.step.skipped { opacity: .45; }
+.step .sname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step .sdur { color: var(--dimmer); font-family: var(--mono); font-size: 11px; }
 .runitem .num { color: var(--dimmer); font-family: var(--mono); }
 .runitem .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .runitem a { color: var(--blue); text-decoration: none; font-size: 12px; }
