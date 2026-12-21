@@ -27,7 +27,7 @@ let entries = [];
 let counts = null;                // {youtube:{id:{views,likes}}, instagram:{...}}
 let countsUpdated = "";
 let segment = localStorage.getItem("mf_seg") || "youtube";
-let query = "";
+let query = localStorage.getItem("mf_vquery") || "";
 let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
 let current = null;
@@ -433,9 +433,25 @@ function init() {
     $("setup").hidden = !$("setup").hidden;
     if (!$("setup").hidden) $("token").focus();
   });
+  $("installBtn").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("installBtn").hidden = true;
+  });
+  document.addEventListener("keydown", (e) => {
+    const tag = (document.activeElement || {}).tagName || "";
+    if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      e.preventDefault();
+      $("vSearch").focus();
+    }
+  });
   $("token").addEventListener("change", () => { savePrefs(); loadFlags(); });
+  $("vSearch").value = query;
   $("vSearch").addEventListener("input", () => {
     query = $("vSearch").value;
+    localStorage.setItem("mf_vquery", query);
     renderGallery();
   });
   $("vSort").addEventListener("change", () => {
@@ -474,5 +490,14 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+/* PWA install - the button appears only when the browser offers it */
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  const b = $("installBtn");
+  if (b) b.hidden = false;
+});
 
 init();

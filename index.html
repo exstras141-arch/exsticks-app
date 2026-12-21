@@ -14,7 +14,7 @@
 <title>ExSticks RUN</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cg stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'%3E%3Ccircle cx='32' cy='15' r='7'/%3E%3Cpath d='M32 22v16M32 38l-9 13M32 38l9 13M20 28h24'/%3E%3C/g%3E%3Ccircle cx='44' cy='44' r='4' fill='%23FF3B3B'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=2b292686">
+<link rel="stylesheet" href="style.css?v=583bb846">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
   <nav class="nav">
     <a href="index.html" class="on">RUN</a>
     <a href="videos.html">VAULT</a>
+    <button id="installBtn" class="gear" title="install app" aria-label="install app" hidden>&#8681;</button>
     <button id="gearBtn" class="gear" title="setup" aria-label="setup">&#9881;</button>
   </nav>
 </header>
@@ -194,6 +195,12 @@
 
   <section class="card">
     <h2>Recent runs <button id="refreshBtn" class="ghost">&#8635; refresh</button></h2>
+    <div class="chips runfilters" id="runFilters">
+      <button class="chip" data-f="all">all</button>
+      <button class="chip" data-f="success">success</button>
+      <button class="chip" data-f="failure">failed</button>
+      <button class="chip" data-f="running">running</button>
+    </div>
     <div id="runs" class="runs"><div class="runrow muted">loading&hellip;</div></div>
   </section>
 
@@ -214,6 +221,6 @@
 </main>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=5b1a688c"></script>
+<script src="app.js?v=6e3e3a69"></script>
 </body>
 </html>

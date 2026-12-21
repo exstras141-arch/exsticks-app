@@ -468,15 +468,36 @@ async function refreshRuns() {
     if (retry) retry.addEventListener("click", (ev) => { ev.preventDefault(); refreshRuns(); });
     return;
   }
-  const runs = (r.data && r.data.workflow_runs) || [];
-  if (!runs.length) {
+  lastRuns = (r.data && r.data.workflow_runs) || [];
+  renderRuns();
+}
+
+let lastRuns = [];
+let runFilter = localStorage.getItem("mf_runfilter") || "all";
+
+function runMatches(run) {
+  if (runFilter === "all") return true;
+  if (runFilter === "running") return run.status !== "completed";
+  const st = run.status === "completed" ? run.conclusion : run.status;
+  return st === runFilter;
+}
+
+function renderRuns() {
+  const repo = repoEl.value.trim();
+  if (!lastRuns.length) {
     runsEl.innerHTML = '<div class="runrow muted">no runs yet</div>';
     return;
   }
+  const shown = lastRuns.filter(runMatches);
+  if (!shown.length) {
+    runsEl.innerHTML = '<div class="runrow muted">no ' + runFilter +
+      " runs in the last " + lastRuns.length + "</div>";
+    return;
+  }
   runsEl.innerHTML = "";
-  for (const run of runs) {
+  for (const run of shown) {
     const item = document.createElement("div");
-    item.className = "runitem";
+    item.className = "runitem" + (run.id === activeRunId ? " active" : "");
     item.tabIndex = 0;
     item.setAttribute("role", "button");
     item.setAttribute("aria-expanded", "false");
@@ -876,6 +897,28 @@ const EDIT_IMG = "https://raw.githubusercontent.com/"
   + "exstras141-arch/exsticks-app/main/state/edit_preview.jpg";
 let editSeq = 0;
 
+const ED_KEYS = ["edEnv", "edAction", "edMood", "edSpeed", "edT", "ed3d"];
+
+function loadEditPrefs() {
+  for (const k of ED_KEYS) {
+    const v = localStorage.getItem("mf_ed_" + k);
+    if (v === null) continue;
+    const el = $(k);
+    if (el.type === "checkbox") el.checked = v === "1";
+    else el.value = v;
+  }
+  $("edSpeed").dispatchEvent(new Event("input"));
+  $("edT").dispatchEvent(new Event("input"));
+}
+
+function saveEditPrefs() {
+  for (const k of ED_KEYS) {
+    const el = $(k);
+    localStorage.setItem("mf_ed_" + k,
+      el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value);
+  }
+}
+
 function editSettings() {
   const s = {
     env: $("edEnv").value,
@@ -1045,6 +1088,13 @@ function init() {
     $("setup").hidden = !$("setup").hidden;
     if (!$("setup").hidden) tokenEl.focus();
   });
+  $("installBtn").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("installBtn").hidden = true;
+  });
   $("autoBtn").addEventListener("click", toggleAutomation);
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
@@ -1070,6 +1120,10 @@ function init() {
   $("edT").addEventListener("input", () => {
     $("edTVal").textContent = $("edT").value + "s";
   });
+  loadEditPrefs();
+  for (const k of ED_KEYS) {
+    $(k).addEventListener("change", saveEditPrefs);
+  }
   setInterval(() => { if ((tokenEl.value || "").trim()) pollEdit(); }, 30000);
   pollEdit();
   fetchAutomation();
@@ -1081,6 +1135,15 @@ function init() {
   runBtn.addEventListener("click", startRun);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
+  for (const b of $("runFilters").children) {
+    b.classList.toggle("on", b.dataset.f === runFilter);
+    b.addEventListener("click", () => {
+      runFilter = b.dataset.f;
+      localStorage.setItem("mf_runfilter", runFilter);
+      for (const c of $("runFilters").children) c.classList.toggle("on", c === b);
+      renderRuns();
+    });
+  }
   $("growthRefresh").addEventListener("click", refreshGrowth);
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
   tokenEl.addEventListener("change", () => {
@@ -1117,5 +1180,14 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+/* PWA install - the button appears only when the browser offers it */
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  const b = $("installBtn");
+  if (b) b.hidden = false;
+});
 
 init();
