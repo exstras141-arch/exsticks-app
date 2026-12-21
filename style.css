@@ -1238,6 +1238,12 @@ footer {
 }
 
 /* --------------------------------------------------------------- mobile */
+@media (max-width: 480px) {
+  .vaultbar { flex-wrap: wrap; }
+  .vaultbar input[type="search"] { flex-basis: 100%; }
+  .vaultbar select { flex: 1; }
+}
+
 @media (max-width: 400px) {
   .hero h1 { font-size: 23px; }
   .card { padding: 15px; }
