@@ -11,6 +11,24 @@
   --amber: #FFC46B;
 }
 
+/* ---------------------------------------------------------------- growth */
+.growth { display: grid; gap: 8px; }
+.grow-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: #0C1219;
+}
+.grow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.grow-line { font-size: 13.5px; margin-top: 3px; }
+.grow-sub { font-size: 12px; color: var(--dim); margin-top: 3px; }
+.grow-foot { margin-top: 8px; }
+
 * { box-sizing: border-box; }
 
 html, body {

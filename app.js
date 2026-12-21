@@ -516,6 +516,68 @@ async function pollEdit() {
   }
 }
 
+/* ---------------------------------------------------------------- growth */
+const GROWTH_REPO = "exstras141-arch/growth-agent";
+const GROWTH_CHANNELS = [
+  ["exsticks2", "ExSticks 2.0"],
+  ["extras1", "Extras 1.0"],
+  ["exdoc", "ExDocumentary"],
+];
+
+function fmtCount(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+  return String(n);
+}
+
+async function growthFile(path) {
+  const r = await gh("GET", "/repos/" + GROWTH_REPO + "/contents/" + path);
+  if (r.status !== 200 || !r.data || !r.data.content) return null;
+  try {
+    return JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+  } catch (e) {
+    return null;
+  }
+}
+
+function growthRow(label, b) {
+  if (!b) {
+    return '<div class="grow-row"><div class="grow-head"><b>' + label +
+      '</b></div><div class="grow-sub">no brief yet</div></div>';
+  }
+  const s = b.stats || {};
+  return '<div class="grow-row">' +
+    '<div class="grow-head"><b>' + label + '</b><span class="grow-sub">' +
+      (b.date || "") + '</span></div>' +
+    '<div class="grow-line">' + (b.focus ? b.focus + " &mdash; " : "") +
+      (b.upgrade || "") + '</div>' +
+    '<div class="grow-sub">median ' + fmtCount(s.median_views) + ' views &middot; ' +
+      fmtCount(s.videos) + ' videos &middot; ' + fmtCount(s.total_views) +
+      ' total</div>' +
+    '</div>';
+}
+
+async function refreshGrowth() {
+  const box = $("growth");
+  const foot = $("growthFoot");
+  if (!tokenEl.value.trim()) {
+    box.innerHTML = '<div class="muted">paste the GitHub token to see the growth briefs</div>';
+    foot.textContent = "";
+    return;
+  }
+  box.innerHTML = '<div class="muted">loading&hellip;</div>';
+  const briefs = await Promise.all(
+    GROWTH_CHANNELS.map(([key]) => growthFile("briefs/" + key + "/latest.json")));
+  box.innerHTML = GROWTH_CHANNELS.map(
+    ([, label], i) => growthRow(label, briefs[i])).join("");
+  const self = await growthFile("state/self.json");
+  const last = self && self.applied && self.applied[self.applied.length - 1];
+  foot.textContent = last
+    ? "agent self-improvement: [" + last.point + "] " + last.id + " - " + last.status
+    : "";
+}
+
 /* ------------------------------------------------------------------ init */
 function init() {
   loadPrefs();
@@ -542,11 +604,13 @@ function init() {
   runBtn.addEventListener("click", startRun);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
+  $("growthRefresh").addEventListener("click", refreshGrowth);
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
   tokenEl.addEventListener("change", () => {
-    savePrefs(); refreshRuns(); pollProgress();
+    savePrefs(); refreshRuns(); pollProgress(); refreshGrowth();
   });
   refreshRuns();
+  refreshGrowth();
   pollProgress();
 }
 

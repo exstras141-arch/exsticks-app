@@ -1,0 +1,18 @@
+{
+  "name": "ExSticks RUN",
+  "short_name": "ExSticks",
+  "description": "Remote control for the three channels: render, post, and follow the daily growth briefs.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
