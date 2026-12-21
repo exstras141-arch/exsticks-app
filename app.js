@@ -127,7 +127,11 @@ const CHANNELS = [
     repo: "exstras141-arch/news-studio",
     workflows: [{ file: "daily.yml", label: "daily", actions: [] }],
   },
-  { id: "exdoc", label: "ExDoc", repo: "", disabled: true, workflows: [] },
+  {
+    id: "exdoc", label: "ExDoc",
+    repo: "exstras141-arch/exdocumentary",
+    workflows: [{ file: "exdocumentary.yml", label: "daily", actions: [] }],
+  },
 ];
 let channel = localStorage.getItem("mf_channel") || "exsticks";
 
