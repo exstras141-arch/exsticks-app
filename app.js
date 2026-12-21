@@ -510,6 +510,10 @@ async function pollEdit() {
       + (st.seq ? " - request #" + st.seq : "");
     if (st.preview_at && st.state === "done") {
       const img = $("edImg");
+      img.onerror = () => {
+        img.hidden = true;
+        $("edStatus").textContent += " (preview image could not load)";
+      };
       img.hidden = false;
       img.src = EDIT_IMG + "?ts=" + Date.now();
     }
