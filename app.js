@@ -258,6 +258,13 @@ async function gh(method, path, body) {
   }
   const rem = res.headers.get("X-RateLimit-Remaining");
   if (rem !== null) updateQuota(rem, res.headers.get("X-RateLimit-Limit"));
+  if (res.status === 403 && rem === "0") {
+    const reset = Number(res.headers.get("X-RateLimit-Reset") || 0) * 1000;
+    const when = reset
+      ? new Date(reset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "soon";
+    toast("GitHub API limit reached - it resets at " + when, "err");
+  }
   let data = null;
   const text = await res.text();
   if (text) {
@@ -1135,8 +1142,13 @@ async function refreshGrowth() {
     return;
   }
   box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  const briefs = await Promise.all(
-    GROWTH_CHANNELS.map(([key]) => growthFile("briefs/" + key + "/latest.json")));
+  // every request at once - the panel used to wait for each in turn
+  const [briefs, kb, self] = await Promise.all([
+    Promise.all(GROWTH_CHANNELS.map(([key]) =>
+      growthFile("briefs/" + key + "/latest.json"))),
+    growthFile("knowledge/knowledge.json"),
+    growthFile("state/self.json"),
+  ]);
   if (!briefs.some(Boolean)) {
     box.innerHTML = '<div class="muted">could not load the growth briefs - ' +
       '<a href="#" id="growthRetry">retry</a></div>';
@@ -1144,11 +1156,9 @@ async function refreshGrowth() {
     if (retry) retry.addEventListener("click", (ev) => { ev.preventDefault(); refreshGrowth(); });
     return;
   }
-  const kb = (await growthFile("knowledge/knowledge.json")) || {};
-  renderToday(briefs, kb);
+  renderToday(briefs, kb || {});
   box.innerHTML = GROWTH_CHANNELS.map(
-    ([key, label], i) => growthRow(label, briefs[i], (kb.channels || {})[key])).join("");
-  const self = await growthFile("state/self.json");
+    ([key, label], i) => growthRow(label, briefs[i], ((kb || {}).channels || {})[key])).join("");
   const last = self && self.applied && self.applied[self.applied.length - 1];
   foot.innerHTML =
     (last
