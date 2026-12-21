@@ -554,27 +554,29 @@ function renderAutomationNews(d) {
 }
 
 async function fetchAutomationNews() {
-  let d = null;
   const tok = (tokenEl.value || "").trim();
-  if (tok) {
-    const r = await gh("GET", APP_CONTENTS_NEWS);
-    if (r.status === 200 && r.data && r.data.content) {
-      try {
-        d = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
-      } catch (e) { /* corrupt - fall through to raw */ }
-    }
-  }
-  if (!d) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (tok) headers.Authorization = "Bearer " + tok;
+  let d = null;
+  try {
+    // the contents API is strongly consistent; raw can serve a stale copy
+    const r = await fetch("https://api.github.com/repos/exstras141-arch/"
+      + "exsticks-app/contents/state/automation_news.json",
+      { headers, cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    d = JSON.parse(atob(j.content.replace(/\n/g, "")));
+  } catch (e) {
     try {
       const r = await fetch(AUTOMATION_NEWS_RAW + "?ts=" + Date.now(),
                             { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       d = await r.json();
-    } catch (e) {
+    } catch (e2) {
       $("autoStateNews").textContent = "UNKNOWN";
       $("autoStateNews").className = "autostate";
       $("autoDetailNews").textContent = "cannot read the switch ("
-        + e.message + ") - pipeline keeps running on its last state";
+        + e2.message + ") - pipeline keeps running on its last state";
       return;
     }
   }
@@ -948,7 +950,7 @@ function init() {
   fetchAutomation();
   setInterval(fetchAutomation, 60000);
   fetchAutomationNews();
-  setInterval(fetchAutomationNews, 60000);
+  setInterval(fetchAutomationNews, 120000);
   fetchAutomationExdoc();
   setInterval(fetchAutomationExdoc, 60000);
   runBtn.addEventListener("click", startRun);
