@@ -533,6 +533,98 @@ async function toggleAutomationNews() {
   }
 }
 
+/* ------------------------------------------- automation: ExDocumentary */
+const AUTOMATION_EXDOC_RAW = "https://raw.githubusercontent.com/"
+  + "exstras141-arch/exsticks-app/main/state/automation_exdoc.json";
+const APP_CONTENTS_EXDOC = "/repos/exstras141-arch/exsticks-app"
+  + "/contents/state/automation_exdoc.json";
+let autoExdocState = null;
+
+function renderAutomationExdoc(d) {
+  autoExdocState = d;
+  const on = d.active !== false;
+  const st = $("autoStateExdoc");
+  st.textContent = on ? "ACTIVE" : "PAUSED";
+  st.className = "autostate " + (on ? "on" : "off");
+  const btn = $("autoBtnExdoc");
+  btn.setAttribute("aria-pressed", String(on));
+  btn.classList.toggle("on", on);
+  let detail = on
+    ? "runs daily: render 17:00 \u00b7 post 21:00 IST"
+    : "paused \u2014 nothing will render or post until you resume";
+  if (d.updated_at) {
+    detail += " \u00b7 set " + String(d.updated_at).slice(0, 16)
+      .replace("T", " ");
+  }
+  $("autoDetailExdoc").textContent = detail;
+}
+
+async function fetchAutomationExdoc() {
+  let d = null;
+  const tok = (tokenEl.value || "").trim();
+  if (tok) {
+    const r = await gh("GET", APP_CONTENTS_EXDOC);
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        d = JSON.parse(b64decode(r.data.content));
+      } catch (e) { /* corrupt - fall through to raw */ }
+    }
+  }
+  if (!d) {
+    try {
+      const r = await fetch(AUTOMATION_EXDOC_RAW + "?ts=" + Date.now(),
+                            { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      d = await r.json();
+    } catch (e) {
+      $("autoStateExdoc").textContent = "UNKNOWN";
+      $("autoStateExdoc").className = "autostate";
+      $("autoDetailExdoc").textContent = "cannot read the switch ("
+        + e.message + ") - pipeline keeps running on its last state";
+      return;
+    }
+  }
+  renderAutomationExdoc(d);
+}
+
+async function toggleAutomationExdoc() {
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) {
+    $("setup").hidden = false;
+    tokenEl.focus();
+    return;
+  }
+  const cur = autoExdocState ? autoExdocState.active !== false : true;
+  const next = !cur;
+  const ok = confirm(next
+    ? "Resume the ExDocumentary automation? Rendering and posting turn back on."
+    : "Pause the ExDocumentary automation? Nothing will render or post until you resume.");
+  if (!ok) return;
+  $("autoBtnExdoc").disabled = true;
+  const r0 = await gh("GET", APP_CONTENTS_EXDOC);
+  const body = {
+    message: "exdocumentary automation " + (next ? "on" : "off") + " (website toggle)",
+    content: b64encode(JSON.stringify({
+      active: next,
+      updated_at: new Date().toISOString(),
+      by: "website",
+    }, null, 2)),
+  };
+  if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
+  const r = await gh("PUT", APP_CONTENTS_EXDOC, body);
+  $("autoBtnExdoc").disabled = false;
+  if (r.status === 200 || r.status === 201) {
+    renderAutomationExdoc({ active: next,
+                            updated_at: new Date().toISOString(),
+                            by: "website" });
+  } else if (r.status === 401 || r.status === 403) {
+    alert("token rejected - check the scope (repo+workflow)");
+  } else {
+    alert("could not save the switch: HTTP " + r.status);
+    fetchAutomationExdoc();
+  }
+}
+
 /* ------------------------------------------------------------- progress */
 const PROGRESS_REPO = "exstras141-arch/exsticks-app";
 let progTimer = null;
@@ -746,6 +838,7 @@ function init() {
   });
   $("autoBtn").addEventListener("click", toggleAutomation);
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
+  $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
   $("forgetBtn").addEventListener("click", () => {
     localStorage.removeItem("mf_token");
     tokenEl.value = "";
@@ -766,6 +859,8 @@ function init() {
   setInterval(fetchAutomation, 60000);
   fetchAutomationNews();
   setInterval(fetchAutomationNews, 60000);
+  fetchAutomationExdoc();
+  setInterval(fetchAutomationExdoc, 60000);
   runBtn.addEventListener("click", startRun);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
