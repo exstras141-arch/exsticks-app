@@ -708,7 +708,7 @@ function renderAutomationExdoc(d) {
   btn.setAttribute("aria-pressed", String(on));
   btn.classList.toggle("on", on);
   let detail = on
-    ? "runs daily: render 17:00 \u00b7 post 21:00 IST"
+    ? "runs daily: render 17:00 \u00b7 upload 21:00 \u00b7 public 23:00 IST"
     : "paused \u2014 nothing will render or post until you resume";
   if (d.updated_at) {
     detail += " \u00b7 set " + String(d.updated_at).slice(0, 16)
