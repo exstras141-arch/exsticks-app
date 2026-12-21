@@ -33,6 +33,15 @@ function toast(text, kind) {
     setTimeout(() => el.remove(), 300);
   }, 3200);
 }
+
+function openHelp() {
+  $("help").hidden = false;
+  $("helpClose").focus();
+}
+
+function closeHelp() {
+  $("help").hidden = true;
+}
 const COUNTS_URL = "https://raw.githubusercontent.com/exstras141-arch/"
   + "exsticks-app/main/counts.json";
 const COUNTS_MS = 60000;          // browser refreshes every minute
@@ -450,6 +459,19 @@ function init() {
   $("gearBtn").addEventListener("click", () => {
     $("setup").hidden = !$("setup").hidden;
     if (!$("setup").hidden) $("token").focus();
+  });
+  $("helpBtn").addEventListener("click", openHelp);
+  $("helpClose").addEventListener("click", closeHelp);
+  $("help").addEventListener("click", (e) => {
+    if (e.target === $("help")) closeHelp();
+  });
+  document.addEventListener("keydown", (e) => {
+    const tag = (document.activeElement || {}).tagName || "";
+    if (e.key === "Escape" && !$("help").hidden) { closeHelp(); return; }
+    if (e.key === "?" && tag !== "INPUT" && tag !== "TEXTAREA"
+        && $("modal").hidden) {
+      if ($("help").hidden) openHelp(); else closeHelp();
+    }
   });
   $("installBtn").addEventListener("click", async () => {
     if (!installPrompt) return;

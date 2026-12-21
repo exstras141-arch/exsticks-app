@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=affff2d8">
+<link rel="stylesheet" href="style.css?v=c5c56e02">
 </head>
 <body>
 
@@ -28,6 +28,7 @@
     <a href="index.html" class="on">RUN</a>
     <a href="videos.html">VAULT</a>
     <button id="installBtn" class="gear" title="install app" aria-label="install app" hidden>&#8681;</button>
+    <button id="helpBtn" class="gear" title="help" aria-label="help">?</button>
     <button id="gearBtn" class="gear" title="setup" aria-label="setup">&#9881;</button>
   </nav>
 </header>
@@ -241,7 +242,25 @@
 </main>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
+<div id="help" class="modal" hidden>
+  <div class="modal-box sheet">
+    <div class="modal-head">
+      <span class="mtitle">Shortcuts &amp; tips</span>
+      <button id="helpClose" class="ghost">&#10005;</button>
+    </div>
+    <dl class="kbd-list">
+      <div><dt>Ctrl + Enter</dt><dd>run the selected action</dd></div>
+      <div><dt>Enter / Space</dt><dd>expand a run in the history</dd></div>
+      <div><dt>?</dt><dd>open this sheet</dd></div>
+      <div><dt>Esc</dt><dd>close this sheet</dd></div>
+      <div><dt>&#9881;</dt><dd>setup - token &amp; repository (saved only in this browser)</dd></div>
+    </dl>
+    <p class="sec">The page talks straight to api.github.com with your token -
+       no server in the middle. It works offline too (cached shell).</p>
+  </div>
+</div>
+
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=b8b50c4a"></script>
+<script src="app.js?v=43993528"></script>
 </body>
 </html>

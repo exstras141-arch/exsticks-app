@@ -110,6 +110,15 @@ function toast(text, kind) {
   }, 3200);
 }
 
+function openHelp() {
+  $("help").hidden = false;
+  $("helpClose").focus();
+}
+
+function closeHelp() {
+  $("help").hidden = true;
+}
+
 function log(text) {
   logEl.textContent += text;
   logEl.scrollTop = logEl.scrollHeight;
@@ -1261,7 +1270,17 @@ function init() {
   const syncGear = () => $("gearBtn").classList.toggle("saved", !!tokenEl.value.trim());
   syncGear();
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") startRun();
+    const tag = (document.activeElement || {}).tagName || "";
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { startRun(); return; }
+    if (e.key === "Escape" && !$("help").hidden) { closeHelp(); return; }
+    if (e.key === "?" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      if ($("help").hidden) openHelp(); else closeHelp();
+    }
+  });
+  $("helpBtn").addEventListener("click", openHelp);
+  $("helpClose").addEventListener("click", closeHelp);
+  $("help").addEventListener("click", (e) => {
+    if (e.target === $("help")) closeHelp();
   });
   $("forgetBtn").addEventListener("click", () => {
     localStorage.removeItem("mf_token");
@@ -1297,10 +1316,14 @@ function init() {
   $("refreshBtn").addEventListener("click", refreshRuns);
   for (const b of $("runFilters").children) {
     b.classList.toggle("on", b.dataset.f === runFilter);
+    b.setAttribute("aria-pressed", String(b.dataset.f === runFilter));
     b.addEventListener("click", () => {
       runFilter = b.dataset.f;
       localStorage.setItem("mf_runfilter", runFilter);
-      for (const c of $("runFilters").children) c.classList.toggle("on", c === b);
+      for (const c of $("runFilters").children) {
+        c.classList.toggle("on", c === b);
+        c.setAttribute("aria-pressed", String(c === b));
+      }
       renderRuns();
     });
   }

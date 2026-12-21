@@ -28,6 +28,7 @@
     <a href="index.html">RUN</a>
     <a href="videos.html" class="on">VAULT</a>
     <button id="installBtn" class="gear" title="install app" aria-label="install app" hidden>&#8681;</button>
+    <button id="helpBtn" class="gear" title="help" aria-label="help">?</button>
     <button id="gearBtn" class="gear" title="setup" aria-label="setup">&#9881;</button>
   </nav>
 </header>
@@ -90,6 +91,23 @@
 
 </main>
 <div id="toasts" class="toasts" aria-live="polite"></div>
+
+<div id="help" class="modal" hidden>
+  <div class="modal-box sheet">
+    <div class="modal-head">
+      <span class="mtitle">Shortcuts &amp; tips</span>
+      <button id="helpClose" class="ghost">&#10005;</button>
+    </div>
+    <dl class="kbd-list">
+      <div><dt>/</dt><dd>jump to the search box</dd></div>
+      <div><dt>&larr; &rarr;</dt><dd>previous / next video in the player</dd></div>
+      <div><dt>Esc</dt><dd>close the player or this sheet</dd></div>
+      <div><dt>?</dt><dd>open this sheet</dd></div>
+    </dl>
+    <p class="sec">Thumbnails open the player; inside it you can flag a mistake
+       at the exact second - flags become issues the agent fixes.</p>
+  </div>
+</div>
 
 <!-- player + flag modal -->
 <div id="modal" class="modal" hidden>

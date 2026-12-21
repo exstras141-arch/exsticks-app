@@ -879,6 +879,28 @@ footer {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* help sheet */
+.sheet { max-width: 400px; }
+.kbd-list { margin: 0 0 10px; padding: 0; display: grid; gap: 7px; }
+.kbd-list > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+.kbd-list dt {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--input);
+  border: 1px solid var(--line-hi);
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.kbd-list dd { margin: 0; color: var(--dim); }
 .tdot {
   width: 7px;
   height: 7px;
