@@ -10,7 +10,6 @@
 
 const API = "https://api.github.com";
 const PIPELINE = "pipeline.yml";
-const ACTIONS = ["all", "fallback", "render", "post", "verify", "learn", "analytics"];
 const POLL_MS = 5000;
 const MAX_POLLS = 180; // 15 minutes, same as the app
 
@@ -47,12 +46,25 @@ let activeRunId = null;
 /* ------------------------------------------------------------- storage */
 function loadPrefs() {
   repoEl.value = localStorage.getItem("mf_repo") || "exstras141-arch/mindframe-studio";
-  tokenEl.value = localStorage.getItem("mf_token") || "";
+  const remember = localStorage.getItem("mf_remember") !== "0";
+  $("remember").checked = remember;
+  tokenEl.value = remember
+    ? (localStorage.getItem("mf_token") || "")
+    : (sessionStorage.getItem("mf_token") || "");
 }
 
 function savePrefs() {
   localStorage.setItem("mf_repo", repoEl.value.trim());
-  localStorage.setItem("mf_token", tokenEl.value.trim());
+  const remember = $("remember").checked;
+  localStorage.setItem("mf_remember", remember ? "1" : "0");
+  if (remember) {
+    localStorage.setItem("mf_token", tokenEl.value.trim());
+    sessionStorage.removeItem("mf_token");
+  } else {
+    // session only: gone when the browser/tab closes
+    sessionStorage.setItem("mf_token", tokenEl.value.trim());
+    localStorage.removeItem("mf_token");
+  }
 }
 
 /** Show who the token belongs to (or that GitHub rejects it). */
@@ -98,27 +110,98 @@ function setRunning(v) {
 }
 
 /* ---------------------------------------------------------------- chips */
-function buildChips() {
-  for (const a of ACTIONS) {
+const CHANNELS = [
+  {
+    id: "exsticks", label: "ExSticks",
+    repo: "exstras141-arch/mindframe-studio",
+    workflows: [
+      { file: "pipeline.yml", label: "pipeline",
+        actions: ["all", "fallback", "render", "post", "verify", "learn", "analytics"] },
+      { file: "build-apk.yml", label: "build APK", actions: [] },
+    ],
+  },
+  {
+    id: "extras", label: "Extras",
+    repo: "exstras141-arch/news-studio",
+    workflows: [{ file: "daily.yml", label: "daily", actions: [] }],
+  },
+  { id: "exdoc", label: "ExDoc", repo: "", disabled: true, workflows: [] },
+];
+let channel = localStorage.getItem("mf_channel") || "exsticks";
+
+function channelConfig() {
+  return CHANNELS.find((c) => c.id === channel) || CHANNELS[0];
+}
+
+function buildActionChips() {
+  const wf = channelConfig().workflows.find((w) => w.file === workflow);
+  const actions = (wf && wf.actions) || [];
+  chipsEl.innerHTML = "";
+  if (!actions.length) {
+    action = "all";
+    return;
+  }
+  if (!actions.includes(action)) action = actions[0];
+  for (const a of actions) {
     const b = document.createElement("button");
     b.className = "chip" + (a === action ? " on" : "");
-    b.dataset.action = a;
     b.textContent = a;
     b.addEventListener("click", () => {
       action = a;
       localStorage.setItem("mf_action", a);
-      for (const c of chipsEl.children) c.classList.toggle("on", c.dataset.action === a);
+      for (const c of chipsEl.children) c.classList.toggle("on", c.textContent === a);
     });
     chipsEl.appendChild(b);
   }
-  for (const b of $("wfchips").children) {
-    b.classList.toggle("on", b.dataset.wf === workflow);
-    b.addEventListener("click", () => {
-      workflow = b.dataset.wf;
-      localStorage.setItem("mf_workflow", workflow);
-      for (const c of $("wfchips").children) c.classList.toggle("on", c === b);
-    });
+}
+
+function applyChannel() {
+  const cfg = channelConfig();
+  if (cfg.repo) repoEl.value = cfg.repo;
+  savePrefs();
+
+  const wfBox = $("wfchips");
+  wfBox.innerHTML = "";
+  if (!cfg.workflows.some((w) => w.file === workflow)) {
+    workflow = cfg.workflows.length ? cfg.workflows[0].file : PIPELINE;
   }
+  for (const wf of cfg.workflows) {
+    const b = document.createElement("button");
+    b.className = "chip wf" + (wf.file === workflow ? " on" : "");
+    b.textContent = wf.label;
+    b.addEventListener("click", () => {
+      workflow = wf.file;
+      localStorage.setItem("mf_workflow", workflow);
+      for (const c of wfBox.children) c.classList.toggle("on", c === b);
+      buildActionChips();
+    });
+    wfBox.appendChild(b);
+  }
+  buildActionChips();
+  refreshRuns();
+}
+
+function buildChips() {
+  const box = $("chans");
+  box.innerHTML = "";
+  for (const c of CHANNELS) {
+    const b = document.createElement("button");
+    b.className = "seg" + (c.id === channel ? " on" : "");
+    b.textContent = c.label;
+    b.disabled = !!c.disabled;
+    b.title = c.disabled
+      ? "ExDocumentary has no remote repo yet - it runs on the PC"
+      : c.repo;
+    b.addEventListener("click", () => {
+      if (c.disabled) return;
+      channel = c.id;
+      localStorage.setItem("mf_channel", c.id);
+      for (const x of box.children) x.classList.toggle("on", x === b);
+      applyChannel();
+    });
+    box.appendChild(b);
+  }
+  applyChannel();
 }
 
 /* ----------------------------------------------------------- github api */
@@ -171,9 +254,12 @@ async function startRun() {
   log("POST .../actions/workflows/" + workflow + "/dispatches  {" + action + "}\n");
 
   const since = Date.now() - 60000;
-  const body = workflow === PIPELINE
-    ? { ref: "main", inputs: { action: action } }
-    : { ref: "main" };
+  const body = (() => {
+    const wf = channelConfig().workflows.find((w) => w.file === workflow) || {};
+    return (wf.actions || []).length
+      ? { ref: "main", inputs: { action: action } }
+      : { ref: "main" };
+  })();
 
   const r = await gh("POST", "/repos/" + repo + "/actions/workflows/" + workflow + "/dispatches", body);
 
@@ -839,6 +925,10 @@ function init() {
   $("autoBtn").addEventListener("click", toggleAutomation);
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
+  $("remember").addEventListener("change", savePrefs);
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") startRun();
+  });
   $("forgetBtn").addEventListener("click", () => {
     localStorage.removeItem("mf_token");
     tokenEl.value = "";

@@ -27,6 +27,8 @@ let entries = [];
 let counts = null;                // {youtube:{id:{views,likes}}, instagram:{...}}
 let countsUpdated = "";
 let segment = localStorage.getItem("mf_seg") || "youtube";
+let query = "";
+let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
 let current = null;
 
@@ -202,10 +204,30 @@ function inSegment(e) {
   return segment === "instagram" ? !!e.instagram : true;
 }
 
+function viewsOf(e) {
+  const id = segment === "youtube" ? e.youtube : e.instagram;
+  const c = counts && counts[segment] && counts[segment][id];
+  return c ? Number(c.views) || 0 : 0;
+}
+
+/** The gallery list after the segment, the search box and the sort. */
+function visibleEntries() {
+  let list = entries.filter(inSegment);
+  const q = query.trim().toLowerCase();
+  if (q) {
+    list = list.filter((e) =>
+      ((e.title || "") + " " + (e.date || "")).toLowerCase().includes(q));
+  }
+  if (sort === "old") list.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  else if (sort === "views") list.sort((a, b) => viewsOf(b) - viewsOf(a));
+  else list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return list;
+}
+
 function renderGallery() {
   const g = $("gallery");
   renderSegs();
-  const shown = entries.filter(inSegment);
+  const shown = visibleEntries();
   if (!shown.length) {
     g.innerHTML = segment === "instagram"
       ? '<div class="muted">no Reels posted yet - the first one lands at '
@@ -412,6 +434,15 @@ function init() {
     if (!$("setup").hidden) $("token").focus();
   });
   $("token").addEventListener("change", () => { savePrefs(); loadFlags(); });
+  $("vSearch").addEventListener("input", () => {
+    query = $("vSearch").value;
+    renderGallery();
+  });
+  $("vSort").addEventListener("change", () => {
+    sort = $("vSort").value;
+    localStorage.setItem("mf_vsort", sort);
+    renderGallery();
+  });
   $("refreshBtn").addEventListener("click", () => { loadIndex(); loadFlags(); });
   $("mClose").addEventListener("click", closePlayer);
   $("fSend").addEventListener("click", sendFlag);

@@ -47,6 +47,14 @@
 
   <section class="card">
     <h2>Posted videos <button id="refreshBtn" class="ghost">&#8635; refresh</button></h2>
+    <div class="vaultbar">
+      <input id="vSearch" type="search" placeholder="search title or date&hellip;" aria-label="search videos">
+      <select id="vSort" aria-label="sort videos">
+        <option value="new">newest</option>
+        <option value="old">oldest</option>
+        <option value="views">most views</option>
+      </select>
+    </div>
     <div class="segs" id="segs" role="tablist">
       <button class="seg on" data-seg="youtube" role="tab">YouTube <span id="segYtN" class="seg-n"></span></button>
       <button class="seg" data-seg="instagram" role="tab">Instagram <span id="segIgN" class="seg-n"></span></button>

@@ -1,0 +1,447 @@
+/* ExSticks video vault - every rendered Short + mistake flagging.
+ *
+ * Index : videos.json in the public exsticks-app repo (no token needed).
+ * Player: release assets of the public exsticks-vault repo.
+ * Flags : GitHub issues labelled `video-issue` on the studio repo (token
+ *         needed only for this - the agent picks them up via issue_sync).
+ */
+"use strict";
+
+const API = "https://api.github.com";
+const STUDIO = "exstras141-arch/mindframe-studio";
+const INDEX_REPO = "exstras141-arch/exsticks-app";
+
+const $ = (id) => document.getElementById(id);
+
+/* GitHub file contents are base64 of UTF-8 bytes - decode properly so
+ * emoji and non-ASCII titles survive. */
+function b64decode(b64) {
+  const bin = atob(String(b64).replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+const COUNTS_URL = "https://raw.githubusercontent.com/exstras141-arch/"
+  + "exsticks-app/main/counts.json";
+const COUNTS_MS = 60000;          // browser refreshes every minute
+let entries = [];
+let counts = null;                // {youtube:{id:{views,likes}}, instagram:{...}}
+let countsUpdated = "";
+let segment = localStorage.getItem("mf_seg") || "youtube";
+let openFlags = [];
+let current = null;
+
+/* --------------------------------------------------------------- setup */
+function loadPrefs() {
+  const t = localStorage.getItem("mf_token") || "";
+  $("token").value = t;
+  // setup stays hidden unless there is no token yet (or gear pressed)
+  $("setup").hidden = !!t;
+}
+function savePrefs() {
+  localStorage.setItem("mf_token", $("token").value.trim());
+}
+
+function gh(method, path, body) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const tok = ($("token").value || "").trim();
+  if (tok) headers.Authorization = "Bearer " + tok;
+  const init = { method, headers };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(body);
+  }
+  return fetch(API + path, init).then(async (res) => {
+    let data = null;
+    const text = await res.text();
+    if (text) {
+      try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
+    }
+    return { status: res.status, data };
+  }).catch((e) => ({ status: 0, data: null, error: String(e) }));
+}
+
+/* ------------------------------------------------------------- gallery */
+async function loadIndex() {
+  const g = $("gallery");
+  let data = null;
+
+  // raw.githubusercontent carries no rate limit and never403s; the
+  // contents API is only a fallback (unauthenticated quota is 60/hour
+  // per IP and the gallery used to blank out when it ran out).
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/" + INDEX_REPO
+      + "/main/videos.json?v=" + Date.now(), { cache: "no-store" });
+    if (r.ok) data = await r.json();
+  } catch (e) { data = null; }
+
+  if (!data) {
+    const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/videos.json");
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        data = JSON.parse(b64decode(r.data.content));
+      } catch (e) { data = null; }
+    }
+  }
+
+  if (!Array.isArray(data)) {
+    g.innerHTML = '<div class="muted">no vault index yet - the first '
+      + "render will appear here</div>";
+    return;
+  }
+  entries = data;
+  entries.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  renderGallery();
+}
+
+function statusBadge(e) {
+  if (e.status === "published" && e.youtube) {
+    return '<a class="badge success" target="_blank" rel="noopener" href="https://youtu.be/'
+      + e.youtube + '">published &#8599;</a>';
+  }
+  if (e.status === "scheduled") return '<span class="badge in_progress">scheduled 23:00</span>';
+  if (e.status === "rendered") return '<span class="badge waiting">rendered</span>';
+  return '<span class="badge">' + (e.status || "rendered") + "</span>";
+}
+
+function igBadge(e) {
+  if (!e.instagram) return "";
+  return '<a class="badge ig" target="_blank" rel="noopener" href="'
+    + (e.ig_url || "https://www.instagram.com/reel/" + e.instagram + "/")
+    + '">reel &#8599;</a>';
+}
+
+function sourceBadge(e) {
+  const s = e.source === "cloud" ? "cloud" : e.source === "archive" ? "youtube" : "pc";
+  return '<span class="badge src-' + (e.source || "local") + '">' + s + "</span>";
+}
+
+/* -------------------------------------------------------- live counts */
+function fmt(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K";
+  return String(n);
+}
+
+/* Under every card: the live view count for that platform, straight from
+ * counts.json (refreshed by the automation every 30 minutes). */
+function viewsHtml(e) {
+  const yt = e.youtube && counts && counts.youtube
+    ? counts.youtube[e.youtube] : null;
+  const ig = e.instagram && counts && counts.instagram
+    ? counts.instagram[e.instagram] : null;
+  const gone = e.youtube && counts && counts.missing
+    && counts.missing.indexOf(e.youtube) >= 0;
+  const out = [];
+  if (yt) out.push('<span class="vw yt">&#9654; <b>' + fmt(yt.views)
+    + "</b> views</span>");
+  if (ig) out.push('<span class="vw ig">&#128247; <b>' + fmt(ig.views)
+    + "</b> views</span>");
+  if (!out.length) {
+    if (gone) return '<span class="vw none">video unavailable</span>';
+    return '<span class="vw none">'
+      + (e.status === "published" ? "views syncing&hellip;" : "not posted yet")
+      + "</span>";
+  }
+  return out.join("");
+}
+
+async function loadCounts() {
+  let data = null;
+  try {
+    // raw.githubusercontent is rate-limit free; the ?v= busts its CDN cache
+    const r = await fetch(COUNTS_URL + "?v=" + Date.now(),
+                          { cache: "no-store" });
+    if (r.ok) data = await r.json();
+  } catch (e) { data = null; }
+  if (!data || !data.youtube) {
+    // strong fallback: the contents API (consistent, but metered)
+    const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/counts.json");
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        data = JSON.parse(b64decode(r.data.content));
+      } catch (e) { data = null; }
+    }
+  }
+  if (!data) return;
+  const fresh = data.updated || "";
+  if (counts && fresh && fresh === countsUpdated) return;   // nothing new
+  counts = data;
+  countsUpdated = fresh;
+  const when = $("countsWhen");
+  if (when) {
+    when.textContent = fresh
+      ? "live counts - updated " + fresh.replace("T", " ").slice(0, 16) + " UTC"
+        + " (auto-refresh every 30 min)"
+      : "live counts";
+  }
+  renderGallery();
+}
+
+/* ------------------------------------------------------------ segments */
+function segCount(seg) {
+  return entries.filter((e) => (seg === "instagram" ? !!e.instagram : true)
+  ).length;
+}
+
+function renderSegs() {
+  const yt = $("segYtN"), ig = $("segIgN");
+  if (yt) yt.textContent = "(" + segCount("youtube") + ")";
+  if (ig) ig.textContent = "(" + segCount("instagram") + ")";
+  for (const b of document.querySelectorAll(".seg")) {
+    b.classList.toggle("on", b.dataset.seg === segment);
+    b.setAttribute("aria-selected", b.dataset.seg === segment ? "true" : "false");
+  }
+}
+
+function inSegment(e) {
+  // every Short lands on YouTube; Instagram only gets the posted Reels
+  return segment === "instagram" ? !!e.instagram : true;
+}
+
+function renderGallery() {
+  const g = $("gallery");
+  renderSegs();
+  const shown = entries.filter(inSegment);
+  if (!shown.length) {
+    g.innerHTML = segment === "instagram"
+      ? '<div class="muted">no Reels posted yet - the first one lands at '
+        + "23:00 with the YouTube publish</div>"
+      : '<div class="muted">no renders yet</div>';
+    return;
+  }
+  g.innerHTML = "";
+  for (const e of shown) {
+    const card = document.createElement("div");
+    card.className = "vcard";
+    const flagN = openFlags.filter((f) => f.date === e.date).length;
+    card.innerHTML =
+      '<div class="vthumb" data-date="' + e.date + '">'
+      + (e.thumb ? '<img loading="lazy" src="' + e.thumb + '" alt=""'
+                 // deleted YT video: img.youtube answers 404 but still
+                 // sends a decodable 120px gray box (a real hqdefault is
+                 // 480px), so neither handler alone is enough - drop any
+                 // thumb that decodes below the real size
+                 + ' onload="if(this.naturalWidth<480)this.remove()"'
+                 + ' onerror="this.remove()">'
+                 : '<div class="vthumb-empty">&#9654;</div>')
+      + (e.video ? '<span class="vplay">&#9654;</span>' : "")
+      + (flagN ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
+      + "</div>"
+      + '<div class="vinfo">'
+      + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
+      + statusBadge(e) + igBadge(e) + "</div>"
+      + '<div class="vtitle">' + escapeHtml(e.title || "Short") + "</div>"
+      + '<div class="vviews">' + viewsHtml(e) + "</div>"
+      + "</div>";
+    const thumb = card.querySelector(".vthumb");
+    thumb.addEventListener("click", () => openPlayer(e));
+    g.appendChild(card);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function platformMeta(e) {
+  const bits = [];
+  const yt = e.youtube && counts && counts.youtube
+    ? counts.youtube[e.youtube] : null;
+  const ig = e.instagram && counts && counts.instagram
+    ? counts.instagram[e.instagram] : null;
+  if (yt) bits.push("YouTube: " + fmt(yt.views) + " views / "
+    + fmt(yt.likes) + " likes");
+  if (ig) bits.push("Instagram: " + fmt(ig.views) + " views / "
+    + fmt(ig.likes) + " likes");
+  if (e.instagram) {
+    bits.push('<a class="badge ig" target="_blank" rel="noopener" href="'
+      + (e.ig_url || "https://www.instagram.com/reel/" + e.instagram + "/")
+      + '">open Reel &#8599;</a>');
+  }
+  return bits.length ? bits.join(" &middot; ") : "";
+}
+
+/* -------------------------------------------------------------- player */
+function openPlayer(e) {
+  current = e;
+  $("mTitle").textContent = e.date + " - " + (e.title || "Short");
+  const v = $("mVideo");
+  const live = platformMeta(e);
+  if (e.video) {
+    v.src = e.video;
+    v.hidden = false;
+    $("mMeta").innerHTML = sourceBadge(e) + " " + statusBadge(e) + " "
+      + igBadge(e)
+      + (e.size ? " <span class='muted'>" + (e.size / 1e6).toFixed(1)
+        + " MB</span>" : "")
+      + (live ? "<br>" + live : "");
+  } else {
+    // archive entries only survive on YouTube
+    v.removeAttribute("src");
+    v.hidden = true;
+    $("mMeta").innerHTML = statusBadge(e) + " " + igBadge(e)
+      + ' <a class="badge success" target="_blank" rel="noopener" href="https://youtu.be/'
+      + (e.youtube || "") + '">watch on YouTube &#8599;</a>'
+      + (live ? "<br>" + live : "");
+  }
+  $("fTime").value = "";
+  $("fNote").value = "";
+  $("fMsg").textContent = "";
+  $("modal").hidden = false;
+}
+
+function closePlayer() {
+  const v = $("mVideo");
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
+  $("modal").hidden = true;
+  current = null;
+}
+
+/* ---------------------------------------------------------------- flag */
+async function sendFlag() {
+  if (!current) return;
+  const tok = ($("token").value || "").trim();
+  if (!tok) {
+    $("setup").hidden = false;
+    $("fMsg").textContent = "paste the GitHub token first (setup above)";
+    $("token").focus();
+    return;
+  }
+  savePrefs();
+  const note = $("fNote").value.trim();
+  if (!note) {
+    $("fMsg").textContent = "describe the mistake first";
+    return;
+  }
+  const cat = $("fCat").value;
+  const at = $("fTime").value || "-";
+  $("fSend").disabled = true;
+  $("fMsg").textContent = "flagging...";
+
+  const body = [
+    "date: " + current.date,
+    "at: " + at,
+    "category: " + cat,
+    "note: " + note,
+    "source: web vault",
+    "title: " + (current.title || ""),
+  ].join("\n");
+
+  const r = await gh("POST", "/repos/" + STUDIO + "/issues", {
+    title: "[video " + current.date + "] " + cat + " - " + note.slice(0, 60),
+    body: body,
+    labels: ["video-issue"],
+  });
+  $("fSend").disabled = false;
+  if (r.status === 201) {
+    $("fMsg").textContent = "flagged - issue #" + r.data.number
+      + " (picked up by the next analysis)";
+    openFlags.push({ date: current.date, issue: r.data.number,
+                     category: cat, note: note, title: "" });
+    renderGallery();
+    renderFlags();
+  } else if (r.status === 401 || r.status === 403) {
+    $("fMsg").textContent = "token rejected - check the scope (repo+workflow)";
+  } else {
+    $("fMsg").textContent = "failed: HTTP " + r.status;
+  }
+}
+
+/* --------------------------------------------------------------- flags */
+async function loadFlags() {
+  const box = $("flags");
+  const tok = ($("token").value || "").trim();
+  if (!tok) {
+    openFlags = [];
+    box.innerHTML = '<div class="muted">paste the token to see open flags</div>';
+    renderGallery();
+    return;
+  }
+  const r = await gh("GET", "/repos/" + STUDIO
+    + "/issues?state=open&labels=video-issue&per_page=50");
+  if (r.status !== 200) {
+    box.innerHTML = '<div class="muted">could not load flags (HTTP '
+      + r.status + ")</div>";
+    return;
+  }
+  openFlags = (r.data || []).filter((i) => !i.pull_request).map((i) => {
+    const m = {};
+    for (const line of (i.body || "").split("\n")) {
+      const mm = line.match(/^(\w+):\s*(.*)$/);
+      if (mm) m[mm[1].toLowerCase()] = mm[2].trim();
+    }
+    return { issue: i.number, date: m.date || "", category: m.category || "",
+             note: m.note || "", title: i.title || "" };
+  });
+  renderFlags();
+  renderGallery();
+}
+
+function renderFlags() {
+  const box = $("flags");
+  if (!openFlags.length) {
+    box.innerHTML = '<div class="muted">no open mistakes - nice</div>';
+    return;
+  }
+  box.innerHTML = "";
+  for (const f of openFlags) {
+    const row = document.createElement("div");
+    row.className = "flagrow-item";
+    row.innerHTML = '<span class="badge in_progress">' + escapeHtml(f.category || "?")
+      + "</span><span class='fdate'>" + escapeHtml(f.date || "-")
+      + "</span><span class='fnote'>" + escapeHtml(f.note || f.title)
+      + "</span><a href='https://github.com/" + STUDIO + "/issues/"
+      + f.issue + "' target='_blank' rel='noopener'>#" + f.issue + " &#8599;</a>";
+    box.appendChild(row);
+  }
+}
+
+/* ---------------------------------------------------------------- init */
+function init() {
+  loadPrefs();
+  $("gearBtn").addEventListener("click", () => {
+    $("setup").hidden = !$("setup").hidden;
+    if (!$("setup").hidden) $("token").focus();
+  });
+  $("token").addEventListener("change", () => { savePrefs(); loadFlags(); });
+  $("refreshBtn").addEventListener("click", () => { loadIndex(); loadFlags(); });
+  $("mClose").addEventListener("click", closePlayer);
+  $("fSend").addEventListener("click", sendFlag);
+  $("modal").addEventListener("click", (ev) => {
+    if (ev.target === $("modal")) closePlayer();
+  });
+  // stamp the current player position into the flag
+  $("mVideo").addEventListener("timeupdate", () => {
+    $("fTime").value = $("mVideo").currentTime.toFixed(1) + "s";
+  });
+  // YouTube / Instagram segments
+  for (const b of document.querySelectorAll(".seg")) {
+    b.addEventListener("click", () => {
+      segment = b.dataset.seg;
+      localStorage.setItem("mf_seg", segment);
+      renderGallery();
+    });
+  }
+  loadIndex();
+  loadFlags();
+  loadCounts();
+  // live view counts: refresh every minute (the file itself is rewritten
+  // by the automation every 30 minutes)
+  setInterval(loadCounts, COUNTS_MS);
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+init();

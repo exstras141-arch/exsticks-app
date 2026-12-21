@@ -259,6 +259,37 @@ main {
   vertical-align: 1px;
 }
 .logclear { margin-top: 8px; }
+.chk-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--dim);
+  cursor: pointer;
+  user-select: none;
+}
+.chans { display: flex; gap: 8px; margin-bottom: 10px; }
+.seg:disabled { opacity: .45; cursor: not-allowed; }
+.seg:disabled:hover { color: var(--dim); border-color: var(--line); }
+.vaultbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.vaultbar input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-hi);
+  background: var(--input);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.vaultbar input[type="search"]:focus {
+  border-color: #4E86C8;
+  box-shadow: 0 0 0 3px rgba(78, 134, 200, .18);
+}
 
 /* loading skeleton (shimmer) while GitHub answers */
 .skel {
@@ -582,6 +613,14 @@ footer {
   letter-spacing: .18em;
   color: var(--dimmer);
 }
+.autoch {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--dim);
+  letter-spacing: .08em;
+}
 .autostate {
   font-size: 20px;
   font-weight: 800;
@@ -873,7 +912,8 @@ footer {
 }
 .livegrid select,
 .livegrid input[type="range"] { width: 100%; }
-.livegrid select {
+.livegrid select,
+.vaultbar select {
   appearance: none;
   -webkit-appearance: none;
   padding: 9px 30px 9px 10px;
@@ -888,8 +928,8 @@ footer {
   outline: none;
   transition: border-color .15s, box-shadow .15s;
 }
-.livegrid select:hover { border-color: #35455C; }
-.livegrid select:focus {
+.livegrid select:hover, .vaultbar select:hover { border-color: #35455C; }
+.livegrid select:focus, .vaultbar select:focus {
   border-color: #4E86C8;
   box-shadow: 0 0 0 3px rgba(78, 134, 200, .18);
 }
