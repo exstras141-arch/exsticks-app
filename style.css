@@ -79,13 +79,32 @@ a { color: var(--blue); }
 }
 
 /* ---------------------------------------------------------------- header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 10px 14px;
+  background: rgba(7, 10, 15, .72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(28, 37, 50, .6);
+}
 .hero {
-  padding: 30px 20px 8px;
+  padding: 18px 20px 8px;
   text-align: center;
 }
 .hero-art { margin-top: 4px; }
 .hero-art svg {
   filter: drop-shadow(0 6px 26px rgba(160, 200, 255, .28));
+}
+.hero-art svg circle:last-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .55; transform: scale(.82); }
 }
 .hero .eyebrow {
   margin: 12px 0 4px;
@@ -231,6 +250,15 @@ main {
   color: var(--dimmer);
 }
 .setuprow { margin-top: 10px; }
+.whoami { margin-top: 8px; font-size: 12px; color: var(--green); }
+.whoami.bad { color: #FF8A8A; }
+.whoami::before {
+  content: "\25CF";
+  margin-right: 6px;
+  font-size: 9px;
+  vertical-align: 1px;
+}
+.logclear { margin-top: 8px; }
 
 /* loading skeleton (shimmer) while GitHub answers */
 .skel {

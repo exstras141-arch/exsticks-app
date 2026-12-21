@@ -8,19 +8,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="ExSticks RUN - one tap to render and schedule the daily Short from your phone.">
+<meta property="og:title" content="ExSticks RUN">
+<meta property="og:description" content="Remote control for the three channels: render, post, and follow the daily growth briefs.">
+<meta property="og:type" content="website">
 <title>ExSticks RUN</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cg stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'%3E%3Ccircle cx='32' cy='15' r='7'/%3E%3Cpath d='M32 22v16M32 38l-9 13M32 38l9 13M20 28h24'/%3E%3C/g%3E%3Ccircle cx='44' cy='44' r='4' fill='%23FF3B3B'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=6fb40936">
+<link rel="stylesheet" href="style.css?v=c3574b56">
 </head>
 <body>
 
-<header class="hero">
+<header class="topbar">
   <nav class="nav">
     <a href="index.html" class="on">RUN</a>
     <a href="videos.html">VAULT</a>
-    <button id="gearBtn" class="gear" title="setup">&#9881;</button>
+    <button id="gearBtn" class="gear" title="setup" aria-label="setup">&#9881;</button>
   </nav>
+</header>
+
+<header class="hero">
   <div class="hero-art" aria-hidden="true">
     <svg viewBox="0 0 120 120" width="72" height="72">
       <g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none">
@@ -42,8 +48,13 @@
     <h2>Setup <span class="hint">once &mdash; saved only in this browser</span></h2>
     <label class="fld">
       <span>Repository</span>
-      <input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      <input id="repo" type="text" list="repoPresets" autocomplete="off" autocapitalize="off" spellcheck="false"
              placeholder="owner/repo">
+      <datalist id="repoPresets">
+        <option value="exstras141-arch/mindframe-studio"></option>
+        <option value="exstras141-arch/news-studio"></option>
+        <option value="exstras141-arch/growth-agent"></option>
+      </datalist>
     </label>
     <label class="fld">
       <span>GitHub token <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=ExSticks+RUN+web"
@@ -51,6 +62,7 @@
       <input id="token" type="password" autocomplete="off" spellcheck="false"
              placeholder="ghp_... (repo + workflow scope)">
     </label>
+    <div id="whoami" class="whoami" hidden></div>
     <p class="sec">Your token never leaves this device except as an
        <code>Authorization</code> header straight to <code>api.github.com</code>.
        There is no server in the middle.</p>
@@ -93,8 +105,9 @@
       <button id="cancelBtn" class="cancel" hidden>&#9632; cancel run</button>
     </div>
 
-    <div id="status" class="status idle">idle &mdash; set the repo + token, pick an action, hit RUN</div>
+    <div id="status" class="status idle" role="status" aria-live="polite">idle &mdash; set the repo + token, pick an action, hit RUN</div>
     <pre id="log" class="log" aria-live="polite"></pre>
+    <button id="logClear" class="ghost logclear" hidden>&#10005; clear output</button>
   </section>
 
   <section class="card" id="liveCard">
@@ -168,6 +181,6 @@
 </main>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=8f93031e"></script>
+<script src="app.js?v=07e79e3b"></script>
 </body>
 </html>

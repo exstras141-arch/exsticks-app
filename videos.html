@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#070A0F">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="ExSticks video vault - every rendered Short with live counts and mistake flagging.">
+<meta property="og:title" content="ExSticks VAULT">
+<meta property="og:description" content="Every Short ever rendered - cloud or PC - with live view counts and a button to flag a mistake.">
+<meta property="og:type" content="website">
 <title>ExSticks - Video Vault</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cg stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'%3E%3Ccircle cx='32' cy='15' r='7'/%3E%3Cpath d='M32 22v16M32 38l-9 13M32 38l9 13M34 52h24'/%3E%3C/g%3E%3Ccircle cx='44' cy='44' r='4' fill='%23FF3B3B'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,12 +17,15 @@
 </head>
 <body>
 
-<header class="hero slim">
+<header class="topbar">
   <nav class="nav">
     <a href="index.html">RUN</a>
     <a href="videos.html" class="on">VAULT</a>
-    <button id="gearBtn" class="gear" title="setup">&#9881;</button>
+    <button id="gearBtn" class="gear" title="setup" aria-label="setup">&#9881;</button>
   </nav>
+</header>
+
+<header class="hero slim">
   <h1>VIDEO <span class="run">VAULT</span></h1>
   <p class="sub">Every Short ever rendered - cloud or PC - with a button to
      flag a mistake. Flags become issues; the agent fixes them.</p>

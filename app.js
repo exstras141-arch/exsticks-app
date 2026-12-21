@@ -55,6 +55,27 @@ function savePrefs() {
   localStorage.setItem("mf_token", tokenEl.value.trim());
 }
 
+/** Show who the token belongs to (or that GitHub rejects it). */
+async function updateWho() {
+  const el = $("whoami");
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) {
+    el.hidden = true;
+    el.textContent = "";
+    el.classList.remove("bad");
+    return;
+  }
+  const r = await gh("GET", "/user");
+  el.hidden = false;
+  if (r.status === 200 && r.data && r.data.login) {
+    el.classList.remove("bad");
+    el.textContent = "signed in as " + r.data.login;
+  } else {
+    el.classList.add("bad");
+    el.textContent = "token not accepted by GitHub";
+  }
+}
+
 /* --------------------------------------------------------------- chrome */
 function setStatus(text, kind) {
   statusEl.textContent = text;
@@ -64,6 +85,7 @@ function setStatus(text, kind) {
 function log(text) {
   logEl.textContent += text;
   logEl.scrollTop = logEl.scrollHeight;
+  $("logClear").hidden = false;
 }
 
 function setRunning(v) {
@@ -233,6 +255,7 @@ function findRun(data, since, wf) {
 async function cancelRun() {
   const repo = repoEl.value.trim();
   if (!activeRunId) return;
+  if (!confirm("Cancel this run?")) return;
   setStatus("cancelling run #" + activeRunId + " ...", "busy");
   const r = await gh("DELETE", "/repos/" + repo + "/actions/runs/" + activeRunId);
   if (r.status === 204) {
@@ -254,6 +277,22 @@ function fail(msg) {
 }
 
 /* ----------------------------------------------------------- run history */
+function relTime(iso) {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (!isFinite(s)) return "";
+  if (s < 90) return "just now";
+  if (s < 3600) return Math.round(s / 60) + "m ago";
+  if (s < 86400) return Math.round(s / 3600) + "h ago";
+  return Math.round(s / 86400) + "d ago";
+}
+
+function duration(run) {
+  if (run.status !== "completed" || !run.updated_at) return "";
+  const s = (Date.parse(run.updated_at) - Date.parse(run.created_at)) / 1000;
+  if (!isFinite(s) || s < 0) return "";
+  return s < 60 ? Math.round(s) + "s" : Math.round(s / 60) + "m";
+}
+
 async function refreshRuns() {
   const repo = repoEl.value.trim();
   if (!repo.includes("/")) return;
@@ -287,10 +326,10 @@ async function refreshRuns() {
 
     const name = document.createElement("span");
     name.className = "name";
-    name.textContent = run.name + " - " +
-      new Date(run.created_at).toLocaleString([], {
-        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
-      });
+    const durTxt = duration(run);
+    name.textContent = run.name + " \u00b7 " + relTime(run.created_at) +
+      (durTxt ? " \u00b7 " + durTxt : "");
+    name.title = new Date(run.created_at).toLocaleString();
 
     const badge = document.createElement("span");
     const st = run.status === "completed" ? run.conclusion : run.status;
@@ -638,13 +677,24 @@ function init() {
   $("growthRefresh").addEventListener("click", refreshGrowth);
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
   tokenEl.addEventListener("change", () => {
-    savePrefs(); refreshRuns(); pollProgress(); refreshGrowth();
+    savePrefs(); refreshRuns(); pollProgress(); refreshGrowth(); updateWho();
   });
+  $("logClear").addEventListener("click", () => {
+    logEl.textContent = "";
+    $("logClear").hidden = true;
+  });
+  updateWho();
   refreshRuns();
   refreshGrowth();
   pollProgress();
   // keep the history fresh while nothing is running
   setInterval(() => { if (!running) refreshRuns(); }, 60000);
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
 }
 
 init();

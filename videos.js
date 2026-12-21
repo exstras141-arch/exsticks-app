@@ -438,4 +438,10 @@ function init() {
   setInterval(loadCounts, COUNTS_MS);
 }
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
 init();
