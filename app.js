@@ -1102,6 +1102,30 @@ function growthRow(label, b, c) {
     '</div>';
 }
 
+function renderToday(briefs, kb) {
+  const box = $("today");
+  const grid = $("todayGrid");
+  if (!box || !grid) return;
+  const dot = (id) => {
+    const el = document.getElementById(id);
+    const t = (el ? el.textContent : "").toLowerCase();
+    return t.includes("active") ? "on" : t.includes("paus") ? "off" : "unk";
+  };
+  const states = [dot("autoState"), dot("autoStateNews"), dot("autoStateExdoc")];
+  grid.innerHTML = GROWTH_CHANNELS.map(([key, label], i) => {
+    const b = briefs[i] || {};
+    const s = b.stats || {};
+    return '<a class="today-item" href="#growthCard">' +
+      "<b><span class=\"tdot " + states[i] + "\"></span>" + label + "</b>" +
+      '<span class="tline">' + esc(b.focus || "no brief yet") + "</span>" +
+      '<span class="tline dim">' + esc(b.upgrade || "") + "</span>" +
+      '<span class="tsub">' + fmtCount(s.median_views) + " median &middot; " +
+      fmtCount(s.videos) + " videos</span>" +
+      "</a>";
+  }).join("");
+  box.hidden = false;
+}
+
 async function refreshGrowth() {
   const box = $("growth");
   const foot = $("growthFoot");
@@ -1121,6 +1145,7 @@ async function refreshGrowth() {
     return;
   }
   const kb = (await growthFile("knowledge/knowledge.json")) || {};
+  renderToday(briefs, kb);
   box.innerHTML = GROWTH_CHANNELS.map(
     ([key, label], i) => growthRow(label, briefs[i], (kb.channels || {})[key])).join("");
   const self = await growthFile("state/self.json");

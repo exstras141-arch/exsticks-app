@@ -829,6 +829,54 @@ footer {
 }
 .grow-links a:hover { color: var(--text); border-color: var(--line-hi); }
 
+/* today at a glance - the three channels in one strip */
+.today { margin-bottom: 2px; }
+.today-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.today-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: linear-gradient(180deg, var(--card-hi), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 11px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color .15s, transform .15s;
+}
+.today-item:hover { border-color: var(--line-hi); transform: translateY(-1px); }
+.today-item b {
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dimmer);
+  display: inline-block;
+  flex: none;
+}
+.tdot.on { background: var(--green); box-shadow: 0 0 8px rgba(111, 227, 161, .5); }
+.tdot.off { background: var(--red); }
+.tline {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--dim);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.tline.dim { color: var(--dimmer); }
+.tsub { font-size: 10.5px; color: var(--dimmer); margin-top: 2px; }
+
 /* network state - the PWA works offline, so say when it is */
 .offline {
   position: sticky;
@@ -1172,4 +1220,5 @@ footer {
   .livegrid { grid-template-columns: 1fr; }
   .runbtn { font-size: 18px; padding: 14px; }
   .links { gap: 12px; }
+  .today-grid { grid-template-columns: 1fr; }
 }
