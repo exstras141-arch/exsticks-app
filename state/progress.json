@@ -1,8 +1,8 @@
 {
- "phase": "upload",
- "pct": 100.0,
- "detail": "private - publishes 23:00 IST",
+ "phase": "instagram",
+ "pct": 0.0,
+ "detail": "posting the Reel to Instagram",
  "source": "local",
  "date": "2026-12-21",
- "updated_at": "2026-12-21T15:30:12+00:00"
+ "updated_at": "2026-12-21T17:30:06+00:00"
 }
