@@ -1161,6 +1161,72 @@ async function refreshGrowth() {
     "</div>";
 }
 
+/* ----------------------------------------------------------- diagnostics */
+async function _check(label, fn) {
+  try {
+    const detail = await fn();
+    return { label, ok: true, detail };
+  } catch (e) {
+    return { label, ok: false, detail: String((e && e.message) || e) };
+  }
+}
+
+async function runDiagnostics() {
+  const box = $("diag");
+  const repo = repoEl.value.trim();
+  const tok = (tokenEl.value || "").trim();
+  box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  const res = [];
+
+  res.push(await _check("token", async () => {
+    if (!tok) throw new Error("no token pasted");
+    const r = await gh("GET", "/user");
+    if (r.status !== 200) throw new Error("HTTP " + r.status);
+    return "signed in as " + r.data.login;
+  }));
+  res.push(await _check("repo", async () => {
+    if (!repo.includes("/")) throw new Error("set owner/repo");
+    const r = await gh("GET", "/repos/" + repo);
+    if (r.status !== 200) throw new Error("HTTP " + r.status);
+    return r.data.full_name + (r.data.private ? " (private)" : "");
+  }));
+  res.push(await _check("workflows", async () => {
+    const r = await gh("GET", "/repos/" + repo + "/actions/workflows");
+    if (r.status !== 200) throw new Error("HTTP " + r.status);
+    return r.data.workflows.length + ": " + r.data.workflows.map((w) => w.name).join(", ");
+  }));
+
+  for (const [name, file] of [["ExSticks switch", "automation.json"],
+                              ["Extras switch", "automation_news.json"],
+                              ["ExDoc switch", "automation_exdoc.json"]]) {
+    res.push(await _check(name, async () => {
+      const r = await gh("GET", "/repos/exstras141-arch/exsticks-app/contents/state/" + file);
+      if (r.status !== 200) throw new Error("HTTP " + r.status);
+      const d = JSON.parse(b64decode(r.data.content));
+      return d.active === false ? "PAUSED" : "ACTIVE";
+    }));
+  }
+
+  res.push(await _check("vault index", async () => {
+    const r = await fetch("https://raw.githubusercontent.com/exstras141-arch/"
+      + "exsticks-app/main/videos.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    return (Array.isArray(d) ? d.length : 0) + " videos indexed";
+  }));
+  res.push(await _check("growth agent", async () => {
+    const r = await gh("GET", "/repos/exstras141-arch/growth-agent/contents/STATUS.md");
+    if (r.status !== 200) throw new Error("HTTP " + r.status);
+    return "reachable";
+  }));
+
+  box.innerHTML = res.map((r) =>
+    '<div class="diag-row ' + (r.ok ? "ok" : "bad") + '">' +
+    '<span class="dicon">' + (r.ok ? "\u2713" : "\u2717") + "</span>" +
+    "<b>" + esc(r.label) + "</b>" +
+    '<span class="ddetail">' + esc(r.detail) + "</span></div>").join("");
+}
+
 /* ------------------------------------------------------------------ init */
 function init() {
   loadPrefs();
@@ -1234,6 +1300,7 @@ function init() {
     renderRuns();
   });
   $("growthRefresh").addEventListener("click", refreshGrowth);
+  $("diagBtn").addEventListener("click", runDiagnostics);
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
   tokenEl.addEventListener("change", () => {
     savePrefs(); refreshRuns(); pollProgress(); refreshGrowth(); updateWho();

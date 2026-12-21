@@ -855,6 +855,30 @@ footer {
   align-items: center;
   gap: 6px;
 }
+
+/* diagnostics - one row per check, green or red */
+.diag { display: grid; gap: 6px; }
+.diag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--input);
+}
+.diag-row.ok .dicon { color: var(--green); }
+.diag-row.bad { border-color: #5A3030; }
+.diag-row.bad .dicon { color: #FF8A8A; }
+.dicon { width: 14px; text-align: center; flex: none; }
+.diag-row b { flex: none; }
+.ddetail {
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .tdot {
   width: 7px;
   height: 7px;
