@@ -517,6 +517,20 @@ a.runbtn {
   transition: background .15s;
 }
 .cancel:hover { background: #2E171A; }
+.runall {
+  padding: 0 16px;
+  border-radius: 13px;
+  border: 1px solid var(--line-hi);
+  background: var(--input);
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.runall:hover { color: var(--text); border-color: #35455C; }
+.runall:disabled { opacity: .5; cursor: wait; }
 
 .ghost {
   border: 1px solid var(--line);

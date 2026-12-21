@@ -401,6 +401,33 @@ function findRun(data, since, wf) {
   return null;
 }
 
+async function runAllChannels() {
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) {
+    setStatus("Paste a GitHub token first (repo + workflow scope)", "err");
+    $("setup").hidden = false;
+    tokenEl.focus();
+    return;
+  }
+  const todo = CHANNELS.filter((c) => !c.disabled && c.workflows.length);
+  const plan = todo.map((c) => c.label + " - " + (c.workflows[0] || {}).file
+    + " @ " + c.repo).join("\n");
+  if (!confirm("Dispatch every channel's daily workflow?\n\n" + plan)) return;
+  $("runAllBtn").disabled = true;
+  setStatus("dispatching all channels ...", "busy");
+  const results = [];
+  for (const c of todo) {
+    const wf = c.workflows[0].file;
+    const r = await gh("POST", "/repos/" + c.repo +
+      "/actions/workflows/" + wf + "/dispatches", { ref: "main" });
+    results.push(c.label + ": " + (r.status === 204 ? "queued" : "HTTP " + r.status));
+  }
+  $("runAllBtn").disabled = false;
+  setStatus("run all - " + results.join(" | "), "busy");
+  toast("dispatched - " + results.join(", "), "ok");
+  refreshRuns();
+}
+
 async function cancelRun() {
   const repo = repoEl.value.trim();
   if (!activeRunId) return;
@@ -1329,6 +1356,7 @@ function init() {
   fetchAutomationExdoc();
   setInterval(fetchAutomationExdoc, 60000);
   runBtn.addEventListener("click", startRun);
+  $("runAllBtn").addEventListener("click", runAllChannels);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
   for (const b of $("runFilters").children) {
