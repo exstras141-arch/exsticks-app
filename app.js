@@ -96,6 +96,20 @@ function setStatus(text, kind) {
   statusEl.className = "status " + (kind || "idle");
 }
 
+/* transient feedback, bottom of the screen */
+function toast(text, kind) {
+  const box = $("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 300);
+  }, 3200);
+}
+
 function log(text) {
   logEl.textContent += text;
   logEl.scrollTop = logEl.scrollHeight;
@@ -367,6 +381,7 @@ async function cancelRun() {
     setRunning(false);
     activeRunId = null;
     setStatus("run cancelled", "ok");
+    toast("run cancelled", "ok");
   } else {
     fail("cancel failed - HTTP " + r.status);
   }
@@ -378,6 +393,7 @@ function fail(msg) {
   activeRunId = null;
   setStatus("FAILED: " + msg, "err");
   log("\n" + msg + "\n");
+  toast(msg.length > 90 ? msg.slice(0, 90) + "..." : msg, "err");
 }
 
 /* ----------------------------------------------------------- run history */
@@ -1131,6 +1147,7 @@ function init() {
     tokenEl.value = "";
     $("gearBtn").classList.remove("saved");
     setStatus("token forgotten on this device", "ok");
+    toast("token forgotten on this device", "ok");
     refreshRuns(); refreshGrowth();
   });
   $("edPreview").addEventListener("click", () => sendEdit("preview"));
@@ -1179,9 +1196,11 @@ function init() {
     try {
       await navigator.clipboard.writeText(logEl.textContent);
       $("logCopy").textContent = "copied";
+      toast("output copied", "ok");
       setTimeout(() => { $("logCopy").textContent = "copy"; }, 1500);
     } catch (e) {
       $("logCopy").textContent = "copy failed";
+      toast("could not copy - clipboard blocked", "err");
     }
   });
   const netState = () => { $("offline").hidden = navigator.onLine; };
@@ -1211,4 +1230,14 @@ window.addEventListener("beforeinstallprompt", (e) => {
   if (b) b.hidden = false;
 });
 
-init();
+/* init is wrapped so a broken component can never leave a blank page. */
+try {
+  init();
+} catch (e) {
+  console.error(e);
+  const d = document.createElement("div");
+  d.className = "boot-error";
+  d.textContent = "The app hit an error while starting: " + e.message
+    + " - reload the page.";
+  document.body.prepend(d);
+}

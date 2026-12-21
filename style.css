@@ -820,6 +820,67 @@ footer {
   background: var(--amber);
 }
 
+/* skip link - keyboard users get straight to the content */
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line-hi);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.skip:focus { left: 8px; }
+
+/* toasts - transient feedback that never shifts the layout */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.toast {
+  background: #101826;
+  border: 1px solid var(--line-hi);
+  border-left: 3px solid var(--blue);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 13px;
+  box-shadow: 0 14px 40px -16px rgba(0, 0, 0, .9);
+  animation: toastin .18s ease-out;
+  transition: opacity .25s, transform .25s;
+}
+.toast.ok { border-left-color: var(--green); }
+.toast.err { border-left-color: var(--red); }
+.toast.out { opacity: 0; transform: translateY(8px); }
+@keyframes toastin {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* boot guard - if init throws, say so instead of a blank page */
+.boot-error {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #3A1418;
+  color: #FFB4B4;
+  border-bottom: 1px solid #5A3030;
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 13px;
+}
+
 /* -------------------------------------------------------------- gallery */
 .gallery {
   display: grid;

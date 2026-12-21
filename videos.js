@@ -20,6 +20,19 @@ function b64decode(b64) {
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
+
+function toast(text, kind) {
+  const box = document.getElementById("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "toast " + (kind || "");
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 300);
+  }, 3200);
+}
 const COUNTS_URL = "https://raw.githubusercontent.com/exstras141-arch/"
   + "exsticks-app/main/counts.json";
 const COUNTS_MS = 60000;          // browser refreshes every minute
@@ -28,6 +41,7 @@ let counts = null;                // {youtube:{id:{views,likes}}, instagram:{...
 let countsUpdated = "";
 let segment = localStorage.getItem("mf_seg") || "youtube";
 let query = localStorage.getItem("mf_vquery") || "";
+let statusFilter = localStorage.getItem("mf_vstatus") || "all";
 let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
 let current = null;
@@ -213,6 +227,9 @@ function viewsOf(e) {
 /** The gallery list after the segment, the search box and the sort. */
 function visibleEntries() {
   let list = entries.filter(inSegment);
+  if (statusFilter !== "all") {
+    list = list.filter((e) => (e.status || "rendered") === statusFilter);
+  }
   const q = query.trim().toLowerCase();
   if (q) {
     list = list.filter((e) =>
@@ -460,10 +477,28 @@ function init() {
     localStorage.setItem("mf_vsort", sort);
     renderGallery();
   });
+  $("vStatus").value = statusFilter;
+  $("vStatus").addEventListener("change", () => {
+    statusFilter = $("vStatus").value;
+    localStorage.setItem("mf_vstatus", statusFilter);
+    renderGallery();
+  });
   $("refreshBtn").addEventListener("click", () => { loadIndex(); loadFlags(); });
   $("mClose").addEventListener("click", closePlayer);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("modal").hidden) closePlayer();
+    if ($("modal").hidden) return;
+    if (e.key === "Escape") { closePlayer(); return; }
+    if (e.key !== "Tab") return;
+    // trap focus inside the dialog
+    const f = $("modal").querySelectorAll(
+      "button, [href], input, select, textarea, video[controls]");
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
   });
   $("fSend").addEventListener("click", sendFlag);
   $("modal").addEventListener("click", (ev) => {

@@ -16,11 +16,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=b4c0b183">
+<link rel="stylesheet" href="style.css?v=db54705a">
 </head>
 <body>
 
 <div id="offline" class="offline" hidden>offline &mdash; showing the cached app</div>
+<a class="skip" href="#main">skip to content</a>
 
 <header class="topbar">
   <nav class="nav">
@@ -47,7 +48,7 @@
      even if your PC is off. Nothing double-posts: the workflow checks the channel first.</p>
 </header>
 
-<main>
+<main id="main">
 
   <section class="card" id="setup">
     <h2>Setup <span class="hint">once &mdash; saved only in this browser</span></h2>
@@ -221,8 +222,9 @@
   </section>
 
 </main>
+<div id="toasts" class="toasts" aria-live="polite"></div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=4b0bf0cc"></script>
+<script src="app.js?v=5f43f8df"></script>
 </body>
 </html>

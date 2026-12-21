@@ -21,6 +21,7 @@
 <body>
 
 <div id="offline" class="offline" hidden>offline &mdash; showing the cached app</div>
+<a class="skip" href="#main">skip to content</a>
 
 <header class="topbar">
   <nav class="nav">
@@ -37,7 +38,7 @@
      flag a mistake. Flags become issues; the agent fixes them.</p>
 </header>
 
-<main>
+<main id="main">
 
   <section class="card" id="setup" hidden>
     <h2>Setup <span class="hint">needed only to flag mistakes</span></h2>
@@ -59,6 +60,12 @@
         <option value="new">newest</option>
         <option value="old">oldest</option>
         <option value="views">most views</option>
+      </select>
+      <select id="vStatus" aria-label="filter by status">
+        <option value="all">all status</option>
+        <option value="published">published</option>
+        <option value="scheduled">scheduled</option>
+        <option value="rendered">rendered</option>
       </select>
     </div>
     <div class="segs" id="segs" role="tablist">
@@ -82,6 +89,7 @@
   </section>
 
 </main>
+<div id="toasts" class="toasts" aria-live="polite"></div>
 
 <!-- player + flag modal -->
 <div id="modal" class="modal" hidden>
