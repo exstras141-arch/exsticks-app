@@ -316,6 +316,7 @@ function openPlayer(e) {
   $("fNote").value = "";
   $("fMsg").textContent = "";
   $("modal").hidden = false;
+  $("mClose").focus();
 }
 
 function closePlayer() {
@@ -461,6 +462,9 @@ function init() {
   });
   $("refreshBtn").addEventListener("click", () => { loadIndex(); loadFlags(); });
   $("mClose").addEventListener("click", closePlayer);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("modal").hidden) closePlayer();
+  });
   $("fSend").addEventListener("click", sendFlag);
   $("modal").addEventListener("click", (ev) => {
     if (ev.target === $("modal")) closePlayer();

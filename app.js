@@ -107,6 +107,7 @@ function setRunning(v) {
   runBtn.disabled = v;
   runBtn.setAttribute("aria-busy", String(v));
   runBtn.textContent = v ? "RUNNING..." : "RUN";
+  document.title = v ? "RUNNING - ExSticks RUN" : "ExSticks RUN";
   cancelBtn.hidden = !(v && activeRunId);
   pollProgress();          // pick up fresh progress the moment RUN fires
 }
@@ -427,7 +428,11 @@ async function toggleRunDetail(item, run, repo) {
     box.innerHTML = '<div class="muted">no job details yet</div>';
     return;
   }
-  box.innerHTML = jobs.map((job) =>
+  const head = '<div class="grow-sub">' +
+    (run.display_title && run.display_title !== run.name
+      ? esc(run.display_title) + " &middot; " : "") +
+    "attempt " + (run.run_attempt || 1) + "</div>";
+  box.innerHTML = head + jobs.map((job) =>
     '<div class="job"><div class="jobname">' + esc(job.name) +
     '</div>' + (job.steps || []).map(stepHtml).join("") + "</div>").join("");
 }
@@ -1031,6 +1036,15 @@ function topVideos(c) {
       fmtCount(v.views) + '</b></li>').join("") + '</ul></details>';
 }
 
+function briefSources(b) {
+  const read = b.read || [];
+  if (!read.length) return "";
+  return '<details class="grow-more"><summary>sources</summary><ul>' +
+    read.map((u) => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' +
+      esc(String(u).replace(/^https?:\/\//, "").slice(0, 64)) +
+      '</a></li>').join("") + '</ul></details>';
+}
+
 function growthRow(label, b, c) {
   if (!b) {
     return '<div class="grow-row"><div class="grow-head"><b>' + label +
@@ -1047,6 +1061,7 @@ function growthRow(label, b, c) {
       ' total</div>' +
     viewBars(c) +
     topVideos(c) +
+    briefSources(b) +
     '</div>';
 }
 
@@ -1073,9 +1088,15 @@ async function refreshGrowth() {
     ([key, label], i) => growthRow(label, briefs[i], (kb.channels || {})[key])).join("");
   const self = await growthFile("state/self.json");
   const last = self && self.applied && self.applied[self.applied.length - 1];
-  foot.textContent = last
-    ? "agent self-improvement: [" + last.point + "] " + last.id + " - " + last.status
-    : "";
+  foot.innerHTML =
+    (last
+      ? '<div class="grow-sub">agent self-improvement: [' + esc(last.point) +
+        "] " + esc(last.id) + " - " + esc(last.status) + "</div>"
+      : "") +
+    '<div class="grow-links">' +
+    '<a href="https://github.com/exstras141-arch/growth-agent/blob/main/knowledge/playbooks.md" target="_blank" rel="noopener">playbook &#8599;</a>' +
+    '<a href="https://github.com/exstras141-arch/growth-agent/blob/main/STATUS.md" target="_blank" rel="noopener">status &#8599;</a>' +
+    "</div>";
 }
 
 /* ------------------------------------------------------------------ init */
