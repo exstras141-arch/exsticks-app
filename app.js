@@ -428,7 +428,8 @@ function fail(msg) {
 }
 
 /* ----------------------------------------------------------- run history */
-const runJobs = new Map();   // run id -> jobs (fetched once per run)
+const runJobs = new Map();   // run id -> jobs (cached once the run is done)
+const openRunIds = new Set(); // runs expanded in the history, survives refreshes
 
 function stepDuration(step) {
   if (!step.started_at || !step.completed_at) return "";
@@ -449,14 +450,7 @@ function stepHtml(step) {
     '</span><span class="sdur">' + stepDuration(step) + "</span></div>";
 }
 
-async function toggleRunDetail(item, run, repo) {
-  const open = item.querySelector(".runjobs");
-  if (open) {
-    open.remove();
-    item.classList.remove("open");
-    item.setAttribute("aria-expanded", "false");
-    return;
-  }
+async function loadRunDetail(item, run, repo) {
   const box = document.createElement("div");
   box.className = "runjobs";
   box.innerHTML = '<div class="muted">loading steps&hellip;</div>';
@@ -465,10 +459,11 @@ async function toggleRunDetail(item, run, repo) {
   item.appendChild(box);
 
   let jobs = runJobs.get(run.id);
-  if (!jobs) {
+  if (!jobs || run.status !== "completed") {
+    // a running run is re-read every refresh so its steps stay live
     const r = await gh("GET", "/repos/" + repo + "/actions/runs/" + run.id + "/jobs");
     jobs = (r.status === 200 && r.data && r.data.jobs) || [];
-    runJobs.set(run.id, jobs);
+    if (run.status === "completed") runJobs.set(run.id, jobs);
   }
   if (!item.contains(box)) return;                 // closed while loading
   if (!jobs.length) {
@@ -482,6 +477,19 @@ async function toggleRunDetail(item, run, repo) {
   box.innerHTML = head + jobs.map((job) =>
     '<div class="job"><div class="jobname">' + esc(job.name) +
     '</div>' + (job.steps || []).map(stepHtml).join("") + "</div>").join("");
+}
+
+function toggleRunDetail(item, run, repo) {
+  if (openRunIds.has(run.id)) {
+    openRunIds.delete(run.id);
+    const open = item.querySelector(".runjobs");
+    if (open) open.remove();
+    item.classList.remove("open");
+    item.setAttribute("aria-expanded", "false");
+    return;
+  }
+  openRunIds.add(run.id);
+  loadRunDetail(item, run, repo);
 }
 
 function relTime(iso) {
@@ -603,6 +611,7 @@ function renderRuns() {
 
     item.append(num, name, badge, link);
     runsEl.appendChild(item);
+    if (openRunIds.has(run.id)) loadRunDetail(item, run, repo);
   }
 }
 
