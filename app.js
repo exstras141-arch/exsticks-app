@@ -441,6 +441,98 @@ async function toggleAutomation() {
   }
 }
 
+/* ---------------------------------------------- automation: Extras 1.0 */
+const AUTOMATION_NEWS_RAW = "https://raw.githubusercontent.com/"
+  + "exstras141-arch/exsticks-app/main/state/automation_news.json";
+const APP_CONTENTS_NEWS = "/repos/exstras141-arch/exsticks-app"
+  + "/contents/state/automation_news.json";
+let autoNewsState = null;
+
+function renderAutomationNews(d) {
+  autoNewsState = d;
+  const on = d.active !== false;
+  const st = $("autoStateNews");
+  st.textContent = on ? "ACTIVE" : "PAUSED";
+  st.className = "autostate " + (on ? "on" : "off");
+  const btn = $("autoBtnNews");
+  btn.setAttribute("aria-pressed", String(on));
+  btn.classList.toggle("on", on);
+  let detail = on
+    ? "cloud daily: render 17:00 \u00b7 upload 21:00 \u00b7 public 23:00 IST"
+    : "paused \u2014 nothing will render or post until you resume";
+  if (d.updated_at) {
+    detail += " \u00b7 set " + String(d.updated_at).slice(0, 16)
+      .replace("T", " ");
+  }
+  $("autoDetailNews").textContent = detail;
+}
+
+async function fetchAutomationNews() {
+  let d = null;
+  const tok = (tokenEl.value || "").trim();
+  if (tok) {
+    const r = await gh("GET", APP_CONTENTS_NEWS);
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        d = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+      } catch (e) { /* corrupt - fall through to raw */ }
+    }
+  }
+  if (!d) {
+    try {
+      const r = await fetch(AUTOMATION_NEWS_RAW + "?ts=" + Date.now(),
+                            { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      d = await r.json();
+    } catch (e) {
+      $("autoStateNews").textContent = "UNKNOWN";
+      $("autoStateNews").className = "autostate";
+      $("autoDetailNews").textContent = "cannot read the switch ("
+        + e.message + ") - pipeline keeps running on its last state";
+      return;
+    }
+  }
+  renderAutomationNews(d);
+}
+
+async function toggleAutomationNews() {
+  const tok = (tokenEl.value || "").trim();
+  if (!tok) {
+    $("setup").hidden = false;
+    tokenEl.focus();
+    return;
+  }
+  const cur = autoNewsState ? autoNewsState.active !== false : true;
+  const next = !cur;
+  const ok = confirm(next
+    ? "Resume the Extras1.0 automation? Daily rendering, uploads and publishing turn back on."
+    : "Pause the Extras1.0 automation? Nothing will render, upload or publish until you resume.");
+  if (!ok) return;
+  $("autoBtnNews").disabled = true;
+  const r0 = await gh("GET", APP_CONTENTS_NEWS);
+  const body = {
+    message: "extras1.0 automation " + (next ? "on" : "off") + " (website toggle)",
+    content: btoa(JSON.stringify({
+      active: next,
+      updated_at: new Date().toISOString(),
+      by: "website",
+    }, null, 2)),
+  };
+  if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
+  const r = await gh("PUT", APP_CONTENTS_NEWS, body);
+  $("autoBtnNews").disabled = false;
+  if (r.status === 200 || r.status === 201) {
+    renderAutomationNews({ active: next,
+                           updated_at: new Date().toISOString(),
+                           by: "website" });
+  } else if (r.status === 401 || r.status === 403) {
+    alert("token rejected - check the scope (repo+workflow)");
+  } else {
+    alert("could not save the switch: HTTP " + r.status);
+    fetchAutomationNews();
+  }
+}
+
 /* ------------------------------------------------------------- progress */
 const PROGRESS_REPO = "exstras141-arch/exsticks-app";
 let progTimer = null;
@@ -653,6 +745,7 @@ function init() {
     if (!$("setup").hidden) tokenEl.focus();
   });
   $("autoBtn").addEventListener("click", toggleAutomation);
+  $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("forgetBtn").addEventListener("click", () => {
     localStorage.removeItem("mf_token");
     tokenEl.value = "";
@@ -671,6 +764,8 @@ function init() {
   pollEdit();
   fetchAutomation();
   setInterval(fetchAutomation, 60000);
+  fetchAutomationNews();
+  setInterval(fetchAutomationNews, 60000);
   runBtn.addEventListener("click", startRun);
   cancelBtn.addEventListener("click", cancelRun);
   $("refreshBtn").addEventListener("click", refreshRuns);
