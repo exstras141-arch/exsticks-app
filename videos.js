@@ -12,6 +12,14 @@ const STUDIO = "exstras141-arch/mindframe-studio";
 const INDEX_REPO = "exstras141-arch/exsticks-app";
 
 const $ = (id) => document.getElementById(id);
+
+/* GitHub file contents are base64 of UTF-8 bytes - decode properly so
+ * emoji and non-ASCII titles survive. */
+function b64decode(b64) {
+  const bin = atob(String(b64).replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
 const COUNTS_URL = "https://raw.githubusercontent.com/exstras141-arch/"
   + "exsticks-app/main/counts.json";
 const COUNTS_MS = 60000;          // browser refreshes every minute
@@ -73,7 +81,7 @@ async function loadIndex() {
     const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/videos.json");
     if (r.status === 200 && r.data && r.data.content) {
       try {
-        data = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+        data = JSON.parse(b64decode(r.data.content));
       } catch (e) { data = null; }
     }
   }
@@ -154,7 +162,7 @@ async function loadCounts() {
     const r = await gh("GET", "/repos/" + INDEX_REPO + "/contents/counts.json");
     if (r.status === 200 && r.data && r.data.content) {
       try {
-        data = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+        data = JSON.parse(b64decode(r.data.content));
       } catch (e) { data = null; }
     }
   }

@@ -15,6 +15,20 @@ const POLL_MS = 5000;
 const MAX_POLLS = 180; // 15 minutes, same as the app
 
 const $ = (id) => document.getElementById(id);
+
+/* GitHub file contents are base64 of UTF-8 bytes - atob alone mangles
+ * emoji and non-ASCII (every brief title has them). */
+function b64decode(b64) {
+  const bin = atob(String(b64).replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function b64encode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
 const repoEl = $("repo");
 const tokenEl = $("token");
 const runBtn = $("runBtn");
@@ -24,8 +38,8 @@ const logEl = $("log");
 const runsEl = $("runs");
 const chipsEl = $("chips");
 
-let action = "all";
-let workflow = PIPELINE;
+let action = localStorage.getItem("mf_action") || "all";
+let workflow = localStorage.getItem("mf_workflow") || PIPELINE;
 let running = false;
 let pollTimer = null;
 let activeRunId = null;
@@ -55,6 +69,7 @@ function log(text) {
 function setRunning(v) {
   running = v;
   runBtn.disabled = v;
+  runBtn.setAttribute("aria-busy", String(v));
   runBtn.textContent = v ? "RUNNING..." : "RUN";
   cancelBtn.hidden = !(v && activeRunId);
   pollProgress();          // pick up fresh progress the moment RUN fires
@@ -69,13 +84,16 @@ function buildChips() {
     b.textContent = a;
     b.addEventListener("click", () => {
       action = a;
+      localStorage.setItem("mf_action", a);
       for (const c of chipsEl.children) c.classList.toggle("on", c.dataset.action === a);
     });
     chipsEl.appendChild(b);
   }
   for (const b of $("wfchips").children) {
+    b.classList.toggle("on", b.dataset.wf === workflow);
     b.addEventListener("click", () => {
       workflow = b.dataset.wf;
+      localStorage.setItem("mf_workflow", workflow);
       for (const c of $("wfchips").children) c.classList.toggle("on", c === b);
     });
   }
@@ -170,7 +188,7 @@ async function watch(repo, since, polls) {
   if (g.status !== 200) {
     log("status query HTTP " + g.status + "\n");
   } else {
-    const run = findRun(g.data, since);
+    const run = findRun(g.data, since, workflow);
     if (!run) {
       setStatus("waiting for the runner to pick it up ...", "busy");
     } else {
@@ -201,10 +219,12 @@ async function watch(repo, since, polls) {
   pollTimer = setTimeout(() => watch(repo, since, polls + 1), POLL_MS);
 }
 
-function findRun(data, since) {
+function findRun(data, since, wf) {
   const runs = (data && data.workflow_runs) || [];
   for (const r of runs) {
     if (r.event !== "workflow_dispatch") continue;
+    // never latch onto a different workflow's run (e.g. build APK)
+    if (wf && r.path && !r.path.endsWith("/" + wf) && !r.path.endsWith(wf)) continue;
     if (Date.parse(r.created_at) >= since) return r;
   }
   return null;
@@ -241,6 +261,7 @@ async function refreshRuns() {
     runsEl.innerHTML = '<div class="runrow muted">paste the GitHub token to see the run history</div>';
     return;
   }
+  runsEl.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   const r = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=8");
   if (r.status === 401 || r.status === 403) {
     runsEl.innerHTML = '<div class="runrow muted">token rejected - fix the token to see runs</div>';
@@ -322,7 +343,7 @@ async function fetchAutomation() {
     const r = await gh("GET", APP_CONTENTS);
     if (r.status === 200 && r.data && r.data.content) {
       try {
-        d = JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+        d = JSON.parse(b64decode(r.data.content));
       } catch (e) { /* corrupt - fall through to raw */ }
     }
   }
@@ -360,7 +381,7 @@ async function toggleAutomation() {
   const r0 = await gh("GET", APP_CONTENTS);
   const body = {
     message: "automation " + (next ? "on" : "off") + " (website toggle)",
-    content: btoa(JSON.stringify({
+    content: b64encode(JSON.stringify({
       active: next,
       updated_at: new Date().toISOString(),
       by: "website",
@@ -374,9 +395,9 @@ async function toggleAutomation() {
                        updated_at: new Date().toISOString(),
                        by: "website" });
   } else if (r.status === 401 || r.status === 403) {
-    alert("token rejected - check the scope (repo+workflow)");
+    setStatus("token rejected - check the scope (repo+workflow)", "err");
   } else {
-    alert("could not save the switch: HTTP " + r.status);
+    setStatus("could not save the switch: HTTP " + r.status, "err");
     fetchAutomation();
   }
 }
@@ -390,7 +411,7 @@ async function fetchProgress() {
                            "/contents/state/progress.json");
   if (r.status === 200 && r.data && r.data.content) {
     try {
-      return JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+      return JSON.parse(b64decode(r.data.content));
     } catch (e) { /* corrupt - ignore */ }
   }
   return null;
@@ -479,7 +500,7 @@ async function sendEdit(cmd) {
                 ts: new Date().toISOString() };
   const body = {
     message: "live " + cmd + " seq " + editSeq,
-    content: btoa(JSON.stringify(req, null, 1)),
+    content: b64encode(JSON.stringify(req, null, 1)),
   };
   const r0 = await gh("GET", EDIT_REQ);
   if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
@@ -490,9 +511,9 @@ async function sendEdit(cmd) {
     $("liveBadge").textContent = "sent";
     setTimeout(pollEdit, 8000);
   } else if (r.status === 401 || r.status === 403) {
-    alert("token rejected - check the scope (repo)");
+    $("edStatus").textContent = "token rejected - check the scope (repo)";
   } else {
-    alert("could not send the edit: HTTP " + r.status);
+    $("edStatus").textContent = "could not send the edit: HTTP " + r.status;
   }
 }
 
@@ -502,7 +523,7 @@ async function pollEdit() {
   const r = await gh("GET", EDIT_ST);
   if (r.status === 200 && r.data && r.data.content) {
     let st = null;
-    try { st = JSON.parse(atob(r.data.content.replace(/\n/g, ""))); }
+    try { st = JSON.parse(b64decode(r.data.content)); }
     catch (e) { /* corrupt - ignore */ }
     if (!st) return;
     $("liveBadge").textContent = st.state || "?";
@@ -539,7 +560,7 @@ async function growthFile(path) {
   const r = await gh("GET", "/repos/" + GROWTH_REPO + "/contents/" + path);
   if (r.status !== 200 || !r.data || !r.data.content) return null;
   try {
-    return JSON.parse(atob(r.data.content.replace(/\n/g, "")));
+    return JSON.parse(b64decode(r.data.content));
   } catch (e) {
     return null;
   }
@@ -570,7 +591,7 @@ async function refreshGrowth() {
     foot.textContent = "";
     return;
   }
-  box.innerHTML = '<div class="muted">loading&hellip;</div>';
+  box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   const briefs = await Promise.all(
     GROWTH_CHANNELS.map(([key]) => growthFile("briefs/" + key + "/latest.json")));
   box.innerHTML = GROWTH_CHANNELS.map(
@@ -593,6 +614,12 @@ function init() {
     if (!$("setup").hidden) tokenEl.focus();
   });
   $("autoBtn").addEventListener("click", toggleAutomation);
+  $("forgetBtn").addEventListener("click", () => {
+    localStorage.removeItem("mf_token");
+    tokenEl.value = "";
+    setStatus("token forgotten on this device", "ok");
+    refreshRuns(); refreshGrowth();
+  });
   $("edPreview").addEventListener("click", () => sendEdit("preview"));
   $("edApply").addEventListener("click", () => sendEdit("apply"));
   $("edSpeed").addEventListener("input", () => {
@@ -616,6 +643,8 @@ function init() {
   refreshRuns();
   refreshGrowth();
   pollProgress();
+  // keep the history fresh while nothing is running
+  setInterval(() => { if (!running) refreshRuns(); }, 60000);
 }
 
 init();
