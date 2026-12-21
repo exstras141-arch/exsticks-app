@@ -222,6 +222,9 @@ function buildChips() {
     });
     box.appendChild(b);
   }
+  // PWA shortcut: index.html?action=render preselects the action
+  const wanted = new URLSearchParams(location.search).get("action");
+  if (wanted) action = wanted;
   applyChannel();
 }
 
@@ -334,6 +337,9 @@ async function watch(repo, since, polls) {
     } else {
       activeRunId = run.id;
       cancelBtn.hidden = !running;
+      const openLogs = $("progLogs");
+      openLogs.href = run.html_url;
+      openLogs.hidden = false;
       const line = "run #" + run.run_number + " " + run.status +
         (run.conclusion ? " / " + run.conclusion : "");
       if (statusEl.textContent.indexOf(line) === -1) log(line + "\n");
@@ -341,6 +347,7 @@ async function watch(repo, since, polls) {
       if (run.status === "completed") {
         setRunning(false);
         activeRunId = null;
+        $("progLogs").hidden = true;
         if (run.conclusion === "success") {
           setStatus("DONE - the pipeline finished", "ok");
           log("\nSUCCESS\n" + run.html_url + "\n");
@@ -495,16 +502,30 @@ async function refreshRuns() {
 
 let lastRuns = [];
 let runFilter = localStorage.getItem("mf_runfilter") || "all";
+let runWf = localStorage.getItem("mf_runwf") || "all";
 
 function runMatches(run) {
-  if (runFilter === "all") return true;
-  if (runFilter === "running") return run.status !== "completed";
-  const st = run.status === "completed" ? run.conclusion : run.status;
-  return st === runFilter;
+  if (runFilter !== "all") {
+    if (runFilter === "running") {
+      if (run.status === "completed") return false;
+    } else {
+      const st = run.status === "completed" ? run.conclusion : run.status;
+      if (st !== runFilter) return false;
+    }
+  }
+  if (runWf !== "all" && run.name !== runWf) return false;
+  return true;
 }
 
 function renderRuns() {
   const repo = repoEl.value.trim();
+  // keep the workflow filter in step with the runs actually present
+  const wfSel = $("runWf");
+  const names = [...new Set(lastRuns.map((r) => r.name))].sort();
+  wfSel.innerHTML = '<option value="all">all workflows</option>' +
+    names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + "</option>").join("");
+  wfSel.value = names.includes(runWf) ? runWf : "all";
+  runWf = wfSel.value;
   if (!lastRuns.length) {
     runsEl.innerHTML = '<div class="runrow muted">no runs yet</div>';
     return;
@@ -1182,6 +1203,11 @@ function init() {
       renderRuns();
     });
   }
+  $("runWf").addEventListener("change", () => {
+    runWf = $("runWf").value;
+    localStorage.setItem("mf_runwf", runWf);
+    renderRuns();
+  });
   $("growthRefresh").addEventListener("click", refreshGrowth);
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
   tokenEl.addEventListener("change", () => {

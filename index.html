@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=db54705a">
+<link rel="stylesheet" href="style.css?v=840721f2">
 </head>
 <body>
 
@@ -96,6 +96,7 @@
       </div>
       <div class="pbar"><div class="pfill" id="progFill"></div></div>
       <div class="pdetail" id="progDetail">no render yet today</div>
+      <a id="progLogs" class="ghost prologs" hidden target="_blank" rel="noopener">open logs &#8599;</a>
     </div>
 
     <section class="auto" id="autoCard">
@@ -204,6 +205,11 @@
       <button class="chip" data-f="failure">failed</button>
       <button class="chip" data-f="running">running</button>
     </div>
+    <div class="runwfrow">
+      <select id="runWf" aria-label="filter by workflow">
+        <option value="all">all workflows</option>
+      </select>
+    </div>
     <div id="runs" class="runs"><div class="runrow muted">loading&hellip;</div></div>
   </section>
 
@@ -225,6 +231,6 @@
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=5f43f8df"></script>
+<script src="app.js?v=0d402fbf"></script>
 </body>
 </html>

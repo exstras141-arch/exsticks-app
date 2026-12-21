@@ -5,8 +5,12 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B0F14",
-  "theme_color": "#0B0F14",
+  "background_color": "#070A0F",
+  "theme_color": "#070A0F",
+  "shortcuts": [
+    { "name": "Vault", "url": "./videos.html" },
+    { "name": "Run all", "url": "./index.html?action=all" }
+  ],
   "icons": [
     {
       "src": "icon.svg",

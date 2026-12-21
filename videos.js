@@ -488,6 +488,19 @@ function init() {
   document.addEventListener("keydown", (e) => {
     if ($("modal").hidden) return;
     if (e.key === "Escape") { closePlayer(); return; }
+    const tag = (document.activeElement || {}).tagName || "";
+    if ((e.key === "ArrowRight" || e.key === "ArrowLeft")
+        && tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") {
+      // step through the visible gallery without closing the player
+      const list = visibleEntries();
+      const i = list.indexOf(current);
+      if (i >= 0 && list.length > 1) {
+        const nx = list[(i + (e.key === "ArrowRight" ? 1 : -1) + list.length)
+          % list.length];
+        if (nx) openPlayer(nx);
+      }
+      return;
+    }
     if (e.key !== "Tab") return;
     // trap focus inside the dialog
     const f = $("modal").querySelectorAll(

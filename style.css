@@ -344,6 +344,29 @@ main {
   100% { background-position: -100% 0; }
 }
 .runfilters { margin-bottom: 10px; }
+.runwfrow { margin-bottom: 10px; }
+.runwfrow select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 9px 30px 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-hi);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2393A0B4' fill='none' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center,
+    var(--input);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.runwfrow select:hover { border-color: #35455C; }
+.runwfrow select:focus { border-color: #4E86C8; box-shadow: 0 0 0 3px rgba(78, 134, 200, .18); }
+.prologs {
+  display: inline-block;
+  margin-top: 7px;
+  text-decoration: none;
+}
 .runitem.active { border-color: var(--red); }
 code {
   font-family: var(--mono);
