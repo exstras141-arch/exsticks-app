@@ -99,7 +99,7 @@ function setStatus(text, kind) {
 function log(text) {
   logEl.textContent += text;
   logEl.scrollTop = logEl.scrollHeight;
-  $("logClear").hidden = false;
+  $("logTools").hidden = false;
 }
 
 function setRunning(v) {
@@ -211,6 +211,15 @@ function buildChips() {
 }
 
 /* ----------------------------------------------------------- github api */
+function updateQuota(remaining, limit) {
+  const el = $("quota");
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = "GitHub API " + Number(remaining).toLocaleString() +
+    " / " + Number(limit).toLocaleString() + " left this hour";
+  el.classList.toggle("low", Number(remaining) < 100);
+}
+
 async function gh(method, path, body) {
   const headers = {
     Accept: "application/vnd.github+json",
@@ -229,6 +238,8 @@ async function gh(method, path, body) {
   } catch (e) {
     return { status: 0, data: null, error: String(e) };
   }
+  const rem = res.headers.get("X-RateLimit-Remaining");
+  if (rem !== null) updateQuota(rem, res.headers.get("X-RateLimit-Limit"));
   let data = null;
   const text = await res.text();
   if (text) {
@@ -451,7 +462,10 @@ async function refreshRuns() {
     return;
   }
   if (r.status !== 200) {
-    runsEl.innerHTML = '<div class="runrow muted">HTTP ' + r.status + " loading runs failed</div>";
+    runsEl.innerHTML = '<div class="runrow muted">HTTP ' + r.status +
+      ' loading runs failed - <a href="#" id="runsRetry">retry</a></div>';
+    const retry = $("runsRetry");
+    if (retry) retry.addEventListener("click", (ev) => { ev.preventDefault(); refreshRuns(); });
     return;
   }
   const runs = (r.data && r.data.workflow_runs) || [];
@@ -833,6 +847,7 @@ function renderProgress(p) {
   const fill = $("progFill");
   fill.style.width = pct + "%";
   fill.classList.toggle("stale", !live);
+  fill.classList.toggle("busy", !!running);
   const when = age < 90 ? Math.max(1, Math.round(age)) + "s ago"
                         : Math.round(age / 60) + "m ago";
   $("progDetail").textContent = (p.detail || "") +
@@ -965,6 +980,14 @@ function viewBars(c) {
   }).join("") + "</div>";
 }
 
+function topVideos(c) {
+  const vids = ((c && c.videos) || []).slice(0, 5);
+  if (!vids.length) return "";
+  return '<details class="grow-more"><summary>top videos</summary><ul>' +
+    vids.map((v) => '<li><span>' + esc(v.title) + '</span><b>' +
+      fmtCount(v.views) + '</b></li>').join("") + '</ul></details>';
+}
+
 function growthRow(label, b, c) {
   if (!b) {
     return '<div class="grow-row"><div class="grow-head"><b>' + label +
@@ -980,6 +1003,7 @@ function growthRow(label, b, c) {
       fmtCount(s.videos) + ' videos &middot; ' + fmtCount(s.total_views) +
       ' total</div>' +
     viewBars(c) +
+    topVideos(c) +
     '</div>';
 }
 
@@ -994,6 +1018,13 @@ async function refreshGrowth() {
   box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   const briefs = await Promise.all(
     GROWTH_CHANNELS.map(([key]) => growthFile("briefs/" + key + "/latest.json")));
+  if (!briefs.some(Boolean)) {
+    box.innerHTML = '<div class="muted">could not load the growth briefs - ' +
+      '<a href="#" id="growthRetry">retry</a></div>';
+    const retry = $("growthRetry");
+    if (retry) retry.addEventListener("click", (ev) => { ev.preventDefault(); refreshGrowth(); });
+    return;
+  }
   const kb = (await growthFile("knowledge/knowledge.json")) || {};
   box.innerHTML = GROWTH_CHANNELS.map(
     ([key, label], i) => growthRow(label, briefs[i], (kb.channels || {})[key])).join("");
@@ -1058,8 +1089,21 @@ function init() {
   });
   $("logClear").addEventListener("click", () => {
     logEl.textContent = "";
-    $("logClear").hidden = true;
+    $("logTools").hidden = true;
   });
+  $("logCopy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(logEl.textContent);
+      $("logCopy").textContent = "copied";
+      setTimeout(() => { $("logCopy").textContent = "copy"; }, 1500);
+    } catch (e) {
+      $("logCopy").textContent = "copy failed";
+    }
+  });
+  const netState = () => { $("offline").hidden = navigator.onLine; };
+  window.addEventListener("online", netState);
+  window.addEventListener("offline", netState);
+  netState();
   updateWho();
   refreshRuns();
   refreshGrowth();

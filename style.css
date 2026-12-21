@@ -295,6 +295,9 @@ main {
   background: var(--green);
 }
 .logclear { margin-top: 8px; }
+.logtools { display: flex; gap: 8px; margin-top: 8px; }
+.quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
+.quota.low { color: var(--amber); }
 .chk-line {
   display: flex;
   align-items: center;
@@ -470,6 +473,11 @@ input[type="range"]::-moz-range-thumb {
   font-size: 14px;
   letter-spacing: .08em;
   border-radius: 10px;
+}
+a.runbtn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
 }
 .cancel {
   padding: 0 16px;
@@ -661,6 +669,17 @@ footer {
   transition: width .6s ease;
 }
 .pfill.stale { background: linear-gradient(90deg, #4A5568, #7A8699); }
+.pfill.busy {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .18) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #2C8F5F, var(--green));
+  background-size: 28px 100%, 100% 100%;
+  animation: pslide .9s linear infinite;
+}
+@keyframes pslide {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 28px 0, 0 0; }
+}
 .pdetail {
   margin-top: 7px;
   font: 11.5px var(--mono);
@@ -753,6 +772,41 @@ footer {
 .grow-line { font-size: 13.5px; margin-top: 4px; }
 .grow-sub { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
 .grow-foot { margin-top: 10px; }
+.grow-more { margin-top: 8px; }
+.grow-more summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--dim);
+  list-style: none;
+  user-select: none;
+}
+.grow-more summary::-webkit-details-marker { display: none; }
+.grow-more summary::before { content: "\25B8 "; color: var(--dimmer); }
+.grow-more[open] summary::before { content: "\25BE "; }
+.grow-more ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.grow-more li {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dim);
+}
+.grow-more li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grow-more li b { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* network state - the PWA works offline, so say when it is */
+.offline {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: 6px 10px;
+  color: #1A1200;
+  background: var(--amber);
+}
 
 /* -------------------------------------------------------------- gallery */
 .gallery {
