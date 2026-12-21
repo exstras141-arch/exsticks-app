@@ -1264,6 +1264,15 @@ footer {
   .vaultbar { flex-wrap: wrap; }
   .vaultbar input[type="search"] { flex-basis: 100%; }
   .vaultbar select { flex: 1; }
+  /* comfortable tap targets (>= 40px) on a phone */
+  .chip, .ghost, .gear, .nav a { min-height: 40px; }
+  .ghost, .gear, .nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .links a { padding: 6px 0; }
+  .runitem a { padding: 6px 0; }
 }
 
 @media (max-width: 400px) {

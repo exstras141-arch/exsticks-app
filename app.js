@@ -212,6 +212,17 @@ function applyChannel() {
 }
 
 function buildChips() {
+  // deep links: index.html?channel=extras&wf=daily.yml&action=all
+  const params = new URLSearchParams(location.search);
+  const wantCh = params.get("channel");
+  if (wantCh && CHANNELS.some((c) => c.id === wantCh && !c.disabled)) {
+    channel = wantCh;
+  }
+  const wantWf = params.get("wf");
+  if (wantWf) workflow = wantWf;
+  const wanted = params.get("action");
+  if (wanted) action = wanted;
+
   const box = $("chans");
   box.innerHTML = "";
   for (const c of CHANNELS) {
@@ -231,9 +242,6 @@ function buildChips() {
     });
     box.appendChild(b);
   }
-  // PWA shortcut: index.html?action=render preselects the action
-  const wanted = new URLSearchParams(location.search).get("action");
-  if (wanted) action = wanted;
   applyChannel();
 }
 
