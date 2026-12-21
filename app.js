@@ -46,11 +46,13 @@ let activeRunId = null;
 /* ------------------------------------------------------------- storage */
 function loadPrefs() {
   repoEl.value = localStorage.getItem("mf_repo") || "exstras141-arch/mindframe-studio";
-  const remember = localStorage.getItem("mf_remember") !== "0";
-  $("remember").checked = remember;
-  tokenEl.value = remember
-    ? (localStorage.getItem("mf_token") || "")
-    : (sessionStorage.getItem("mf_token") || "");
+  const local = localStorage.getItem("mf_token") || "";
+  const session = sessionStorage.getItem("mf_token") || "";
+  // a pasted token is never asked for twice: whichever storage has it wins
+  $("remember").checked = local
+    ? true
+    : session ? false : localStorage.getItem("mf_remember") !== "0";
+  tokenEl.value = local || session;
 }
 
 function savePrefs() {
@@ -877,7 +879,25 @@ async function growthFile(path) {
   }
 }
 
-function growthRow(label, b) {
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+/** Tiny bar chart of the channel's top videos (views), newest data first. */
+function viewBars(c) {
+  const vids = ((c && c.videos) || []).slice(0, 6);
+  if (!vids.length) return "";
+  const max = Math.max(...vids.map((v) => Number(v.views) || 0), 1);
+  return '<div class="vbars" aria-label="top videos by views">' + vids.map((v) => {
+    const h = Math.max(4, Math.round(((Number(v.views) || 0) / max) * 100));
+    return '<div class="vbar" title="' + esc(v.title) + " - "
+      + fmtCount(v.views) + ' views"><i style="height:' + h + '%"></i></div>';
+  }).join("") + "</div>";
+}
+
+function growthRow(label, b, c) {
   if (!b) {
     return '<div class="grow-row"><div class="grow-head"><b>' + label +
       '</b></div><div class="grow-sub">no brief yet</div></div>';
@@ -891,6 +911,7 @@ function growthRow(label, b) {
     '<div class="grow-sub">median ' + fmtCount(s.median_views) + ' views &middot; ' +
       fmtCount(s.videos) + ' videos &middot; ' + fmtCount(s.total_views) +
       ' total</div>' +
+    viewBars(c) +
     '</div>';
 }
 
@@ -905,8 +926,9 @@ async function refreshGrowth() {
   box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   const briefs = await Promise.all(
     GROWTH_CHANNELS.map(([key]) => growthFile("briefs/" + key + "/latest.json")));
+  const kb = (await growthFile("knowledge/knowledge.json")) || {};
   box.innerHTML = GROWTH_CHANNELS.map(
-    ([, label], i) => growthRow(label, briefs[i])).join("");
+    ([key, label], i) => growthRow(label, briefs[i], (kb.channels || {})[key])).join("");
   const self = await growthFile("state/self.json");
   const last = self && self.applied && self.applied[self.applied.length - 1];
   foot.textContent = last
@@ -928,12 +950,16 @@ function init() {
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
   $("remember").addEventListener("change", savePrefs);
+  const syncGear = () => $("gearBtn").classList.toggle("saved", !!tokenEl.value.trim());
+  syncGear();
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") startRun();
   });
   $("forgetBtn").addEventListener("click", () => {
     localStorage.removeItem("mf_token");
+    sessionStorage.removeItem("mf_token");
     tokenEl.value = "";
+    $("gearBtn").classList.remove("saved");
     setStatus("token forgotten on this device", "ok");
     refreshRuns(); refreshGrowth();
   });
@@ -960,6 +986,7 @@ function init() {
   repoEl.addEventListener("change", () => { savePrefs(); refreshRuns(); });
   tokenEl.addEventListener("change", () => {
     savePrefs(); refreshRuns(); pollProgress(); refreshGrowth(); updateWho();
+    $("gearBtn").classList.toggle("saved", !!tokenEl.value.trim());
   });
   $("logClear").addEventListener("click", () => {
     logEl.textContent = "";

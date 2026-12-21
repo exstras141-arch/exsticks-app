@@ -258,6 +258,42 @@ main {
   font-size: 9px;
   vertical-align: 1px;
 }
+.vbars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 28px;
+  margin-top: 9px;
+}
+.vbar {
+  flex: 1;
+  height: 100%;
+  background: #0B111A;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.vbar i {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  background: linear-gradient(180deg, #FF6B6B, #A31E1E);
+  border-radius: 3px;
+}
+.gear { position: relative; }
+.gear.saved { color: var(--green); border-color: #26593C; }
+.gear.saved::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
 .logclear { margin-top: 8px; }
 .chk-line {
   display: flex;
