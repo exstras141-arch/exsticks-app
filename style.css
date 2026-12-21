@@ -17,7 +17,7 @@
   /* type */
   --text: #E9EEF6;
   --dim: #93A0B4;
-  --dimmer: #5E6B80;
+  --dimmer: #7E8CA2;
 
   /* accents */
   --red: #FF3B3B;
@@ -626,7 +626,7 @@ input[type="range"]::-moz-range-thumb {
 
 footer {
   text-align: center;
-  color: #3C4656;
+  color: var(--dimmer);
   font-size: 12px;
   padding: 18px 0 30px;
 }
