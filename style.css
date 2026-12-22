@@ -434,6 +434,7 @@ main {
   100% { background-position: -100% 0; }
 }
 .runfilters { margin-bottom: 10px; }
+.runmore { width: 100%; margin-top: 2px; }
 .runwfrow { margin-bottom: 10px; }
 .runwfrow select {
   width: 100%;

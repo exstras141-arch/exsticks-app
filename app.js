@@ -599,7 +599,7 @@ async function refreshRuns() {
     return;
   }
   runsEl.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  const r = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=8");
+  const r = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=8&page=" + runsPage);
   if (r.status === 401 || r.status === 403) {
     runsEl.innerHTML = '<div class="runrow muted">token rejected - fix the token to see runs</div>';
     return;
@@ -611,13 +611,19 @@ async function refreshRuns() {
     if (retry) retry.addEventListener("click", (ev) => { ev.preventDefault(); refreshRuns(); });
     return;
   }
-  lastRuns = (r.data && r.data.workflow_runs) || [];
+  const page = (r.data && r.data.workflow_runs) || [];
+  runsHasMore = page.length === 8;
+  lastRuns = runsPage === 1
+    ? page
+    : lastRuns.concat(page.filter((x) => !lastRuns.some((y) => y.id === x.id)));
   renderRuns();
 }
 
 let lastRuns = [];
 let runFilter = localStorage.getItem("mf_runfilter") || "all";
 let runWf = localStorage.getItem("mf_runwf") || "all";
+let runsPage = 1;
+let runsHasMore = false;
 
 function runMatches(run) {
   if (runFilter !== "all") {
@@ -695,6 +701,17 @@ function renderRuns() {
     item.append(num, name, badge, link);
     runsEl.appendChild(item);
     if (openRunIds.has(run.id)) loadRunDetail(item, run, repo);
+  }
+  if (runsHasMore) {
+    const more = document.createElement("button");
+    more.className = "ghost runmore";
+    more.textContent = "load older runs";
+    more.addEventListener("click", async () => {
+      more.disabled = true;
+      runsPage += 1;
+      await refreshRuns();
+    });
+    runsEl.appendChild(more);
   }
 }
 
@@ -1445,8 +1462,9 @@ function init() {
   refreshGrowth();
   pollProgress();
   resumeActiveRun();
-  // keep the history fresh while nothing is running
-  setInterval(() => { if (!running) refreshRuns(); }, 60000);
+  // keep the history fresh while nothing is running (only on the first page -
+  // a refresh must not collapse the older runs you loaded)
+  setInterval(() => { if (!running && runsPage === 1) refreshRuns(); }, 60000);
 }
 
 if ("serviceWorker" in navigator) {
