@@ -77,6 +77,44 @@ function show(id, text, emptyText) {
   el.classList.toggle("empty", !text);
 }
 
+function sparkline(rows, key, label) {
+  const vals = rows.map((r) => Number(r[key]) || 0);
+  const max = Math.max(...vals, 1);
+  return '<div class="spark"><span class="spark-label">' + label +
+    '</span><div class="spark-bars">' +
+    vals.map((v, i) => '<i style="height:' +
+      Math.max(4, Math.round((v / max) * 100)) + '%" title="' +
+      rows[i].date + ": " + v + '"></i>').join("") +
+    "</div><b>" + vals[vals.length - 1] + "</b></div>";
+}
+
+async function loadMetrics() {
+  const raw = await readFile("state/self_metrics.jsonl");
+  if (!raw) {
+    $("metrics").innerHTML = '<div class="muted">no metrics yet</div>';
+    return;
+  }
+  const rows = raw.split("\n").filter(Boolean)
+    .map((l) => { try { return JSON.parse(l); } catch (e) { return null; } })
+    .filter(Boolean).slice(-21);
+  $("metrics").innerHTML = [
+    sparkline(rows, "sources", "new sources"),
+    sparkline(rows, "wins", "pattern wins"),
+    sparkline(rows, "lessons", "lessons"),
+    sparkline(rows, "hooks", "hooks applied"),
+  ].join("");
+}
+
+async function loadSources() {
+  const raw = await readFile("knowledge/sources.md");
+  if (!raw) {
+    show("sources", null, "no sources collected yet");
+    return;
+  }
+  const lines = raw.split("\n").filter((l) => l.trim());
+  show("sources", lines.slice(-40).reverse().join("\n"));
+}
+
 let loading = false;
 
 async function load() {
@@ -86,6 +124,8 @@ async function load() {
     for (const id of ["status", "playbook", "weekly", "digest", "self"]) {
       show(id, null, "no token on this device yet - tap \u2699 and paste it once");
     }
+    $("metrics").innerHTML = '<div class="muted">no token on this device yet</div>';
+    show("sources", null, "no token on this device yet");
     return;
   }
   loading = true;
@@ -107,6 +147,8 @@ async function load() {
       show("digest", path ? await readFile(path) : null,
         "no digest yet (it writes itself at 07:00)");
     });
+    await loadMetrics();
+    await loadSources();
   } finally {
     loading = false;
     $("refreshBtn").disabled = false;
