@@ -81,6 +81,12 @@ function loadPrefs() {
   // setup is gear-only: the token is pasted once and kept on this device
   $("setup").hidden = true;
 }
+function openSetup() {
+  $("setup").hidden = false;
+  $("setup").scrollIntoView({ block: "center" });
+  $("token").focus();
+}
+
 function savePrefs() {
   // follow the RUN page's "remember token" choice instead of always keeping it
   const remember = localStorage.getItem("mf_remember") !== "0";
@@ -399,9 +405,8 @@ async function sendFlag() {
   if (!current) return;
   const tok = ($("token").value || "").trim();
   if (!tok) {
-    $("setup").hidden = false;
-    $("fMsg").textContent = "paste the GitHub token first (setup above)";
-    $("token").focus();
+    openSetup();
+    $("fMsg").textContent = "paste the GitHub token first";
     return;
   }
   savePrefs();
@@ -530,11 +535,18 @@ function applyChannel() {
   }
 }
 
+const CHANNEL_URL = {
+  extras1: "https://www.youtube.com/@extras141",
+  exdoc: "https://www.youtube.com/@exdocumentary141",
+};
+
 async function loadChannelLog(ch) {
   const box = $("chanlog");
   if (!($("token").value || "").trim()) {
-    box.innerHTML = '<div class="muted">no token on this device yet - tap the gear ' +
-      'and paste it once to see the ' + ch.label + " log</div>";
+    box.innerHTML = '<div class="muted">no token on this device yet - ' +
+      '<a href="#" class="connect">connect</a> to see the ' + ch.label + ' log</div>';
+    const a = box.querySelector(".connect");
+    if (a) a.addEventListener("click", (ev) => { ev.preventDefault(); openSetup(); });
     return;
   }
   box.innerHTML = '<div class="skel"></div><div class="skel"></div>';
@@ -550,20 +562,31 @@ async function loadChannelLog(ch) {
     return;
   }
   let rows = [];
+  let summary = "";
   if (ch.kind === "videos") {
     rows = (data.videos || []).map((v) => ({ date: v.at, title: v.title,
       extra: fmt(v.views) + " views \u00b7 " + fmt(v.likes) + " likes" }));
-  } else {
-    rows = (data || []).map((h) => ({ date: h.date, title: h.title || h.id,
+    summary = (data.video_count || 0) + " videos \u00b7 " + fmt(data.total_views) +
+      " views \u00b7 median " + fmt(data.median_views);
+  } else if (Array.isArray(data)) {
+    rows = data.map((h) => ({ date: h.date, title: h.title || h.id,
       extra: (h.status || "") + ((h.formats || []).length ? " \u00b7 " + h.formats.join("+") : "") }));
+    summary = data.length + " ideas in the log";
   }
   rows.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  box.innerHTML = rows.length
-    ? rows.map((row) => '<div class="logrow"><span class="ldate">' +
-        escapeHtml(row.date || "") + '</span><span class="ltitle">' +
-        escapeHtml(row.title || "") + '</span><span class="lbadge">' +
-        escapeHtml(row.extra || "") + "</span></div>").join("")
-    : '<div class="muted">nothing in the log yet</div>';
+  const chanUrl = CHANNEL_URL[ch.id] || "";
+  box.innerHTML =
+    (summary ? '<div class="logsum">' + escapeHtml(summary) + '</div>' : "") +
+    (rows.length
+      ? rows.map((row) => '<div class="logrow"><span class="ldate">' +
+          escapeHtml(row.date || "") + '</span><span class="ltitle">' +
+          (chanUrl
+            ? '<a target="_blank" rel="noopener" href="' + chanUrl + '/search?query=' +
+              encodeURIComponent(row.title || "") + '">' + escapeHtml(row.title || "") + "</a>"
+            : escapeHtml(row.title || "")) +
+          '</span><span class="lbadge">' + escapeHtml(row.extra || "") +
+          "</span></div>").join("")
+      : '<div class="muted">nothing in the log yet</div>');
 }
 
 /* ---------------------------------------------------------------- init */

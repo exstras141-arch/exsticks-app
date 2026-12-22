@@ -385,7 +385,10 @@ main {
 }
 .logrow .ldate { color: var(--dimmer); font-family: var(--mono); font-size: 11px; flex: none; }
 .logrow .ltitle { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logrow .ltitle a { color: var(--text); text-decoration: none; }
+.logrow .ltitle a:hover { text-decoration: underline; }
 .logrow .lbadge { font-size: 11px; color: var(--dim); white-space: nowrap; }
+.logsum { font-size: 11.5px; color: var(--dimmer); }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {
