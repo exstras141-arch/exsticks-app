@@ -1375,6 +1375,36 @@ async function runDiagnostics() {
 const PRODUCTION_RAW = "https://raw.githubusercontent.com/"
   + "exstras141-arch/exsticks-app/main/state/production_status.json";
 
+// the daily slots (IST) - shown as a live countdown so the phone always
+// answers "what happens next, and when?"
+const DAY_SLOTS = [[17 * 60, "render"], [21 * 60, "upload"],
+                   [23 * 60, "public"], [23 * 60 + 5, "verify"]];
+
+function nextSlot(nowMin) {
+  let mins = nowMin;
+  if (mins == null) {
+    const d = new Date();
+    const ist = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 330 * 60000);
+    mins = ist.getHours() * 60 + ist.getMinutes();
+  }
+  for (const [at, name] of DAY_SLOTS) {
+    if (at > mins) return { name, at, inMin: at - mins };
+  }
+  return { name: "render", at: DAY_SLOTS[0][0], inMin: 24 * 60 - mins + DAY_SLOTS[0][0] };
+}
+
+function renderNextSlot() {
+  const el = $("nextSlot");
+  if (!el) return;
+  const s = nextSlot();
+  const hh = String(Math.floor(s.at / 60)).padStart(2, "0");
+  const mm = String(s.at % 60).padStart(2, "0");
+  const h = Math.floor(s.inMin / 60);
+  const m = s.inMin % 60;
+  el.textContent = "next \u00b7 " + s.name + " " + hh + ":" + mm + " IST \u00b7 in "
+    + (h ? h + "h " : "") + m + "m";
+}
+
 function _esc(t) {
   return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1510,10 +1540,10 @@ function init() {
   loadPrefs();
   buildChips();
   loadProduction();
-  // the 19:30 check can land while the page is open - refresh every 5 min
+  renderNextSlot();
   setInterval(() => {
-    if (!document.hidden) loadProduction();
-  }, 5 * 60 * 1000);
+    if (!document.hidden) { loadProduction(); renderNextSlot(); }
+  }, 60 * 1000);
   // the setup panel is gear-only: paste the token once, it stays on this
   // device until "forget token" - no need to see the panel again
   $("setup").hidden = true;

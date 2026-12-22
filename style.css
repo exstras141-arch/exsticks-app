@@ -397,6 +397,7 @@ main {
 .pchip.pause { border-color: #6b5a2f; color: #d6c07f; }
 .pchip.bad { border-color: #6b2f2f; color: #d67f7f; }
 .prodwhen { font-size: 11px; color: var(--dimmer); margin-left: auto; }
+.nextslot { font-size: 11px; color: var(--dim); padding: 2px 2px 0; letter-spacing: .04em; }
 .agentcard { margin-top: 10px; padding: 12px 14px; border: 1px solid #22304a; border-radius: 14px; background: rgba(12, 18, 30, .6); }
 .agenthead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .agentnote { font-size: 11px; color: var(--dimmer); }
