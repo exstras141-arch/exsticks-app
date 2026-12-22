@@ -408,6 +408,12 @@ main {
 .qchip { font: inherit; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid #2a3850; background: transparent; color: var(--dim); cursor: pointer; }
 .qchip:hover, .qchip:focus-visible { border-color: #3c527a; color: var(--text); }
 .runcancel { margin-left: 8px; font-size: 11px; padding: 2px 8px; }
+.vidtable { font-size: 11.5px; display: flex; flex-direction: column; gap: 4px; }
+.vrow { display: grid; grid-template-columns: 76px 1fr 44px 38px 38px; gap: 6px; align-items: baseline; }
+.vrow .vdate { color: var(--dimmer); }
+.vrow .vtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vrow .vnum { text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+.vrow.vhead span { color: var(--dimmer); font-size: 10.5px; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {

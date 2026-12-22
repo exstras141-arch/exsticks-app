@@ -105,8 +105,41 @@ async function loadMetrics() {
   ].join("");
 }
 
-async function loadSources() {
-  const raw = await readFile("knowledge/sources.md");
+function esc(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function loadVideos() {
+  const box = $("vidTable");
+  const raw = await readFile("state/analytics_snapshot.json");
+  if (!raw) {
+    box.innerHTML = '<div class="muted">no snapshot yet</div>';
+    return;
+  }
+  let snap = null;
+  try { snap = JSON.parse(raw); } catch (e) { snap = null; }
+  const ch = ((snap || {}).channels || {}).exsticks2 || {};
+  const vids = (((ch.insights || {}).videos) || []).filter((v) => v && v.title);
+  if (!vids.length) {
+    box.innerHTML = '<div class="muted">no per-video data yet</div>';
+    return;
+  }
+  vids.sort((a, b) => String(b.published || "").localeCompare(String(a.published || "")));
+  box.innerHTML = vids.slice(0, 12).map((v) => {
+    const date = v.published ? new Date(v.published).toLocaleDateString() : "";
+    const title = String(v.title).replace(/#\w+/g, "").trim();
+    return '<div class="vrow"><span class="vdate">' + esc(date) + "</span>" +
+      '<span class="vtitle" title="' + esc(v.title) + '">' + esc(title) + "</span>" +
+      '<span class="vnum">' + esc(v.views != null ? v.views : "-") + "</span>" +
+      '<span class="vnum">' + esc(v.likes != null ? v.likes : "-") + "</span>" +
+      '<span class="vnum">' + esc(v.comments != null ? v.comments : "-") + "</span></div>";
+  }).join("") +
+  '<div class="vrow vhead"><span></span><span>title</span><span class="vnum">views</span>' +
+  '<span class="vnum">likes</span><span class="vnum">comm</span></div>';
+}
+
+async function loadSources() {  const raw = await readFile("knowledge/sources.md");
   if (!raw) {
     show("sources", null, "no sources collected yet");
     return;
@@ -148,6 +181,7 @@ async function load() {
         "no digest yet (it writes itself at 07:00)");
     });
     await loadMetrics();
+    await loadVideos();
     await loadSources();
   } finally {
     loading = false;
