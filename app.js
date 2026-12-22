@@ -461,6 +461,7 @@ function fail(msg) {
 
 /* ----------------------------------------------------------- run history */
 const runJobs = new Map();   // run id -> jobs (cached once the run is done)
+const runTiming = new Map(); // run id -> billable runner minutes
 const openRunIds = new Set(); // runs expanded in the history, survives refreshes
 
 function stepDuration(step) {
@@ -502,10 +503,23 @@ async function loadRunDetail(item, run, repo) {
     box.innerHTML = '<div class="muted">no job details yet</div>';
     return;
   }
+  let bill = runTiming.get(run.id);
+  if (bill === undefined) {
+    // private repos bill Actions minutes - show what this run used
+    bill = null;
+    const tm = await gh("GET", "/repos/" + repo + "/actions/runs/" + run.id + "/timing");
+    if (tm.status === 200 && tm.data) {
+      const ms = Number(tm.data.ubuntu_ms || tm.data.total_ms || 0);
+      if (ms > 0) bill = Math.max(1, Math.round(ms / 60000));
+    }
+    if (run.status === "completed") runTiming.set(run.id, bill);
+  }
+  if (!item.contains(box)) return;
   const head = '<div class="grow-sub">' +
     (run.display_title && run.display_title !== run.name
       ? esc(run.display_title) + " &middot; " : "") +
-    "attempt " + (run.run_attempt || 1) + "</div>";
+    "attempt " + (run.run_attempt || 1) +
+    (bill ? " &middot; " + bill + " min billed" : "") + "</div>";
   box.innerHTML = head + jobs.map((job) =>
     '<div class="job"><div class="jobname">' + esc(job.name) +
     '</div>' + (job.steps || []).map(stepHtml).join("") + "</div>").join("");
@@ -591,7 +605,7 @@ function renderRuns() {
   wfSel.value = names.includes(runWf) ? runWf : "all";
   runWf = wfSel.value;
   if (!lastRuns.length) {
-    runsEl.innerHTML = '<div class="runrow muted">no runs yet</div>';
+    runsEl.innerHTML = '<div class="runrow muted">no runs yet - dispatch an action above and it shows here</div>';
     return;
   }
   const shown = lastRuns.filter(runMatches);
