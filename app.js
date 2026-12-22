@@ -981,13 +981,22 @@ const PROGRESS_REPO = "exstras141-arch/exsticks-app";
 let progTimer = null;
 
 async function fetchProgress() {
-  const r = await gh("GET", "/repos/" + PROGRESS_REPO +
-                           "/contents/state/progress.json");
-  if (r.status === 200 && r.data && r.data.content) {
-    try {
-      return JSON.parse(b64decode(r.data.content));
-    } catch (e) { /* corrupt - ignore */ }
+  if (tokenEl.value.trim()) {
+    const r = await gh("GET", "/repos/" + PROGRESS_REPO +
+                             "/contents/state/progress.json");
+    if (r.status === 200 && r.data && r.data.content) {
+      try {
+        return JSON.parse(b64decode(r.data.content));
+      } catch (e) { /* corrupt - ignore */ }
+    }
   }
+  // no token (or API failed): the exsticks-app repo is public, so the raw
+  // file works anonymously - progress keeps updating without a token
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/" + PROGRESS_REPO
+      + "/main/state/progress.json?ts=" + Date.now(), { cache: "no-store" });
+    if (r.ok) return await r.json();
+  } catch (e) { /* offline - ignore */ }
   return null;
 }
 
