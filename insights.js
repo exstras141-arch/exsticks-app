@@ -160,6 +160,24 @@ function init() {
   const session = sessionStorage.getItem("mf_token") || "";
   $("token").value = local || session;
   $("setup").hidden = true;
+  // one-tap copy for every read-only text block
+  for (const pre of document.querySelectorAll("pre.md")) {
+    const h2 = pre.closest(".card") && pre.closest(".card").querySelector("h2");
+    if (!h2 || h2.querySelector("button")) continue;
+    const b = document.createElement("button");
+    b.className = "ghost";
+    b.textContent = "copy";
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        b.textContent = "copied";
+        setTimeout(() => { b.textContent = "copy"; }, 1500);
+      } catch (e) {
+        b.textContent = "blocked";
+      }
+    });
+    h2.appendChild(b);
+  }
   $("gearBtn").addEventListener("click", () => {
     $("setup").hidden = !$("setup").hidden;
     if (!$("setup").hidden) $("token").focus();
