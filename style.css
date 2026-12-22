@@ -417,6 +417,11 @@ main {
 .vrow .vtitle a { color: inherit; text-decoration: none; }
 .vrow .vtitle a:hover { text-decoration: underline; }
 .vtotal { font-size: 11px; color: var(--dimmer); margin-bottom: 4px; }
+/* the per-video table on a narrow phone: date out, numbers stay */
+@media (max-width: 430px) {
+  .vrow { grid-template-columns: 1fr 40px 34px 34px; }
+  .vrow .vdate, .vrow.vhead span:first-child { display: none; }
+}
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {
