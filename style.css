@@ -414,6 +414,9 @@ main {
 .vrow .vtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vrow .vnum { text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
 .vrow.vhead span { color: var(--dimmer); font-size: 10.5px; }
+.vrow .vtitle a { color: inherit; text-decoration: none; }
+.vrow .vtitle a:hover { text-decoration: underline; }
+.vtotal { font-size: 11px; color: var(--dimmer); margin-bottom: 4px; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {

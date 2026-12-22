@@ -126,15 +126,24 @@ async function loadVideos() {
     return;
   }
   vids.sort((a, b) => String(b.published || "").localeCompare(String(a.published || "")));
-  box.innerHTML = vids.slice(0, 12).map((v) => {
-    const date = v.published ? new Date(v.published).toLocaleDateString() : "";
-    const title = String(v.title).replace(/#\w+/g, "").trim();
-    return '<div class="vrow"><span class="vdate">' + esc(date) + "</span>" +
-      '<span class="vtitle" title="' + esc(v.title) + '">' + esc(title) + "</span>" +
-      '<span class="vnum">' + esc(v.views != null ? v.views : "-") + "</span>" +
-      '<span class="vnum">' + esc(v.likes != null ? v.likes : "-") + "</span>" +
-      '<span class="vnum">' + esc(v.comments != null ? v.comments : "-") + "</span></div>";
-  }).join("") +
+  const sum = (k) => vids.reduce((n, v) => n + (Number(v[k]) || 0), 0);
+  const link = (v, inner) => v.id
+    ? '<a href="https://youtu.be/' + esc(v.id) + '" target="_blank" rel="noopener">' + inner + "</a>"
+    : inner;
+  box.innerHTML =
+    '<div class="vtotal">' + vids.length + " videos &middot; " +
+    sum("views").toLocaleString() + " views &middot; " + sum("likes") +
+    " likes</div>" +
+    vids.slice(0, 12).map((v) => {
+      const date = v.published ? new Date(v.published).toLocaleDateString() : "";
+      const title = String(v.title).replace(/#\w+/g, "").trim();
+      return '<div class="vrow"><span class="vdate">' + esc(date) + "</span>" +
+        '<span class="vtitle" title="' + esc(v.title) + '">' +
+        link(v, esc(title)) + "</span>" +
+        '<span class="vnum">' + esc(v.views != null ? v.views : "-") + "</span>" +
+        '<span class="vnum">' + esc(v.likes != null ? v.likes : "-") + "</span>" +
+        '<span class="vnum">' + esc(v.comments != null ? v.comments : "-") + "</span></div>";
+    }).join("") +
   '<div class="vrow vhead"><span></span><span>title</span><span class="vnum">views</span>' +
   '<span class="vnum">likes</span><span class="vnum">comm</span></div>';
 }
