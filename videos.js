@@ -62,10 +62,11 @@ let current = null;
 
 /* --------------------------------------------------------------- setup */
 function loadPrefs() {
-  const t = localStorage.getItem("mf_token") || "";
-  $("token").value = t;
-  // setup stays hidden unless there is no token yet (or gear pressed)
-  $("setup").hidden = !!t;
+  const local = localStorage.getItem("mf_token") || "";
+  const session = sessionStorage.getItem("mf_token") || "";
+  $("token").value = local || session;
+  // setup is gear-only: the token is pasted once and kept on this device
+  $("setup").hidden = true;
 }
 function savePrefs() {
   localStorage.setItem("mf_token", $("token").value.trim());

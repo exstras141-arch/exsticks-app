@@ -307,6 +307,8 @@ async function startRun() {
   }
   if (!token) {
     setStatus("Paste a GitHub token first (repo + workflow scope)", "err");
+    $("setup").hidden = false;
+    tokenEl.focus();
     return;
   }
   savePrefs();
@@ -1313,8 +1315,9 @@ async function runDiagnostics() {
 function init() {
   loadPrefs();
   buildChips();
-  // the setup bar stays hidden on the finished site once configured
-  $("setup").hidden = !!tokenEl.value.trim();
+  // the setup panel is gear-only: paste the token once, it stays on this
+  // device until "forget token" - no need to see the panel again
+  $("setup").hidden = true;
   $("gearBtn").addEventListener("click", () => {
     $("setup").hidden = !$("setup").hidden;
     if (!$("setup").hidden) tokenEl.focus();
