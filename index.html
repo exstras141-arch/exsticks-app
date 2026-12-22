@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=285eae59">
+<link rel="stylesheet" href="style.css?v=ab7b902b">
 </head>
 <body>
 
@@ -160,55 +160,6 @@
     </div>
   </section>
 
-  <section class="card" id="liveCard">
-    <h2>Live edit <span id="liveBadge" class="muted">idle</span></h2>
-    <div class="livegrid">
-      <label>world
-        <select id="edEnv">
-          <option value="auto">auto (from script)</option>
-          <option value="stadium">stadium</option>
-          <option value="street">street</option>
-          <option value="fortress">fortress</option>
-          <option value="mountain">mountain</option>
-        </select>
-      </label>
-      <label>action
-        <select id="edAction">
-          <option value="auto">auto (from script)</option>
-          <option value="run">run</option><option value="cycle">cycle</option>
-          <option value="dig">dig</option><option value="office">office</option>
-          <option value="climb">climb</option><option value="jump">jump</option>
-          <option value="push">push</option><option value="duck">duck</option>
-          <option value="smash">smash</option><option value="throw">throw</option>
-        </select>
-      </label>
-      <label>music
-        <select id="edMood">
-          <option value="">keep</option>
-          <option value="dark_phonk">dark phonk</option>
-          <option value="epic_battle">epic battle</option>
-          <option value="cinematic_rise">cinematic rise</option>
-          <option value="dark_drill">dark drill</option>
-          <option value="melancholy_piano">melancholy piano</option>
-        </select>
-      </label>
-      <label>speed <b id="edSpeedVal">1.25</b>
-        <input id="edSpeed" type="range" min="1" max="1.6" step="0.05" value="1.25">
-      </label>
-      <label>frame at <b id="edTVal">8s</b>
-        <input id="edT" type="range" min="0" max="45" step="1" value="8">
-      </label>
-      <label class="chk"><input id="ed3d" type="checkbox"> 3D (Blender)</label>
-    </div>
-    <div class="livebtns">
-      <button id="edPreview" class="ghost">preview</button>
-      <button id="edApply" class="ghost">apply to next render</button>
-    </div>
-    <img id="edImg" class="liveimg" hidden alt="live preview">
-    <div id="edStatus" class="pdetail">no preview yet &mdash; pick settings, hit
-      preview, the frame appears here in about a minute</div>
-  </section>
-
   <section class="card">
     <h2>Recent runs <button id="refreshBtn" class="ghost">&#8635; refresh</button></h2>
     <div class="chips runfilters" id="runFilters">
@@ -268,6 +219,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=6a5492f5"></script>
+<script src="app.js?v=a142b4f2"></script>
 </body>
 </html>
