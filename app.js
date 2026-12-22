@@ -1159,6 +1159,20 @@ function renderToday(briefs, kb) {
   box.hidden = false;
 }
 
+function cacheSet(key, value) {
+  try {
+    localStorage.setItem("mf_cache_" + key, JSON.stringify({ at: Date.now(), v: value }));
+  } catch (e) { /* full or private mode - fine */ }
+}
+
+function cacheGet(key) {
+  try {
+    return JSON.parse(localStorage.getItem("mf_cache_" + key));
+  } catch (e) {
+    return null;
+  }
+}
+
 async function refreshGrowth() {
   const box = $("growth");
   const foot = $("growthFoot");
@@ -1176,12 +1190,27 @@ async function refreshGrowth() {
     growthFile("state/self.json"),
   ]);
   if (!briefs.some(Boolean)) {
+    const cached = cacheGet("growth");
+    if (cached && cached.v) {
+      // offline (or GitHub down): show the last copy we had, and say so
+      const [cb, ckb, cs] = cached.v;
+      renderToday(cb, ckb || {});
+      box.innerHTML = GROWTH_CHANNELS.map(([k, l], i) =>
+        growthRow(l, cb[i], ((ckb || {}).channels || {})[k])).join("");
+      const lastSelf = cs && cs.applied && cs.applied[cs.applied.length - 1];
+      foot.innerHTML = '<div class="grow-sub">offline copy from ' +
+        new Date(cached.at).toLocaleString() +
+        (lastSelf ? ' \u00b7 last self-improvement: ' + esc(lastSelf.id) : "") +
+        "</div>";
+      return;
+    }
     box.innerHTML = '<div class="muted">could not load the growth briefs - ' +
       '<a href="#" id="growthRetry">retry</a></div>';
     const retry = $("growthRetry");
     if (retry) retry.addEventListener("click", (ev) => { ev.preventDefault(); refreshGrowth(); });
     return;
   }
+  cacheSet("growth", [briefs, kb || {}, self]);
   renderToday(briefs, kb || {});
   box.innerHTML = GROWTH_CHANNELS.map(
     ([key, label], i) => growthRow(label, briefs[i], ((kb || {}).channels || {})[key])).join("");

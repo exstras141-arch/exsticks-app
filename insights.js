@@ -50,6 +50,38 @@ async function newestFile(dir, prefix) {
   return hits.length ? dir + "/" + hits[hits.length - 1] : null;
 }
 
+/** All files matching a prefix inside a directory, newest name first. */
+async function listFiles(dir, prefix) {
+  const list = await gh("/repos/" + REPO + "/contents/" + dir);
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".md"))
+    .map((f) => f.name)
+    .sort()
+    .reverse();
+}
+
+/** Fill a <select> with a folder's files and render the first one. */
+async function fillPick(id, dir, prefix, onPick) {
+  const sel = $(id);
+  sel.innerHTML = "";
+  const names = await listFiles(dir, prefix);
+  if (!names.length) {
+    sel.hidden = true;
+    onPick(null);
+    return;
+  }
+  for (const n of names.slice(0, 30)) {
+    const o = document.createElement("option");
+    o.value = dir + "/" + n;
+    o.textContent = n.slice(prefix.length, -3) || n;
+    sel.appendChild(o);
+  }
+  sel.hidden = false;
+  sel.onchange = () => onPick(sel.value);
+  onPick(sel.value);
+}
+
 function show(id, text, emptyText) {
   const el = $(id);
   el.textContent = text || emptyText;
@@ -70,26 +102,22 @@ async function load() {
   loading = true;
   $("refreshBtn").disabled = true;
   try {
-    const [status, playbook, weeklyPath, digestPath, self] = await Promise.all([
+    const [status, playbook, self] = await Promise.all([
       readFile("STATUS.md"),
       readFile("knowledge/playbooks.md"),
-      newestFile("knowledge", "weekly-"),
-      newestFile("journals", "digest-"),
       readFile("knowledge/self.md"),
     ]);
     show("status", status, "STATUS.md not readable");
     show("playbook", playbook, "no playbook yet");
-    if (weeklyPath) {
-      show("weekly", await readFile(weeklyPath), "no weekly strategy yet");
-    } else {
-      show("weekly", null, "no weekly strategy yet (it writes itself every Monday)");
-    }
-    if (digestPath) {
-      show("digest", await readFile(digestPath), "no digest yet");
-    } else {
-      show("digest", null, "no digest yet (it writes itself at 07:00)");
-    }
     show("self", self, "no self-improvement entries yet");
+    await fillPick("weeklyPick", "knowledge", "weekly-", async (path) => {
+      show("weekly", path ? await readFile(path) : null,
+        "no weekly strategy yet (it writes itself every Monday)");
+    });
+    await fillPick("digestPick", "journals", "digest-", async (path) => {
+      show("digest", path ? await readFile(path) : null,
+        "no digest yet (it writes itself at 07:00)");
+    });
   } finally {
     loading = false;
     $("refreshBtn").disabled = false;
