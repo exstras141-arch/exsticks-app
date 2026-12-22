@@ -362,8 +362,7 @@ async function startRun() {
 }
 
 /** Poll the workflow run until it completes (or we time out). */
-async function watch(repo, since, polls) {
-  if (pollTimer) clearTimeout(pollTimer);
+async function watch(repo, since, polls) {  if (pollTimer) clearTimeout(pollTimer);
   if (polls >= MAX_POLLS) {
     setRunning(false);
     setStatus("still running - open the run on GitHub for live logs", "busy");
@@ -433,7 +432,14 @@ async function runAllChannels() {
   const todo = CHANNELS.filter((c) => !c.disabled && c.workflows.length);
   const plan = todo.map((c) => c.label + " - " + (c.workflows[0] || {}).file
     + " @ " + c.repo).join("\n");
-  if (!confirm("Dispatch every channel's daily workflow?\n\n" + plan)) return;
+  const paused = ["autoState", "autoStateNews", "autoStateExdoc"].filter((id) => {
+    const t = (($(id) || {}).textContent || "").toLowerCase();
+    return t.includes("paus");
+  }).length;
+  const warn = paused
+    ? "\n\nNote: " + paused + " channel automation(s) are PAUSED - a manual dispatch still runs."
+    : "";
+  if (!confirm("Dispatch every channel's daily workflow?\n\n" + plan + warn)) return;
   $("runAllBtn").disabled = true;
   setStatus("dispatching all channels ...", "busy");
   const results = [];
@@ -447,6 +453,21 @@ async function runAllChannels() {
   setStatus("run all - " + results.join(" | "), "busy");
   toast("dispatched - " + results.join(", "), "ok");
   refreshRuns();
+}
+
+/** After a reload, adopt a run that is still going: cancel + highlight work again. */
+async function resumeActiveRun() {
+  const repo = repoEl.value.trim();
+  if (!tokenEl.value.trim() || !repo.includes("/") || running) return;
+  const r = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=10");
+  if (r.status !== 200 || !r.data) return;
+  const run = (r.data.workflow_runs || []).find(
+    (x) => x.status !== "completed" && x.event === "workflow_dispatch");
+  if (!run) return;
+  activeRunId = run.id;
+  setRunning(true);
+  log("reconnected to run #" + run.run_number + " (" + run.status + ")\n");
+  watch(repo, Date.parse(run.created_at) - 1000, 0);
 }
 
 async function cancelRun() {
@@ -1374,6 +1395,8 @@ function init() {
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
   $("remember").addEventListener("change", savePrefs);
+  $("onboard").hidden = !!tokenEl.value.trim();
+  $("onboardBtn").addEventListener("click", openSetup);
   const syncGear = () => $("gearBtn").classList.toggle("saved", !!tokenEl.value.trim());
   syncGear();
   document.addEventListener("keydown", (e) => {
@@ -1405,6 +1428,7 @@ function init() {
     sessionStorage.removeItem("mf_token");
     tokenEl.value = "";
     $("gearBtn").classList.remove("saved");
+    $("onboard").hidden = false;
     setStatus("token forgotten on this device", "ok");
     toast("token forgotten on this device", "ok");
     refreshRuns(); refreshGrowth();
@@ -1457,6 +1481,7 @@ function init() {
   tokenEl.addEventListener("change", () => {
     savePrefs(); refreshRuns(); pollProgress(); refreshGrowth(); updateWho();
     $("gearBtn").classList.toggle("saved", !!tokenEl.value.trim());
+    $("onboard").hidden = !!tokenEl.value.trim();
   });
   $("logClear").addEventListener("click", () => {
     logEl.textContent = "";
@@ -1481,6 +1506,7 @@ function init() {
   refreshRuns();
   refreshGrowth();
   pollProgress();
+  resumeActiveRun();
   // keep the history fresh while nothing is running
   setInterval(() => { if (!running) refreshRuns(); }, 60000);
 }

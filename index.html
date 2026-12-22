@@ -16,16 +16,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=ed0eddf3">
+<link rel="stylesheet" href="style.css?v=285eae59">
 </head>
 <body>
 
 <div id="offline" class="offline" hidden>offline &mdash; showing the cached app</div>
 <a class="skip" href="#main">skip to content</a>
 
+<div id="onboard" class="onboard" hidden>
+  <span class="onboard-text">GitHub token not set on this device &mdash; runs, growth and diagnostics stay locked.</span>
+  <button id="onboardBtn" class="ghost">connect</button>
+</div>
+
 <header class="topbar">
   <nav class="nav">
-    <a href="index.html" class="on">RUN</a>
+    <a href="index.html" class="on" aria-current="page">RUN</a>
     <a href="videos.html">VAULT</a>
     <button id="installBtn" class="gear" title="install app" aria-label="install app" hidden>&#8681;</button>
     <button id="helpBtn" class="gear" title="help" aria-label="help">?</button>
@@ -263,6 +268,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=66bb37ef"></script>
+<script src="app.js?v=6a5492f5"></script>
 </body>
 </html>
