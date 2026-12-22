@@ -1388,10 +1388,51 @@ async function loadProduction() {
   }
 }
 
+/** Cancel the active (or named) cloud run - "stop #39" from the AGENT box. */
+async function cancelActiveCloudRun(text) {
+  const repo = repoEl.value.trim();
+  const token = tokenEl.value.trim();
+  if (!repo.includes("/") || !token) {
+    setStatus("token + repo needed to stop a run", "err");
+    return;
+  }
+  const m = text.match(/#?(\d+)/);          // "stop #39" -> run 39
+  const runs = await gh("GET", "/repos/" + repo + "/actions/runs?per_page=10");
+  if (runs.status !== 200) { fail("cannot list runs (HTTP " + runs.status + ")"); return; }
+  const active = ((runs.data && runs.data.workflow_runs) || [])
+    .filter((r) => r.status !== "completed");
+  const target = m ? active.find((r) => String(r.run_number) === m[1])
+                   : active[active.length - 1];
+  if (!target) {
+    setStatus("no active run to stop" + (m ? " (#" + m[1] + ")" : ""), "idle");
+    return;
+  }
+  const r = await gh("POST", "/repos/" + repo + "/actions/runs/" + target.id + "/cancel");
+  if (r.status === 202) {
+    setStatus("cancelling run #" + target.run_number +
+      " - the next queued run starts automatically", "busy");
+    toast("run #" + target.run_number + " cancellation requested", "ok");
+    refreshRuns();
+  } else {
+    fail("HTTP " + r.status + " - could not cancel run #" + target.run_number);
+  }
+}
+
 /** Send the AGENT box's command to the cloud pipeline (action=agent). */
 async function sendAgentCommand() {
   const text = $("agentCmd").value.trim();
   if (!text) return;
+  // control words are handled here, not in the cloud
+  if (/^(stop|cancel|abort|kill)\b/i.test(text)) {
+    $("agentCmd").value = "";
+    await cancelActiveCloudRun(text);
+    return;
+  }
+  if (/^(continue|resume)\b/i.test(text)) {
+    $("agentCmd").value = "";
+    setStatus("a queued run starts automatically when the active one finishes - use 'stop #N' to end it early", "idle");
+    return;
+  }
   const repo = repoEl.value.trim();
   const token = tokenEl.value.trim();
   if (!repo.includes("/")) {
