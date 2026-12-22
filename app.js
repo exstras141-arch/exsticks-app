@@ -1409,6 +1409,27 @@ async function loadProduction() {
   }
 }
 
+/* --------------------------------------------------------- agent history */
+function agentHistory() {
+  try { return JSON.parse(localStorage.getItem("agentHist") || "[]"); }
+  catch (e) { return []; }
+}
+
+function pushAgentHistory(cmd) {
+  const h = agentHistory().filter((c) => c !== cmd);
+  h.unshift(cmd);
+  try { localStorage.setItem("agentHist", JSON.stringify(h.slice(0, 8))); }
+  catch (e) { /* private mode - suggestions are a nicety */ }
+  renderAgentHistory();
+}
+
+function renderAgentHistory() {
+  const dl = $("agentHist");
+  if (!dl) return;
+  dl.innerHTML = agentHistory()
+    .map((c) => '<option value="' + esc(c) + '"></option>').join("");
+}
+
 /** Cancel the active (or named) cloud run - "stop #39" from the AGENT box. */
 async function cancelActiveCloudRun(text) {
   const repo = repoEl.value.trim();
@@ -1443,6 +1464,7 @@ async function cancelActiveCloudRun(text) {
 async function sendAgentCommand() {
   const text = $("agentCmd").value.trim();
   if (!text) return;
+  pushAgentHistory(text);
   // control words are handled here, not in the cloud
   if (/^(stop|cancel|abort|kill)\b/i.test(text)) {
     $("agentCmd").value = "";
@@ -1507,6 +1529,13 @@ function init() {
     $("installBtn").hidden = true;
   });
   $("autoBtn").addEventListener("click", toggleAutomation);
+  renderAgentHistory();
+  $("agentQuick").addEventListener("click", (e) => {
+    const chip = e.target.closest(".qchip");
+    if (!chip) return;
+    $("agentCmd").value = chip.dataset.cmd || "";
+    $("agentCmd").focus();
+  });
   $("agentSend").addEventListener("click", sendAgentCommand);
   $("agentCmd").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); sendAgentCommand(); }

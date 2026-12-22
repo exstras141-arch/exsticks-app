@@ -404,6 +404,9 @@ main {
 .agentrow input { flex: 1; min-width: 0; background: #0b1220; border: 1px solid #2a3850; border-radius: 10px; color: var(--text); padding: 9px 12px; font: inherit; font-size: 13px; }
 .agentrow input:focus { outline: none; border-color: #3c527a; }
 .agentbtn { white-space: nowrap; }
+.agentquick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.qchip { font: inherit; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid #2a3850; background: transparent; color: var(--dim); cursor: pointer; }
+.qchip:hover, .qchip:focus-visible { border-color: #3c527a; color: var(--text); }
 .runcancel { margin-left: 8px; font-size: 11px; padding: 2px 8px; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
