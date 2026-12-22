@@ -39,17 +39,6 @@ async function readFile(path) {
   }
 }
 
-/** Newest file matching a prefix inside a directory (e.g. knowledge/weekly-). */
-async function newestFile(dir, prefix) {
-  const list = await gh("/repos/" + REPO + "/contents/" + dir);
-  if (!Array.isArray(list)) return null;
-  const hits = list
-    .filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".md"))
-    .map((f) => f.name)
-    .sort();
-  return hits.length ? dir + "/" + hits[hits.length - 1] : null;
-}
-
 /** All files matching a prefix inside a directory, newest name first. */
 async function listFiles(dir, prefix) {
   const list = await gh("/repos/" + REPO + "/contents/" + dir);

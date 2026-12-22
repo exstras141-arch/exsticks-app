@@ -82,7 +82,13 @@ function loadPrefs() {
   $("setup").hidden = true;
 }
 function savePrefs() {
-  localStorage.setItem("mf_token", $("token").value.trim());
+  // follow the RUN page's "remember token" choice instead of always keeping it
+  const remember = localStorage.getItem("mf_remember") !== "0";
+  if (remember) {
+    localStorage.setItem("mf_token", $("token").value.trim());
+  } else {
+    sessionStorage.setItem("mf_token", $("token").value.trim());
+  }
 }
 
 function gh(method, path, body) {
