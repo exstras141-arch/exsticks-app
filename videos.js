@@ -34,13 +34,18 @@ function toast(text, kind) {
   }, 3200);
 }
 
+let helpOpener = null;
+
 function openHelp() {
+  helpOpener = document.activeElement;
   $("help").hidden = false;
   $("helpClose").focus();
 }
 
 function closeHelp() {
   $("help").hidden = true;
+  if (helpOpener && helpOpener.focus) helpOpener.focus();
+  helpOpener = null;
 }
 const COUNTS_URL = "https://raw.githubusercontent.com/exstras141-arch/"
   + "exsticks-app/main/counts.json";
@@ -286,7 +291,16 @@ function renderGallery() {
       + '<div class="vviews">' + viewsHtml(e) + "</div>"
       + "</div>";
     const thumb = card.querySelector(".vthumb");
+    thumb.tabIndex = 0;
+    thumb.setAttribute("role", "button");
+    thumb.setAttribute("aria-label", "open " + (e.title || "Short"));
     thumb.addEventListener("click", () => openPlayer(e));
+    thumb.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        openPlayer(e);
+      }
+    });
     g.appendChild(card);
   }
 }
@@ -316,7 +330,10 @@ function platformMeta(e) {
 }
 
 /* -------------------------------------------------------------- player */
+let playerOpener = null;
+
 function openPlayer(e) {
+  playerOpener = document.activeElement;
   current = e;
   $("mTitle").textContent = e.date + " - " + (e.title || "Short");
   const v = $("mVideo");
@@ -351,6 +368,8 @@ function closePlayer() {
   v.removeAttribute("src");
   v.load();
   $("modal").hidden = true;
+  if (playerOpener && playerOpener.focus) playerOpener.focus();
+  playerOpener = null;
   current = null;
 }
 
@@ -467,10 +486,23 @@ function init() {
   });
   document.addEventListener("keydown", (e) => {
     const tag = (document.activeElement || {}).tagName || "";
-    if (e.key === "Escape" && !$("help").hidden) { closeHelp(); return; }
+    if (!$("help").hidden) {
+      if (e.key === "Escape") { closeHelp(); return; }
+      if (e.key === "Tab") {                    // keep focus inside the sheet
+        const f = $("help").querySelectorAll("button, [href], input");
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
+        }
+      }
+      return;
+    }
     if (e.key === "?" && tag !== "INPUT" && tag !== "TEXTAREA"
         && $("modal").hidden) {
-      if ($("help").hidden) openHelp(); else closeHelp();
+      openHelp();
     }
   });
   $("installBtn").addEventListener("click", async () => {

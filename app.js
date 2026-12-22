@@ -110,13 +110,18 @@ function toast(text, kind) {
   }, 3200);
 }
 
+let helpOpener = null;
+
 function openHelp() {
+  helpOpener = document.activeElement;
   $("help").hidden = false;
   $("helpClose").focus();
 }
 
 function closeHelp() {
   $("help").hidden = true;
+  if (helpOpener && helpOpener.focus) helpOpener.focus();
+  helpOpener = null;
 }
 
 function log(text) {
@@ -1316,10 +1321,21 @@ function init() {
   document.addEventListener("keydown", (e) => {
     const tag = (document.activeElement || {}).tagName || "";
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { startRun(); return; }
-    if (e.key === "Escape" && !$("help").hidden) { closeHelp(); return; }
-    if (e.key === "?" && tag !== "INPUT" && tag !== "TEXTAREA") {
-      if ($("help").hidden) openHelp(); else closeHelp();
+    if (!$("help").hidden) {
+      if (e.key === "Escape") { closeHelp(); return; }
+      if (e.key === "Tab") {                    // keep focus inside the sheet
+        const f = $("help").querySelectorAll("button, [href], input");
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
+        }
+      }
+      return;
     }
+    if (e.key === "?" && tag !== "INPUT" && tag !== "TEXTAREA") openHelp();
   });
   $("helpBtn").addEventListener("click", openHelp);
   $("helpClose").addEventListener("click", closeHelp);
