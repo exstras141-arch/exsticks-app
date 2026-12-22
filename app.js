@@ -1304,6 +1304,33 @@ async function runDiagnostics() {
     return "reachable";
   }));
 
+  // per-channel health from the nightly snapshot: freshness + log errors
+  let snap = null;
+  try {
+    const r = await gh("GET", "/repos/exstras141-arch/growth-agent/contents/state/analytics_snapshot.json");
+    if (r.status === 200 && r.data && r.data.content) {
+      snap = JSON.parse(b64decode(r.data.content));
+    }
+  } catch (e) { /* reported below */ }
+  res.push(await _check("snapshot", async () => {
+    if (!snap) throw new Error("cannot read analytics_snapshot.json");
+    const ageH = Math.round((Date.now() - Date.parse(snap.date)) / 3600000);
+    if (!isFinite(ageH)) return "present";
+    if (ageH > 30) throw new Error(ageH + "h old - is the 23:30 PC push running?");
+    return ageH + "h old";
+  }));
+  for (const [key, label] of GROWTH_CHANNELS) {
+    const entry = ((snap || {}).channels || {})[key] || {};
+    res.push(await _check(label + " logs", async () => {
+      const le = entry.last_error;
+      if (!le) return "no recent errors";
+      const tail = le.tail || [];
+      const head = tail.find((l) => /Error|Exception|FAILED/.test(l))
+        || tail[tail.length - 1] || "?";
+      throw new Error(le.at + " " + le.file + ": " + head.slice(0, 70));
+    }));
+  }
+
   box.innerHTML = res.map((r) =>
     '<div class="diag-row ' + (r.ok ? "ok" : "bad") + '">' +
     '<span class="dicon">' + (r.ok ? "\u2713" : "\u2717") + "</span>" +
