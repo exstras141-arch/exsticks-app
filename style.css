@@ -299,6 +299,16 @@ main {
 }
 .logclear { margin-top: 8px; }
 .logtools { display: flex; gap: 8px; margin-top: 8px; }
+.md {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 12px/1.6 var(--mono);
+  color: var(--dim);
+  max-height: 420px;
+  overflow: auto;
+}
+.md.empty { color: var(--dimmer); font-style: italic; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {

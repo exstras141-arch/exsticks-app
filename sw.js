@@ -7,9 +7,11 @@
 const CACHE = "exsticks-shell-v2";
 const SHELL = [
   "index.html",
+  "insights.html",
   "videos.html",
   "style.css",
   "app.js",
+  "insights.js",
   "videos.js",
   "manifest.webmanifest",
   "icon.svg",
