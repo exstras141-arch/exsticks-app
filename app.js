@@ -1046,15 +1046,29 @@ function renderProgress(p) {
   const age = (Date.now() - Date.parse(p.updated_at || 0)) / 1000;
   const live = age < 180;
   const pct = Math.max(0, Math.min(100, Number(p.pct) || 0));
+  const when = age < 90 ? Math.max(1, Math.round(age)) + "s ago"
+                        : Math.round(age / 60) + "m ago";
+  const fill = $("progFill");
+  // older than 30 minutes: this is history, not current work. Showing it as
+  // an active 0% bar was the "stuck progress bar" bug.
+  if (age > 1800) {
+    $("progPhase").textContent = "idle";
+    $("progPct").textContent = "";
+    $("progDetail").textContent = "no active run - last: "
+      + (p.phase || "?") + " (" + pct + "%) " + when;
+    fill.style.width = "0%";
+    fill.classList.remove("busy");
+    fill.classList.add("stale");
+    return;
+  }
   $("progPhase").textContent = (p.phase || "?") +
     (p.source ? " - " + p.source : "");
   $("progPct").textContent = pct + "%";
-  const fill = $("progFill");
-  fill.style.width = pct + "%";
+  // a live run that has not reported a pct yet: keep a visible sliver so the
+  // busy stripes actually animate instead of an invisible 0% bar
+  fill.style.width = (live && pct === 0 ? 8 : pct) + "%";
   fill.classList.toggle("stale", !live);
-  fill.classList.toggle("busy", !!running);
-  const when = age < 90 ? Math.max(1, Math.round(age)) + "s ago"
-                        : Math.round(age / 60) + "m ago";
+  fill.classList.toggle("busy", live);
   $("progDetail").textContent = (p.detail || "") +
     (live ? " - updated " + when : " - last update " + when);
 }
@@ -1396,6 +1410,9 @@ async function sendAgentCommand() {
   if (r.status === 204) {
     $("agentCmd").value = "";
     setStatus("agent command queued - the run appears below", "busy");
+    // same progress machinery as RUN: the bar follows the agent run's
+    // completed steps until watch() marks it done
+    setRunning(true);
     await refreshRuns();
     watch(repo, since, 0);
   } else if (r.status === 404 || r.status === 422) {
