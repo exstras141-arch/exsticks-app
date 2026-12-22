@@ -1374,6 +1374,37 @@ async function loadProduction() {
   }
 }
 
+/** Send the AGENT box's command to the cloud pipeline (action=agent). */
+async function sendAgentCommand() {
+  const text = $("agentCmd").value.trim();
+  if (!text) return;
+  const repo = repoEl.value.trim();
+  const token = tokenEl.value.trim();
+  if (!repo.includes("/")) {
+    setStatus("Set the repository first", "err");
+    return;
+  }
+  if (!token) {
+    setStatus("Paste a GitHub token first (repo + workflow scope)", "err");
+    openSetup();
+    return;
+  }
+  const since = Date.now() - 60000;
+  setStatus("sending agent command: " + text, "busy");
+  const r = await gh("POST", "/repos/" + repo + "/actions/workflows/" + workflow + "/dispatches",
+                     { ref: "main", inputs: { action: "agent", command: text } });
+  if (r.status === 204) {
+    $("agentCmd").value = "";
+    setStatus("agent command queued - the run appears below", "busy");
+    await refreshRuns();
+    watch(repo, since, 0);
+  } else if (r.status === 404 || r.status === 422) {
+    fail("HTTP " + r.status + " - this channel's workflow does not take agent commands yet");
+  } else {
+    fail("HTTP " + r.status + ": " + JSON.stringify(r.data || {}).slice(0, 200));
+  }
+}
+
 function init() {
   loadPrefs();
   buildChips();
@@ -1393,6 +1424,10 @@ function init() {
     $("installBtn").hidden = true;
   });
   $("autoBtn").addEventListener("click", toggleAutomation);
+  $("agentSend").addEventListener("click", sendAgentCommand);
+  $("agentCmd").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); sendAgentCommand(); }
+  });
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
   $("remember").addEventListener("change", savePrefs);

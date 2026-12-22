@@ -397,6 +397,13 @@ main {
 .pchip.pause { border-color: #6b5a2f; color: #d6c07f; }
 .pchip.bad { border-color: #6b2f2f; color: #d67f7f; }
 .prodwhen { font-size: 11px; color: var(--dimmer); margin-left: auto; }
+.agentcard { margin-top: 10px; padding: 12px 14px; border: 1px solid #22304a; border-radius: 14px; background: rgba(12, 18, 30, .6); }
+.agenthead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.agentnote { font-size: 11px; color: var(--dimmer); }
+.agentrow { display: flex; gap: 8px; margin-top: 8px; }
+.agentrow input { flex: 1; min-width: 0; background: #0b1220; border: 1px solid #2a3850; border-radius: 10px; color: var(--text); padding: 9px 12px; font: inherit; font-size: 13px; }
+.agentrow input:focus { outline: none; border-color: #3c527a; }
+.agentbtn { white-space: nowrap; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {

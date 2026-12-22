@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=c6964111">
+<link rel="stylesheet" href="style.css?v=0f2a3c1e">
 </head>
 <body>
 
@@ -163,6 +163,18 @@
       <button id="runAllBtn" class="runall" title="dispatch every channel">ALL</button>
     </div>
 
+    <section class="agentcard" id="agentCard">
+      <div class="agenthead">
+        <span class="autolabel">AGENT</span>
+        <span class="agentnote">one command, run in the cloud &middot; render &middot; post &middot; improve &middot; queue &middot; learn</span>
+      </div>
+      <div class="agentrow">
+        <input id="agentCmd" type="text" placeholder="e.g. render   ·   post   ·   improve   ·   queue"
+               autocomplete="off" spellcheck="false" aria-label="agent command">
+        <button id="agentSend" class="ghost agentbtn">SEND</button>
+      </div>
+    </section>
+
     <div id="status" class="status idle" role="status" aria-live="polite">idle &mdash; set the repo + token, pick an action, hit RUN</div>
     <pre id="log" class="log" aria-live="polite"></pre>
     <div id="logTools" class="logtools" hidden>
@@ -230,6 +242,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=e87350a6"></script>
+<script src="app.js?v=17fceb8a"></script>
 </body>
 </html>
