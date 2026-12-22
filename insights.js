@@ -62,7 +62,7 @@ async function load() {
   if (loading) return;
   const tok = ($("token").value || "").trim();
   if (!tok) {
-    for (const id of ["status", "playbook", "weekly", "self"]) {
+    for (const id of ["status", "playbook", "weekly", "digest", "self"]) {
       show(id, null, "no token on this device yet - tap \u2699 and paste it once");
     }
     return;
@@ -70,10 +70,11 @@ async function load() {
   loading = true;
   $("refreshBtn").disabled = true;
   try {
-    const [status, playbook, weeklyPath, self] = await Promise.all([
+    const [status, playbook, weeklyPath, digestPath, self] = await Promise.all([
       readFile("STATUS.md"),
       readFile("knowledge/playbooks.md"),
       newestFile("knowledge", "weekly-"),
+      newestFile("journals", "digest-"),
       readFile("knowledge/self.md"),
     ]);
     show("status", status, "STATUS.md not readable");
@@ -82,6 +83,11 @@ async function load() {
       show("weekly", await readFile(weeklyPath), "no weekly strategy yet");
     } else {
       show("weekly", null, "no weekly strategy yet (it writes itself every Monday)");
+    }
+    if (digestPath) {
+      show("digest", await readFile(digestPath), "no digest yet");
+    } else {
+      show("digest", null, "no digest yet (it writes itself at 07:00)");
     }
     show("self", self, "no self-improvement entries yet");
   } finally {
