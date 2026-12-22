@@ -250,6 +250,9 @@ main {
   color: var(--dimmer);
 }
 .setuprow { margin-top: 10px; }
+.tokrow { display: flex; gap: 8px; align-items: stretch; }
+.tokrow input { flex: 1; min-width: 0; }
+.tokeye { flex: none; font-size: 14px; padding: 0 12px; }
 .whoami { margin-top: 8px; font-size: 12px; color: var(--green); }
 .whoami.bad { color: #FF8A8A; }
 .whoami::before {

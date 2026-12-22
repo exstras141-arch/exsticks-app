@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=ab7b902b">
+<link rel="stylesheet" href="style.css?v=6bc422a3">
 </head>
 <body>
 
@@ -76,8 +76,12 @@
     <label class="fld">
       <span>GitHub token <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=ExSticks+RUN+web"
          target="_blank" rel="noopener">create one &#8599;</a></span>
-      <input id="token" type="password" autocomplete="off" spellcheck="false"
-             placeholder="ghp_... (repo + workflow scope)">
+      <div class="tokrow">
+        <input id="token" type="password" autocomplete="off" spellcheck="false"
+               placeholder="ghp_... (repo + workflow scope)">
+        <button id="tokEye" class="ghost tokeye" type="button"
+                aria-label="show token" aria-pressed="false">&#128065;</button>
+      </div>
     </label>
     <div id="whoami" class="whoami" hidden></div>
     <label class="chk-line">
@@ -219,6 +223,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=ca63cfe3"></script>
+<script src="app.js?v=dae1a320"></script>
 </body>
 </html>

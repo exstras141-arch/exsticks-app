@@ -344,6 +344,7 @@ function openPlayer(e) {
     v.hidden = false;
     $("mMeta").innerHTML = sourceBadge(e) + " " + statusBadge(e) + " "
       + igBadge(e)
+      + ' <a class="badge" download href="' + e.video + '">download mp4 &#8595;</a>'
       + (e.size ? " <span class='muted'>" + (e.size / 1e6).toFixed(1)
         + " MB</span>" : "")
       + (live ? "<br>" + live : "");

@@ -1312,6 +1312,12 @@ function init() {
   $("autoBtnNews").addEventListener("click", toggleAutomationNews);
   $("autoBtnExdoc").addEventListener("click", toggleAutomationExdoc);
   $("remember").addEventListener("change", savePrefs);
+  $("tokEye").addEventListener("click", () => {
+    const show = tokenEl.type === "password";
+    tokenEl.type = show ? "text" : "password";
+    $("tokEye").setAttribute("aria-pressed", String(show));
+    tokenEl.focus();
+  });
   $("onboard").hidden = !!tokenEl.value.trim();
   $("onboardBtn").addEventListener("click", openSetup);
   const syncGear = () => $("gearBtn").classList.toggle("saved", !!tokenEl.value.trim());
