@@ -1337,9 +1337,47 @@ async function runDiagnostics() {
 }
 
 /* ------------------------------------------------------------------ init */
+const PRODUCTION_RAW = "https://raw.githubusercontent.com/"
+  + "exstras141-arch/exsticks-app/main/state/production_status.json";
+
+function _esc(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// 19:30 production check (GrowthProduction task): is every channel's content
+// in production? Public file, so it shows without a token.
+async function loadProduction() {
+  const chips = $("prodChips");
+  const when = $("prodWhen");
+  if (!chips) return;
+  try {
+    const r = await fetch(PRODUCTION_RAW + "?ts=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const rows = Object.entries(d.channels || {});
+    chips.innerHTML = rows.map(([name, c]) => {
+      const short = String(name).replace(/[12]\.0$/, "");
+      const v = c.verdict || "?";
+      const cls = v === "IN PRODUCTION" ? "ok" : (v === "PAUSED" ? "pause" : "bad");
+      const why = (c.reasons || []).join("; ") || v;
+      const label = v === "IN PRODUCTION" ? "IN" : v;
+      return '<span class="pchip ' + cls + '" title="' + _esc(why) + '">'
+        + _esc(short) + ": " + _esc(label) + "</span>";
+    }).join("") || '<span class="muted">no channels</span>';
+    when.textContent = d.checked
+      ? "checked " + new Date(d.checked).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "";
+  } catch (e) {
+    chips.innerHTML = '<span class="muted">status unavailable</span>';
+    when.textContent = "";
+  }
+}
+
 function init() {
   loadPrefs();
   buildChips();
+  loadProduction();
   // the setup panel is gear-only: paste the token once, it stays on this
   // device until "forget token" - no need to see the panel again
   $("setup").hidden = true;

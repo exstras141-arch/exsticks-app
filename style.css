@@ -389,6 +389,14 @@ main {
 .logrow .ltitle a:hover { text-decoration: underline; }
 .logrow .lbadge { font-size: 11px; color: var(--dim); white-space: nowrap; }
 .logsum { font-size: 11.5px; color: var(--dimmer); }
+.prod { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 2px 0; }
+.prodlabel { font-size: 11px; letter-spacing: .12em; color: var(--dimmer); }
+.prodchips { display: flex; gap: 8px; flex-wrap: wrap; }
+.pchip { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid #2a3850; color: var(--text); }
+.pchip.ok { border-color: #2f6b4f; color: #7fd6a8; }
+.pchip.pause { border-color: #6b5a2f; color: #d6c07f; }
+.pchip.bad { border-color: #6b2f2f; color: #d67f7f; }
+.prodwhen { font-size: 11px; color: var(--dimmer); margin-left: auto; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {
