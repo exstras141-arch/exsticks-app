@@ -96,6 +96,20 @@ function setStatus(text, kind) {
   statusEl.className = "status " + (kind || "idle");
 }
 
+function openSetup() {
+  $("setup").hidden = false;
+  $("setup").scrollIntoView({ block: "center" });
+  tokenEl.focus();
+}
+
+/** "no token yet - connect" hint that opens the setup when tapped. */
+function tokenHint(container, what) {
+  container.innerHTML = '<div class="muted">no token on this device yet - ' +
+    '<a href="#" class="connect">connect</a> to see ' + what + '</div>';
+  const a = container.querySelector(".connect");
+  if (a) a.addEventListener("click", (e) => { e.preventDefault(); openSetup(); });
+}
+
 /* transient feedback, bottom of the screen */
 function toast(text, kind) {
   const box = $("toasts");
@@ -560,7 +574,7 @@ async function refreshRuns() {
   const repo = repoEl.value.trim();
   if (!repo.includes("/")) return;
   if (!tokenEl.value.trim()) {
-    runsEl.innerHTML = '<div class="runrow muted">paste the GitHub token to see the run history</div>';
+    tokenHint(runsEl, "the run history");
     return;
   }
   runsEl.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
@@ -1211,7 +1225,7 @@ async function refreshGrowth() {
   const box = $("growth");
   const foot = $("growthFoot");
   if (!tokenEl.value.trim()) {
-    box.innerHTML = '<div class="muted">paste the GitHub token to see the growth briefs</div>';
+    tokenHint(box, "the growth briefs");
     foot.textContent = "";
     return;
   }
