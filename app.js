@@ -699,6 +699,27 @@ function renderRuns() {
     link.textContent = "logs \u2197";
 
     item.append(num, name, badge, link);
+    if (run.status !== "completed") {
+      // stop this exact run from the list (the AGENT box has stop #N too)
+      const cancel = document.createElement("button");
+      cancel.className = "ghost runcancel";
+      cancel.textContent = "stop";
+      cancel.title = "cancel run #" + run.run_number;
+      cancel.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        cancel.disabled = true;
+        const r = await gh("POST", "/repos/" + repo + "/actions/runs/" + run.id + "/cancel");
+        if (r.status === 202) {
+          cancel.textContent = "stopping";
+          toast("run #" + run.run_number + " cancellation requested", "ok");
+          setTimeout(refreshRuns, 4000);
+        } else {
+          cancel.disabled = false;
+          toast("could not cancel (HTTP " + r.status + ")", "err");
+        }
+      });
+      item.append(cancel);
+    }
     runsEl.appendChild(item);
     if (openRunIds.has(run.id)) loadRunDetail(item, run, repo);
   }
@@ -1467,6 +1488,10 @@ function init() {
   loadPrefs();
   buildChips();
   loadProduction();
+  // the 19:30 check can land while the page is open - refresh every 5 min
+  setInterval(() => {
+    if (!document.hidden) loadProduction();
+  }, 5 * 60 * 1000);
   // the setup panel is gear-only: paste the token once, it stays on this
   // device until "forget token" - no need to see the panel again
   $("setup").hidden = true;
