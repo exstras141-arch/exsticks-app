@@ -309,6 +309,42 @@ main {
   overflow: auto;
 }
 .md.empty { color: var(--dimmer); font-style: italic; }
+
+/* per-channel vaults */
+.chanseg {
+  flex: 1;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dim);
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.chanseg:hover { color: var(--text); border-color: #2C5F8F; }
+.chanseg.on {
+  color: #fff;
+  background: #14202C;
+  border-color: var(--red);
+  box-shadow: inset 0 -2px 0 var(--red);
+}
+.chanlog { display: grid; gap: 6px; }
+.logrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--input);
+}
+.logrow .ldate { color: var(--dimmer); font-family: var(--mono); font-size: 11px; flex: none; }
+.logrow .ltitle { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logrow .lbadge { font-size: 11px; color: var(--dim); white-space: nowrap; }
 .quota { margin-top: 8px; font: 11.5px var(--mono); color: var(--dimmer); }
 .quota.low { color: var(--amber); }
 .chk-line {

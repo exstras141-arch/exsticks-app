@@ -56,6 +56,19 @@ let countsUpdated = "";
 let segment = localStorage.getItem("mf_seg") || "youtube";
 let query = localStorage.getItem("mf_vquery") || "";
 let statusFilter = localStorage.getItem("mf_vstatus") || "all";
+let vchannel = localStorage.getItem("mf_vchannel") || "exsticks2";
+
+/* one vault per channel: ExSticks has the media index, the others log
+ * what their studio posted (their repos carry the state files). */
+const CHANNELS = [
+  { id: "exsticks2", label: "ExSticks", media: true },
+  { id: "extras1", label: "Extras", media: false,
+    repo: "exstras141-arch/news-studio", file: "state/insights.json",
+    kind: "videos" },
+  { id: "exdoc", label: "ExDoc", media: false,
+    repo: "exstras141-arch/exdocumentary", file: "state/history.json",
+    kind: "history" },
+];
 let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
 let current = null;
@@ -474,6 +487,79 @@ function renderFlags() {
   }
 }
 
+/* ---------------------------------------------------- channel vaults */
+function buildChannels() {
+  const box = $("vchans");
+  box.innerHTML = "";
+  for (const c of CHANNELS) {
+    const b = document.createElement("button");
+    b.className = "chanseg" + (c.id === vchannel ? " on" : "");
+    b.dataset.id = c.id;
+    b.textContent = c.label;
+    b.addEventListener("click", () => {
+      vchannel = c.id;
+      localStorage.setItem("mf_vchannel", vchannel);
+      applyChannel();
+    });
+    box.appendChild(b);
+  }
+  applyChannel();
+}
+
+function applyChannel() {
+  const ch = CHANNELS.find((c) => c.id === vchannel) || CHANNELS[0];
+  const media = !!ch.media;
+  $("segs").hidden = !media;
+  document.querySelector(".vaultbar").hidden = !media;
+  $("countsWhen").hidden = !media;
+  $("gallery").hidden = !media;
+  $("chanlog").hidden = media;
+  for (const b of $("vchans").children) {
+    b.classList.toggle("on", b.dataset.id === ch.id);
+  }
+  if (media) {
+    renderGallery();
+  } else {
+    loadChannelLog(ch);
+  }
+}
+
+async function loadChannelLog(ch) {
+  const box = $("chanlog");
+  if (!($("token").value || "").trim()) {
+    box.innerHTML = '<div class="muted">no token on this device yet - tap the gear ' +
+      'and paste it once to see the ' + ch.label + " log</div>";
+    return;
+  }
+  box.innerHTML = '<div class="skel"></div><div class="skel"></div>';
+  const r = await gh("GET", "/repos/" + ch.repo + "/contents/" + ch.file);
+  let data = null;
+  if (r.status === 200 && r.data && r.data.content) {
+    try {
+      data = JSON.parse(b64decode(r.data.content));
+    } catch (e) { data = null; }
+  }
+  if (!data) {
+    box.innerHTML = '<div class="muted">could not read the ' + ch.label + " log</div>";
+    return;
+  }
+  let rows = [];
+  if (ch.kind === "videos") {
+    rows = (data.videos || []).map((v) => ({ date: v.at, title: v.title,
+      extra: fmt(v.views) + " views \u00b7 " + fmt(v.likes) + " likes" }));
+  } else {
+    rows = (data || []).map((h) => ({ date: h.date, title: h.title || h.id,
+      extra: (h.status || "") + ((h.formats || []).length ? " \u00b7 " + h.formats.join("+") : "") }));
+  }
+  rows.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  box.innerHTML = rows.length
+    ? rows.map((row) => '<div class="logrow"><span class="ldate">' +
+        escapeHtml(row.date || "") + '</span><span class="ltitle">' +
+        escapeHtml(row.title || "") + '</span><span class="lbadge">' +
+        escapeHtml(row.extra || "") + "</span></div>").join("")
+    : '<div class="muted">nothing in the log yet</div>';
+}
+
 /* ---------------------------------------------------------------- init */
 function init() {
   loadPrefs();
@@ -588,6 +674,7 @@ function init() {
   loadIndex();
   loadFlags();
   loadCounts();
+  buildChannels();
   // live view counts: refresh every minute (the file itself is rewritten
   // by the automation every 30 minutes)
   setInterval(loadCounts, COUNTS_MS);
