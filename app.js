@@ -1446,6 +1446,38 @@ async function loadProduction() {
 const TEAM_RAW = "https://raw.githubusercontent.com/"
   + "exstras141-arch/exsticks-app/main/state/team_bus.json";
 
+// the footer types itself out like a terminal readout; a new
+// string restarts the typing, an identical one is left alone
+let _footTimer = null;
+function typeFooter(el, want) {
+  if (el.dataset.full === want) return;
+  el.dataset.full = want;
+  if (_footTimer) clearInterval(_footTimer);
+  let n = 0;
+  el.textContent = "";
+  _footTimer = setInterval(() => {
+    n += 1;
+    el.textContent = want.slice(0, n);
+    if (n >= want.length) { clearInterval(_footTimer); _footTimer = null; }
+  }, 16);
+}
+
+// pointer parallax: the screen leans toward the cursor like a real
+// display on a desk; springs back when the pointer leaves
+function wireMonitorTilt() {
+  const mon = document.querySelector(".monitor");
+  const scr = document.querySelector(".monitor-screen");
+  if (!mon || !scr || !window.matchMedia("(hover: hover)").matches) return;
+  mon.addEventListener("pointermove", (ev) => {
+    const r = mon.getBoundingClientRect();
+    const px = (ev.clientX - r.left) / r.width - 0.5;
+    const py = (ev.clientY - r.top) / r.height - 0.5;
+    scr.style.transform = "rotateX(" + (-py * 3.2).toFixed(2)
+      + "deg) rotateY(" + (px * 4.2).toFixed(2) + "deg)";
+  });
+  mon.addEventListener("pointerleave", () => { scr.style.transform = ""; });
+}
+
 function _ago(min) {
   if (min == null) return "";
   if (min < 1) return "just now";
@@ -1488,6 +1520,7 @@ async function loadTeam() {
           + '<div class="twhen">' + _esc(_ago(x.age_min)) + "</div>"
         : '<div class="tmsg muted">no activity yet</div>';
       return '<div class="teamcard' + (active ? " active" : "")
+        + (changed ? " knock" : "")
         + '" style="animation-delay:' + (i * 40) + 'ms">'
         + '<div class="teamhead"><span class="tname">' + _esc(x.name) + "</span>"
         + '<span class="tstate ' + (active ? "on" : "off") + '">'
@@ -1498,10 +1531,11 @@ async function loadTeam() {
     const activeN = roles.filter((x) => x.state === "active").length;
     if (dot) dot.classList.toggle("on", activeN > 0);
     if (foot) {
-      foot.textContent = (d.generated_at
+      const want = (d.generated_at
         ? "live \u00b7 updated " + new Date(d.generated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           + " \u00b7 " + activeN + " active"
         : "live");
+      typeFooter(foot, want);
     }
   } catch (e) {
     board.innerHTML = '<div class="muted">team bus unavailable</div>';
@@ -1622,6 +1656,7 @@ function init() {
   };
   _tick();
   setInterval(_tick, 1000);
+  wireMonitorTilt();
   setInterval(() => {
     if (!document.hidden) { loadProduction(); renderNextSlot(); }
   }, 60 * 1000);

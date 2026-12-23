@@ -1027,6 +1027,31 @@ footer {
   to { opacity: 1; transform: none; filter: none; }
 }
 .twhen { font-size: 10px; color: #5f6d84; margin-top: 3px; }
+.monitor { perspective: 900px; }
+.monitor-screen { transition: transform 0.16s ease-out; will-change: transform; }
+.pwr { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84;
+  box-shadow: 0 0 7px #3ddc84; animation: pwrBreath 2.6s ease-in-out infinite; }
+@keyframes pwrBreath { 50% { opacity: 0.35; box-shadow: 0 0 2px #3ddc84; } }
+.monsig i { animation: sigBar 1.4s ease-in-out infinite, sigJump 2.8s ease-in-out infinite; }
+@keyframes sigJump {
+  0%, 100% { transform: scaleY(1); }
+  18% { transform: scaleY(0.45); }
+  22% { transform: scaleY(1.1); }
+  26% { transform: scaleY(1); }
+}
+/* an agent update knocks the card and a light sweeps across it */
+.teamcard { position: relative; overflow: hidden; }
+.teamcard.knock { animation: knock 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes knock {
+  0% { transform: none; }
+  30% { transform: scale(1.018); }
+  100% { transform: none; }
+}
+.teamcard.knock::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%,
+    rgba(140, 190, 255, 0.10) 50%, transparent 70%);
+  transform: translateX(-110%); animation: cardSweep 0.7s ease-out; }
+@keyframes cardSweep { to { transform: translateX(110%); } }
 .monfoot { padding: 8px 6px 1px; font-size: 10.5px; color: #6d7f9a;
   letter-spacing: 0.06em; }
 .monfoot::after { content: "\258D"; margin-left: 2px; color: #3ddc84;
@@ -1034,7 +1059,9 @@ footer {
 @keyframes cursorBlink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .monitor, .teamcard, .tmsg .w, .tstate.on, .livedot.on, .screensheen,
-  .recDot, .recdot, .monsig i, .monfoot::after { animation: none !important; }
+  .recDot, .recdot, .monsig i, .monfoot::after, .pwr, .teamcard.knock,
+  .teamcard.knock::after { animation: none !important; }
+  .monitor-screen { transition: none; transform: none !important; }
 }
 .grow-foot { margin-top: 10px; }
 .grow-more { margin-top: 8px; }
