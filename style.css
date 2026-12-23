@@ -2382,3 +2382,16 @@ button, input, select, .chip, .chans > *, .toggle, .toggle .knob {
 .cmsg.grouped .cavatar { visibility: hidden; height: 0; }
 .cmsg.grouped .chead { display: none; }
 .cmsg.grouped .ctext { border-top-left-radius: 4px; }
+
+/* INSIGHTS locked state: one elegant banner, not seven identical notes */
+.locked-banner { display: flex; align-items: center; gap: 12px;
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 14px;
+  border: 1px solid rgba(232, 182, 76, 0.20);
+  background: linear-gradient(180deg, rgba(232, 182, 76, 0.06),
+    rgba(232, 182, 76, 0.02));
+  color: #b8a06a; font-size: 12.5px; }
+.locked-banner .lockicon { font-size: 16px; }
+.locked-banner .lockedtext { flex: 1; line-height: 1.45; }
+.locked-banner .lockedtext b { color: #d6c08a; font-weight: 600; }
+.locked-banner .ghost { flex: none; }
+.card.locked { opacity: 0.6; }

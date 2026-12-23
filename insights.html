@@ -35,6 +35,15 @@
 
 <main id="main">
 
+  <section class="locked-banner" id="lockedBanner" hidden>
+    <span class="lockicon" aria-hidden="true">&#128274;</span>
+    <div class="lockedtext">
+      <b>Insights are locked on this device.</b>
+      Paste a GitHub token once and they stay unlocked.
+    </div>
+    <button id="unlockBtn" class="ghost">connect</button>
+  </section>
+
   <section class="card" id="setup" hidden>
     <h2>Setup <span class="hint">once per device</span></h2>
     <label class="fld">

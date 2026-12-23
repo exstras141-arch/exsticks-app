@@ -163,13 +163,23 @@ async function load() {
   if (loading) return;
   const tok = ($("token").value || "").trim();
   if (!tok) {
+    // one banner instead of a page of identical locked notes
+    const lb = $("lockedBanner");
+    if (lb) lb.hidden = false;
+    document.querySelectorAll("main .card").forEach((c) => {
+      if (c.id !== "setup") c.classList.add("locked");
+    });
     for (const id of ["status", "playbook", "weekly", "digest", "self"]) {
-      show(id, null, "no token on this device yet - tap \u2699 and paste it once");
+      show(id, null, "");
     }
-    $("metrics").innerHTML = '<div class="muted">no token on this device yet</div>';
-    show("sources", null, "no token on this device yet");
+    $("metrics").innerHTML = "";
+    show("sources", null, "");
     return;
   }
+  const lb2 = $("lockedBanner");
+  if (lb2) lb2.hidden = true;
+  document.querySelectorAll("main .card.locked").forEach((c) =>
+    c.classList.remove("locked"));
   loading = true;
   $("refreshBtn").disabled = true;
   try {
@@ -203,6 +213,12 @@ function init() {
   const session = sessionStorage.getItem("mf_token") || "";
   $("token").value = local || session;
   $("setup").hidden = true;
+  const ub = $("unlockBtn");
+  if (ub) ub.addEventListener("click", () => {
+    $("setup").hidden = false;
+    $("token").focus();
+    $("setup").scrollIntoView({ block: "center", behavior: "smooth" });
+  });
   // one-tap copy for every read-only text block
   for (const pre of document.querySelectorAll("pre.md")) {
     const h2 = pre.closest(".card") && pre.closest(".card").querySelector("h2");
