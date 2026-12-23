@@ -301,68 +301,80 @@ function renderGallery() {
   }
   g.innerHTML = "";
   for (const e of shown) {
-    const card = document.createElement("div");
-    card.className = "vcard";
-    const flagN = openFlags.filter((f) => f.date === e.date).length;
-    card.innerHTML =
-      '<div class="vthumb" data-date="' + e.date + '">'
-      + (e.thumb ? '<img loading="lazy" src="' + e.thumb + '" alt=""'
-                 // deleted YT video: img.youtube answers 404 but still
-                 // sends a decodable 120px gray box (a real hqdefault is
-                 // 480px), so neither handler alone is enough - drop any
-                 // thumb that decodes below the real size
-                 + ' onload="if(this.naturalWidth<480)this.remove()"'
-                 + ' onerror="this.remove()">'
-                 : '<div class="vthumb-empty">&#9654;</div>')
-      + (e.video ? '<span class="vplay">&#9654;</span>' : "")
-      + (flagN ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
-      + "</div>"
-      + '<div class="vinfo">'
-      + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
-      + statusBadge(e) + igBadge(e) + "</div>"
-      + '<div class="vtitle">' + escapeHtml(e.title || "Short") + "</div>"
-      + '<div class="vviews">' + viewsHtml(e) + "</div>"
-      + "</div>";
-    const thumb = card.querySelector(".vthumb");
-    // a dead YouTube thumb (deleted video) leaves the placeholder,
-    // not a blank box - the img handlers only removed the image
-    const timg = thumb ? thumb.querySelector("img") : null;
-    // the inline onerror can fire before this code runs (cached
-    // 404), leaving the box empty - restore the placeholder
-    if (thumb && e.thumb && !timg
-        && !thumb.querySelector(".vthumb-empty")) {
-      const ph0 = document.createElement("div");
-      ph0.className = "vthumb-empty";
-      ph0.innerHTML = "&#9654;";
-      thumb.prepend(ph0);
+    // one entry can carry two videos - the long (or full) one and the
+    // Short. Each becomes its own card so BOTH are always visible.
+    const items = [{ kind: "long", src: e.video || "", thumb: e.thumb || "" }];
+    if (e.short || e.short_thumb) {
+      items.push({ kind: "short", src: e.short || "",
+                   thumb: e.short_thumb || "" });
     }
-    if (timg) {
-      // `thumb` is captured now: the inline handlers remove the img,
-      // so timg.parentElement is null by the time a listener runs
-      const fallback = () => {
-        if (thumb.querySelector(".vthumb-empty")) return;
-        const ph = document.createElement("div");
-        ph.className = "vthumb-empty";
-        ph.innerHTML = "&#9654;";
-        if (timg.isConnected) timg.replaceWith(ph);
-        else thumb.prepend(ph);
-      };
-      // property assignment REPLACES the inline onerror/onload
-      // handlers (they used to win the race and remove the img)
-      timg.onerror = fallback;
-      timg.onload = () => { if (timg.naturalWidth < 480) fallback(); };
-    }
-    thumb.tabIndex = 0;
-    thumb.setAttribute("role", "button");
-    thumb.setAttribute("aria-label", "open " + (e.title || "Short"));
-    thumb.addEventListener("click", () => openPlayer(e));
-    thumb.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault();
-        openPlayer(e);
+    for (const it of items) {
+      const card = document.createElement("div");
+      card.className = "vcard";
+      const flagN = openFlags.filter((f) => f.date === e.date).length;
+      card.innerHTML =
+        '<div class="vthumb" data-date="' + e.date + '">'
+        + '<span class="vkind ' + it.kind + '">'
+        + (it.kind === "short" ? "SHORT" : "LONG") + "</span>"
+        + (it.thumb ? '<img loading="lazy" src="' + it.thumb + '" alt="">'
+                    : '<div class="vthumb-empty">&#9654;</div>')
+        + (it.src ? '<span class="vplay">&#9654;</span>' : "")
+        + (it.kind === "long" && flagN
+           ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
+        + "</div>"
+        + '<div class="vinfo">'
+        + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
+        + statusBadge(e) + (it.kind === "long" ? igBadge(e) : "") + "</div>"
+        + '<div class="vtitle">' + escapeHtml(e.title || "Short")
+        + (it.kind === "short" ? " &middot; Short" : "") + "</div>"
+        + '<div class="vviews">'
+        + (it.kind === "long" ? viewsHtml(e) : "") + "</div>"
+        + "</div>";
+      const thumb = card.querySelector(".vthumb");
+      const timg = thumb ? thumb.querySelector("img") : null;
+      // the inline handlers are gone: assigned handlers below own the box
+      if (thumb && it.thumb && !timg
+          && !thumb.querySelector(".vthumb-empty")) {
+        const ph0 = document.createElement("div");
+        ph0.className = "vthumb-empty";
+        ph0.innerHTML = "&#9654;";
+        thumb.prepend(ph0);
       }
-    });
-    g.appendChild(card);
+      if (timg) {
+        const fallback = () => {
+          if (thumb.querySelector(".vthumb-empty")) return;
+          const ph = document.createElement("div");
+          ph.className = "vthumb-empty";
+          ph.innerHTML = "&#9654;";
+          if (timg.isConnected) timg.replaceWith(ph);
+          else thumb.prepend(ph);
+        };
+        timg.onerror = fallback;
+        timg.onload = () => {
+          if (timg.naturalWidth && timg.naturalWidth < 480) { fallback(); return; }
+          // a landscape (long) thumb is letterboxed, never cropped -
+          // the 9:16 box was cutting off most of the 16:9 frame
+          if (timg.naturalHeight && timg.naturalWidth > timg.naturalHeight) {
+            thumb.classList.add("land");
+          }
+        };
+      }
+      thumb.tabIndex = 0;
+      thumb.setAttribute("role", "button");
+      thumb.setAttribute("aria-label", "open " + (e.title || "Short"));
+      const open = () => openPlayer(Object.assign({}, e, {
+        video: it.src, thumb: it.thumb,
+        title: (e.title || "Short") + (it.kind === "short" ? " - Short" : ""),
+      }));
+      thumb.addEventListener("click", open);
+      thumb.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          open();
+        }
+      });
+      g.appendChild(card);
+    }
   }
 }
 
