@@ -1,8 +1,8 @@
 {
- "phase": "instagram",
+ "phase": "upload",
  "pct": 0.0,
- "detail": "posting the Reel to Instagram",
- "source": "local",
+ "detail": "uploading to YouTube (private)",
+ "source": "cloud",
  "date": "2026-12-23",
- "updated_at": "2026-12-23T01:56:26+00:00"
+ "updated_at": "2026-12-23T07:43:51+00:00"
 }
