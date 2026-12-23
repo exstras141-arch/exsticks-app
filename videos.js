@@ -320,6 +320,15 @@ function renderGallery() {
     // a dead YouTube thumb (deleted video) leaves the placeholder,
     // not a blank box - the img handlers only removed the image
     const timg = thumb ? thumb.querySelector("img") : null;
+    // the inline onerror can fire before this code runs (cached
+    // 404), leaving the box empty - restore the placeholder
+    if (thumb && e.thumb && !timg
+        && !thumb.querySelector(".vthumb-empty")) {
+      const ph0 = document.createElement("div");
+      ph0.className = "vthumb-empty";
+      ph0.innerHTML = "&#9654;";
+      thumb.prepend(ph0);
+    }
     if (timg) {
       const fallback = () => {
         const box = timg.parentElement;
