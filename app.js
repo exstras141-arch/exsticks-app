@@ -1858,6 +1858,7 @@ const PANELS = {
   prod: ["prodCard", "nextSlot"],
   auto: ["autoCard", "autoCardNews", "autoCardExdoc"],
   runs: ["runsCard"],
+  growth: ["growthCard"],
 };
 
 function wirePanelToggles() {
