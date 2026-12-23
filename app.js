@@ -1732,6 +1732,15 @@ const AVATAR_HUE = { boss: "#e8b64c", source: "#7fd6a8", script: "#9fb7d8",
 
 let _chatFilter = "";
 let _chatLast = [];
+// sent from this device, not yet on the bus (the bus only learns them
+// at the next publish) - kept so they never vanish mid-flight
+let _outbox = [];
+try { _outbox = JSON.parse(localStorage.getItem("chatOutbox") || "[]"); }
+catch (e) { _outbox = []; }
+function _saveOutbox() {
+  try { localStorage.setItem("chatOutbox", JSON.stringify(_outbox)); }
+  catch (e) {}
+}
 function _chatRender(recent) {
   const log = $("teamChat");
   if (!log) return;
@@ -1741,6 +1750,15 @@ function _chatRender(recent) {
     ? all.filter((m) => ((m.text || "") + " " + (m.role || ""))
         .toLowerCase().includes(_chatFilter))
     : all;
+  // retire outbox rows once the bus echoes them
+  const busTexts = new Set(all.map((m) => (m.text || "").trim()));
+  const before = _outbox.length;
+  _outbox = _outbox.filter((o) => !busTexts.has((o.text || "").trim()));
+  if (_outbox.length !== before) _saveOutbox();
+  for (const o of _outbox) {
+    msgs.push({ ts: o.ts, role: "user", kind: "sent \u00b7 waiting for sync",
+                text: o.text });
+  }
   const cnt = $("chatCount");
   if (cnt) cnt.textContent = _chatFilter
     ? msgs.length + " of " + all.length : "";
@@ -1812,19 +1830,21 @@ async function sendChat() {
   inp.value = "";
   _chatRender([...(_chatLast || []), { ts: new Date().toISOString(),
     role: "user", kind: "sending", text }]);
+  _outbox.push({ ts: new Date().toISOString(), text });
+  _saveOutbox();
   const r = await gh("PUT", CHAT_CONTENTS, body);
   $("chatSend").disabled = false;
   if (r.status === 200 || r.status === 201) {
-    setStatus("message sent to the team", "ok");
-    loadTeam();
+    setStatus("message sent - the agents see it at their next sync", "ok");
+    _chatRender(_chatLast);
   } else if (r.status === 401 || r.status === 403) {
     setStatus("token rejected - check the scope (repo+workflow)", "err");
+    _outbox = _outbox.filter((o) => o.text !== text); _saveOutbox();
     inp.value = text;               // keep the text to retry
-    loadTeam();                     // roll the optimistic bubble back
   } else {
     setStatus("could not send: HTTP " + r.status, "err");
+    _outbox = _outbox.filter((o) => o.text !== text); _saveOutbox();
     inp.value = text;
-    loadTeam();
   }
 }
 
@@ -2055,6 +2075,11 @@ function init() {
   }, 1000);
   const _cs = $("chatSend");
   if (_cs) _cs.addEventListener("click", sendChat);
+  const _cc = $("chatConnect");
+  if (_cc) _cc.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    $("setup").hidden = false; tokenEl.focus();
+  });
   const _ci = $("chatInput");
   if (_ci) _ci.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter") { ev.preventDefault(); sendChat(); }
