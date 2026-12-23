@@ -62,13 +62,18 @@ let vchannel = localStorage.getItem("mf_vchannel") || "exsticks2";
  * what their studio posted (their repos carry the state files). */
 const CHANNELS = [
   { id: "exsticks2", label: "ExSticks", media: true },
-  { id: "extras1", label: "Extras", media: false,
+  // Extras and ExDoc now get real media entries from the vault push;
+  // until the first entry lands they fall back to their studio log
+  { id: "extras1", label: "Extras", media: true,
     repo: "exstras141-arch/news-studio", file: "state/insights.json",
     kind: "videos" },
-  { id: "exdoc", label: "ExDoc", media: false,
+  { id: "exdoc", label: "ExDoc", media: true,
     repo: "exstras141-arch/exdocumentary", file: "state/history.json",
     kind: "history" },
 ];
+// an entry belongs to the channel that rendered it (old entries
+// predate the field and are ExSticks')
+function _chanOf(e) { return e.channel || "exsticks2"; }
 let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
 let current = null;
@@ -149,7 +154,7 @@ async function loadIndex() {
   }
   entries = data;
   entries.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  renderGallery();
+  applyChannel();
 }
 
 function statusBadge(e) {
@@ -284,7 +289,7 @@ function visibleEntries() {
 function renderGallery() {
   const g = $("gallery");
   renderSegs();
-  const shown = visibleEntries();
+  const shown = visibleEntries().filter((e) => _chanOf(e) === vchannel);
   if (!shown.length) {
     g.innerHTML = segment === "instagram"
       ? '<div class="muted">no Reels posted yet - the first one lands at '
@@ -547,7 +552,8 @@ function buildChannels() {
 
 function applyChannel() {
   const ch = CHANNELS.find((c) => c.id === vchannel) || CHANNELS[0];
-  const media = !!ch.media;
+  const hasMedia = (entries || []).some((e) => _chanOf(e) === ch.id);
+  const media = !!ch.media && (hasMedia || !ch.repo);
   $("segs").hidden = !media;
   document.querySelector(".vaultbar").hidden = !media;
   $("countsWhen").hidden = !media;
