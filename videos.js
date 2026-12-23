@@ -322,13 +322,18 @@ function renderGallery() {
     const timg = thumb ? thumb.querySelector("img") : null;
     if (timg) {
       const fallback = () => {
-        if (!timg.isConnected) return;
+        const box = timg.parentElement;
+        if (!box || box.querySelector(".vthumb-empty")) return;
         const ph = document.createElement("div");
         ph.className = "vthumb-empty";
         ph.innerHTML = "&#9654;";
-        timg.replaceWith(ph);
+        // the inline onerror may already have removed the img -
+        // the placeholder belongs in the box either way
+        if (timg.isConnected) timg.replaceWith(ph);
+        else box.prepend(ph);
       };
-      timg.addEventListener("error", fallback);
+      // property assignment OVERRIDES the inline onerror handler
+      timg.onerror = fallback;
       timg.addEventListener("load", () => {
         if (timg.naturalWidth < 480) fallback();
       });
