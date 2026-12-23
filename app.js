@@ -1945,10 +1945,17 @@ function wirePanelToggles() {
   if (hash && Object.prototype.hasOwnProperty.call(PANELS, hash)) {
     apply(hash, true);
   }
-  if (hash === "agents" || hash === "chat") {
-    const target = $ (hash === "agents" ? "teamCard" : "chatCard");
-    if (target) setTimeout(() => target.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
-  }
+  const followHash = (h) => {
+    if (h && Object.prototype.hasOwnProperty.call(PANELS, h)) apply(h, true);
+    if (h === "agents" || h === "chat") {
+      const target = $(h === "agents" ? "teamCard" : "chatCard");
+      if (target) setTimeout(() => target.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
+    }
+  };
+  if (hash) followHash(hash);
+  // the hash can change while the app is open (bookmark, back button)
+  window.addEventListener("hashchange", () =>
+    followHash((location.hash || "").slice(1)));
   row.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-panel]");
     if (!btn) return;
