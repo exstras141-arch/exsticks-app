@@ -2408,3 +2408,11 @@ button, input, select, .chip, .chans > *, .toggle, .toggle .knob {
 .xpbar i { display: block; height: 100%;
   background: linear-gradient(90deg, #e8b64c, #ff9f43);
   transition: width 0.4s var(--ease); }
+
+/* on-duty chip: the agent is standing by even without a fresh message */
+.tstate.duty { border-color: #6b5a2f; color: #d6c07f;
+  animation: dutyBreath 3s ease-in-out infinite; }
+@keyframes dutyBreath { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .tstate.duty { animation: none; }
+}

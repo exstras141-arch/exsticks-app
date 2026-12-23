@@ -1531,6 +1531,22 @@ function _tickAges() {
   });
 }
 
+// standing agents are on duty inside their window even when the last
+// message is old - "idle" was misleading for a 24/7 cloud service
+function _onDuty(duty) {
+  if (!duty) return false;
+  if (duty === "24/7") return true;
+  const m = String(duty).match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+  if (!m) return false;
+  const now = new Date();
+  const ist = new Date(now.getTime() + now.getTimezoneOffset() * 60000
+    + 330 * 60000);
+  const mins = ist.getHours() * 60 + ist.getMinutes();
+  const a = (+m[1]) * 60 + (+m[2]);
+  const b = (+m[3]) * 60 + (+m[4]);
+  return a <= b ? (mins >= a && mins < b) : (mins >= a || mins < b);
+}
+
 function _ageClass(min) {
   if (min == null) return "";
   if (min < 5) return " fresh";
@@ -1663,8 +1679,10 @@ async function loadTeam() {
         + (x.xp_need || 10) + ' to the next level"><i style="width:'
         + Math.round(100 * (x.xp || 0) / (x.xp_need || 10)) + '%"></i></span>'
         + (changed ? '<span class="newpip">NEW</span>' : "")
-        + '<span class="tstate ' + (active ? "on" : "off") + '">'
-        + (active ? "ACTIVE" : "idle") + "</span></div>"
+        + '<span class="tstate '
+        + (active ? "on" : (_onDuty(x.duty) ? "duty" : "off")) + '">'
+        + (active ? "ACTIVE" : (_onDuty(x.duty) ? "ON DUTY" : "idle"))
+        + "</span></div>"
         + '<div class="tjob">' + _esc(x.job || "") + "</div>"
         + withCaret + "</div>";
     }).join("") || '<div class="muted">no agents</div>';
