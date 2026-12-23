@@ -1479,6 +1479,19 @@ function wireMonitorTilt() {
     const sr = scr.getBoundingClientRect();
     scr.style.setProperty("--mx", (ev.clientX - sr.left) + "px");
     scr.style.setProperty("--my", (ev.clientY - sr.top) + "px");
+    // sparkle trail: one small fading dot per move, capped
+    if (Math.random() < 0.5) {
+      const sp = document.createElement("span");
+      sp.className = "spark";
+      sp.style.left = (ev.clientX - sr.left + (Math.random() * 8 - 4)) + "px";
+      sp.style.top = (ev.clientY - sr.top + (Math.random() * 8 - 4)) + "px";
+      scr.appendChild(sp);
+      setTimeout(() => sp.remove(), 800);
+    }
+  });
+  const led = document.querySelector(".pwr");
+  if (led) led.addEventListener("click", () => {
+    mon.classList.toggle("standby");
   });
   mon.addEventListener("pointerleave", () => { scr.style.transform = ""; });
 }
@@ -1599,16 +1612,20 @@ async function loadTeam() {
           + '<div class="twhen" data-ts="' + _esc(last.ts || "") + '">'
           + _esc(_ago(x.age_min)) + "</div>"
         : '<div class="tmsg muted">no activity yet</div>';
+      const withCaret = msg.includes('tmsg') && !msg.includes('muted')
+        ? msg.replace('</div>', '<span class="caret"></span></div>')
+        : msg;
       return '<div class="teamcard' + (active ? " active" : "")
         + (changed ? " knock" : "")
         + (_expanded.has(x.id) ? " expanded" : "")
         + '" data-role="' + _esc(x.id) + '"'
         + ' style="animation-delay:' + (i * 40) + 'ms">'
-        + '<div class="teamhead"><span class="tname">' + _esc(x.name) + "</span>"
+        + '<div class="teamhead"><span class="tname'
+        + (active ? " shine" : "") + '">' + _esc(x.name) + "</span>"
         + '<span class="tstate ' + (active ? "on" : "off") + '">'
         + (active ? "ACTIVE" : "idle") + "</span></div>"
         + '<div class="tjob">' + _esc(x.job || "") + "</div>"
-        + msg + "</div>";
+        + withCaret + "</div>";
     }).join("") || '<div class="muted">no agents</div>';
     // resolve every changed message with the decode gesture
     board.querySelectorAll(".dec[data-final]").forEach((el) => {

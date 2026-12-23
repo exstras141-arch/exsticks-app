@@ -1131,7 +1131,7 @@ footer {
   .recDot, .recdot, .monsig i, .monfoot::after, .pwr, .teamcard.knock,
   .teamcard.knock::after, .heartbeat polyline, .scanbar.sweep,
   .teamcard.active::before, .monitor.wake .monitor-screen,
-  .teamcard.active { animation: none !important; }
+  .teamcard.active, .tname.shine, .tmsg .caret, .spark { animation: none !important; }
   .monitor-screen { transition: none; transform: none !important; }
 }
 .grow-foot { margin-top: 10px; }
@@ -1609,6 +1609,31 @@ footer {
 .twhen { font-size: 9px; margin-top: 1px; }
 .monfoot { padding: 5px 4px 0; font-size: 9.5px; }
 .heartbeat { width: 46px; height: 12px; }
+/* ---- gesture layer 5 ------------------------------------------------ */
+/* the power LED is a real switch */
+.pwr { cursor: pointer; }
+/* shimmer across an ACTIVE agent's name */
+.tname.shine { background: linear-gradient(100deg, #dce7f6 40%,
+    #7fd6a8 50%, #dce7f6 60%);
+  background-size: 220% 100%; -webkit-background-clip: text;
+  background-clip: text; color: transparent;
+  animation: nameShine 3.5s linear infinite; }
+@keyframes nameShine {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+/* a terminal caret waits at the end of every message */
+.tmsg .caret { display: inline-block; width: 5px; height: 10px;
+  background: #7fd6a8; margin-left: 3px; vertical-align: -1px;
+  animation: cursorBlink 1.1s steps(2, start) infinite; }
+/* sparks trail the pointer across the glass */
+.spark { position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(150, 210, 255, 0.5); pointer-events: none; z-index: 5;
+  animation: sparkFade 0.8s ease-out forwards; }
+@keyframes sparkFade {
+  to { transform: scale(0.2) translateY(-8px); opacity: 0; }
+}
+
 /* ---- gesture layer 4 ------------------------------------------------ */
 /* split-flap clock: each digit flips like a hardware board */
 .flipcell { display: inline-block; min-width: 0.62em; text-align: center;
