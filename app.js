@@ -1474,6 +1474,9 @@ function wireMonitorTilt() {
     const py = (ev.clientY - r.top) / r.height - 0.5;
     scr.style.transform = "rotateX(" + (-py * 3.2).toFixed(2)
       + "deg) rotateY(" + (px * 4.2).toFixed(2) + "deg)";
+    const sr = scr.getBoundingClientRect();
+    scr.style.setProperty("--mx", (ev.clientX - sr.left) + "px");
+    scr.style.setProperty("--my", (ev.clientY - sr.top) + "px");
   });
   mon.addEventListener("pointerleave", () => { scr.style.transform = ""; });
 }
@@ -1491,6 +1494,16 @@ function wireStandby() {
       mon.classList.add("wake");
       setTimeout(() => mon.classList.remove("wake"), 600);
     }
+  });
+}
+
+// ages stay honest between polls: the timestamp is the truth,
+// "just now" becomes "1m ago" by itself
+function _tickAges() {
+  const now = Date.now();
+  document.querySelectorAll(".twhen[data-ts]").forEach((el) => {
+    const ts = Date.parse(el.dataset.ts);
+    if (!isNaN(ts)) el.textContent = _ago((now - ts) / 60000);
   });
 }
 
@@ -1512,6 +1525,26 @@ function _animatedWords(text) {
   return String(text || "").split(/\s+/).filter(Boolean).map((w, i) =>
     '<span class="w" style="animation-delay:' + (i * 22) + 'ms">'
     + _esc(w) + "</span>").join(" ");
+}
+
+// terminal decode: a changed message resolves left to right out of
+// scrambled glyphs, then settles to the real text
+const _GLYPHS = "\u2593\u2592\u2591<>/#*";
+function decodeText(el, final) {
+  if (!el) return;
+  const t0 = Date.now();
+  const dur = Math.min(900, 220 + final.length * 9);
+  const tick = () => {
+    const p = Math.min(1, (Date.now() - t0) / dur);
+    const n = Math.floor(final.length * p);
+    let s = final.slice(0, n);
+    for (let i = n; i < final.length; i++) {
+      s += final[i] === " " ? " " : _GLYPHS[(Math.random() * _GLYPHS.length) | 0];
+    }
+    el.textContent = s;
+    if (p < 1) setTimeout(tick, 45);
+  };
+  tick();
 }
 
 async function loadTeam() {
@@ -1538,8 +1571,10 @@ async function loadTeam() {
       const msg = last.text
         ? '<div class="tmsg' + (changed ? " fresh" : "") + '"><b>'
           + _esc(last.kind || "") + "</b> "
-          + (changed ? _animatedWords(last.text) : _esc(last.text)) + "</div>"
-          + '<div class="twhen">' + _esc(_ago(x.age_min)) + "</div>"
+          + '<span class="dec" data-final="' + _esc(last.text) + '">'
+          + _esc(last.text) + "</span></div>"
+          + '<div class="twhen" data-ts="' + _esc(last.ts || "") + '">'
+          + _esc(_ago(x.age_min)) + "</div>"
         : '<div class="tmsg muted">no activity yet</div>';
       return '<div class="teamcard' + (active ? " active" : "")
         + (changed ? " knock" : "")
@@ -1550,6 +1585,10 @@ async function loadTeam() {
         + '<div class="tjob">' + _esc(x.job || "") + "</div>"
         + msg + "</div>";
     }).join("") || '<div class="muted">no agents</div>';
+    // resolve every changed message with the decode gesture
+    board.querySelectorAll(".dec[data-final]").forEach((el) => {
+      decodeText(el, el.dataset.final);
+    });
     const activeN = roles.filter((x) => x.state === "active").length;
     if (dot) dot.classList.toggle("on", activeN > 0);
     if (foot) {
@@ -1678,6 +1717,7 @@ function init() {
   };
   _tick();
   setInterval(_tick, 1000);
+  setInterval(_tickAges, 1000);
   wireMonitorTilt();
   wireStandby();
   setInterval(() => {
