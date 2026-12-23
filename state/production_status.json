@@ -1,57 +1,52 @@
 {
- "checked": "2026-12-23T16:14:08+05:30",
+ "checked": "2026-12-23T12:41:08+00:00",
+ "where": "cloud",
  "channels": {
   "ExSticks2.0": {
    "name": "ExSticks2.0",
-   "switch": true,
-   "disabled_tasks": [],
+   "switch": "active",
    "cloud": {
-    "number": 1,
-    "name": "regressions",
+    "repo": "mindframe-studio",
+    "workflow": "pipeline.yml",
+    "id": 51280707815,
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-23T08:02:27Z",
-    "event": "push",
-    "path": ".github/workflows/regressions.yml",
-    "recent_success": "2026-12-23T08:02:27Z"
+    "created": "2026-12-23T07:54:41Z",
+    "event": "schedule"
    },
-   "last_post": "2026-12-22",
+   "last_post": null,
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "Extras1.0": {
    "name": "Extras1.0",
-   "switch": true,
-   "disabled_tasks": [],
+   "switch": "active",
    "cloud": {
-    "number": 1,
-    "name": "regressions",
+    "repo": "news-studio",
+    "workflow": "daily.yml",
+    "id": 51329183568,
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-23T08:02:12Z",
-    "event": "push",
-    "path": ".github/workflows/regressions.yml",
-    "recent_success": "2026-12-23T08:02:12Z"
+    "created": "2026-12-23T12:12:21Z",
+    "event": "schedule"
    },
-   "last_post": "2026-12-22",
+   "last_post": null,
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "ExDocumentary": {
    "name": "ExDocumentary",
-   "switch": true,
-   "disabled_tasks": [],
+   "switch": "active",
    "cloud": {
-    "number": 1,
-    "name": "regressions",
+    "repo": "exdocumentary",
+    "workflow": "exdocumentary.yml",
+    "id": 51277404191,
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-23T08:02:12Z",
-    "event": "push",
-    "path": ".github/workflows/regressions.yml",
-    "recent_success": "2026-12-23T08:02:12Z"
+    "created": "2026-12-23T07:35:14Z",
+    "event": "workflow_dispatch"
    },
-   "last_post": "2026-12-22",
+   "last_post": null,
    "verdict": "IN PRODUCTION",
    "reasons": []
   }
