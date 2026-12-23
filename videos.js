@@ -133,8 +133,10 @@ async function loadIndex() {
   // contents API is only a fallback (unauthenticated quota is 60/hour
   // per IP and the gallery used to blank out when it ran out).
   try {
-    const r = await fetch("https://raw.githubusercontent.com/" + INDEX_REPO
-      + "/main/videos.json?v=" + Date.now(), { cache: "no-store" });
+    // the Pages copy, not raw.githubusercontent: the raw CDN can lag a
+    // push by minutes and the gallery showed yesterday's index
+    const r = await fetch("https://exstras141-arch.github.io/"
+      + "exsticks-app/videos.json?v=" + Date.now(), { cache: "no-store" });
     if (r.ok) data = await r.json();
   } catch (e) { data = null; }
 
