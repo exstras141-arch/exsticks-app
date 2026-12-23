@@ -131,5 +131,18 @@
   "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-23/thumb.jpg",
   "pushed_at": "2026-12-23T12:45:45+00:00",
   "channel": "exsticks2"
+ },
+ {
+  "date": "2026-12-23",
+  "channel": "extras1",
+  "title": "Ukraine war briefing: Kyiv + 17 More Stories Tonight #News #WorldNews",
+  "source": "local",
+  "status": "rendered",
+  "youtube": "",
+  "size": 201646451,
+  "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/extras1-d-2026-12-23/video.mp4",
+  "short": "https://github.com/exstras141-arch/exsticks-vault/releases/download/extras1-d-2026-12-23/short.mp4",
+  "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/extras1-d-2026-12-23/thumb.jpg",
+  "pushed_at": "2026-12-23T12:46:47+00:00"
  }
 ]
