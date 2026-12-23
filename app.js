@@ -1563,6 +1563,13 @@ function wireTeamTap() {
   const board = $("teamBoard");
   if (!board || board.dataset.tapWired) return;
   board.dataset.tapWired = "1";
+  board.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const card = ev.target.closest(".teamcard[data-role]");
+    if (!card) return;
+    ev.preventDefault();
+    card.click();
+  });
   board.addEventListener("click", (ev) => {
     const card = ev.target.closest(".teamcard[data-role]");
     if (!card) return;
@@ -1607,6 +1614,7 @@ async function loadTeam() {
   const dot = $("teamDot");
   if (!board) return;
   try {
+    window._teamPolledAt = Date.now();
     const spin = $("teamSpin");
     if (spin) spin.classList.add("on");
     let r;
@@ -1645,6 +1653,7 @@ async function loadTeam() {
         + (changed ? " knock" : "")
         + (_expanded.has(x.id) ? " expanded" : "")
         + '" data-role="' + _esc(x.id) + '"'
+        + ' tabindex="0" role="button"'
         + ' style="animation-delay:' + (i * 40) + 'ms">'
         + '<div class="teamhead"><span class="tname'
         + (active ? " shine" : "") + '">' + _esc(x.name) + "</span>"
@@ -1698,10 +1707,18 @@ const AVATAR_HUE = { boss: "#e8b64c", source: "#7fd6a8", script: "#9fb7d8",
   visual_improver: "#7fd6d6", web: "#a8d67f", selfimprove: "#c9c9e8",
   user: "#3ddc84" };
 
+let _chatFilter = "";
 function _chatRender(recent) {
   const log = $("teamChat");
   if (!log) return;
-  const msgs = (recent || []).filter((m) => m && m.text);
+  const all = (recent || []).filter((m) => m && m.text);
+  const msgs = _chatFilter
+    ? all.filter((m) => ((m.text || "") + " " + (m.role || ""))
+        .toLowerCase().includes(_chatFilter))
+    : all;
+  const cnt = $("chatCount");
+  if (cnt) cnt.textContent = _chatFilter
+    ? msgs.length + " of " + all.length : "";
   if (!msgs.length) {
     log.innerHTML = '<div class="muted">no messages yet</div>';
     return;
@@ -1925,6 +1942,21 @@ function wirePanelToggles() {
   if (ra) ra.addEventListener("click", () => apply("run", true));
 }
 
+function wireWholeAppKeys() {
+  document.addEventListener("keydown", (ev) => {
+    const tag = (ev.target.tagName || "").toLowerCase();
+    if (ev.key === "/" && tag !== "input" && tag !== "textarea") {
+      const ci = $("chatInput");
+      if (ci) { ev.preventDefault(); ci.focus(); }
+    }
+  });
+  const cf = $("chatFilter");
+  if (cf) cf.addEventListener("input", () => {
+    _chatFilter = (cf.value || "").trim().toLowerCase();
+    loadTeam();
+  });
+}
+
 function init() {
   loadPrefs();
   buildChips();
@@ -1954,6 +1986,13 @@ function init() {
   wireTeamTap();
   wirePanelToggles();
   wireMonitorPerf();
+  wireWholeAppKeys();
+  setInterval(() => {
+    const el = $("teamNext");
+    if (!el || !window._teamPolledAt) return;
+    const left = Math.max(0, 10 - Math.round((Date.now() - window._teamPolledAt) / 1000));
+    el.textContent = left ? "refresh " + left + "s" : "refreshing\u2026";
+  }, 1000);
   const _cs = $("chatSend");
   if (_cs) _cs.addEventListener("click", sendChat);
   const _ci = $("chatInput");

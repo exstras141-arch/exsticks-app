@@ -2328,3 +2328,51 @@ button, input, select, .chip, .chans > *, .toggle, .toggle .knob {
   box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
   animation: pipIn 0.25s ease-out both; }
 .jumpnew[hidden] { display: none; }
+
+/* ============ whole-app pass 2 ==================================== */
+.teamnext { color: #56637a; font-variant-numeric: tabular-nums; }
+.chatfilterrow { display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; }
+.chatfilterrow input { flex: 1; height: 32px; font-size: 12px; }
+.chatfilterrow #chatCount { flex: none; white-space: nowrap; }
+.cmsg.hide { display: none; }
+/* skeleton shimmer while the board/chat first loads */
+.skel { border-radius: 10px; height: 34px;
+  background: linear-gradient(100deg, rgba(30, 42, 60, 0.45) 40%,
+    rgba(60, 80, 108, 0.55) 50%, rgba(30, 42, 60, 0.45) 60%);
+  background-size: 220% 100%; animation: skel 1.3s linear infinite; }
+@keyframes skel { from { background-position: 120% 0; }
+  to { background-position: -120% 0; } }
+/* below-the-fold cards skip rendering until scrolled to */
+.card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+#teamCard, #chatCard { content-visibility: visible; }
+/* a keyboard-focused agent card reads like a focused button */
+.teamcard:focus-visible { outline: 2px solid rgba(255, 92, 92, 0.6);
+  outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; }
+}
+
+/* ============ whole-app pass 2 ==================================== */
+.teamnext { color: #56637a; font-variant-numeric: tabular-nums; }
+.chatfilterrow { display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; }
+.chatfilterrow input { flex: 1; height: 32px; font-size: 12px; }
+.chatfilterrow #chatCount { flex: none; white-space: nowrap; }
+.cmsg.hide { display: none; }
+/* skeleton shimmer while the board/chat first loads */
+.skel { border-radius: 10px; height: 34px;
+  background: linear-gradient(100deg, rgba(30, 42, 60, 0.45) 40%,
+    rgba(60, 80, 108, 0.55) 50%, rgba(30, 42, 60, 0.45) 60%);
+  background-size: 220% 100%; animation: skel 1.3s linear infinite; }
+@keyframes skel { from { background-position: 120% 0; }
+  to { background-position: -120% 0; } }
+/* below-the-fold cards skip rendering until scrolled to */
+.card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+#teamCard, #chatCard { content-visibility: visible; }
+/* a keyboard-focused agent card reads like a focused button */
+.teamcard:focus-visible { outline: 2px solid rgba(255, 92, 92, 0.6);
+  outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; }
+}
