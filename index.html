@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=monitor03">
+<link rel="stylesheet" href="style.css?v=monitor04">
 </head>
 <body>
 
@@ -221,10 +221,12 @@
         <span class="rec"><span class="recdot"></span>LIVE</span>
         <span class="pwr" aria-hidden="true"></span>
         <span class="monsig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <svg class="heartbeat" viewBox="0 0 60 16" aria-hidden="true"><polyline points="0,9 14,9 18,3 22,13 26,6 30,9 60,9"/></svg>
         <span class="montime" id="teamClock">--:--:--</span>
       </div>
       <div class="monitor-screen">
         <div class="scanlines" aria-hidden="true"></div>
+        <div class="scanbar" id="teamScan" aria-hidden="true"></div>
         <div class="screensheen" aria-hidden="true"></div>
         <div id="teamBoard" class="teamgrid" aria-live="polite">
           <div class="muted">loading&hellip;</div>
@@ -274,6 +276,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=monitor03"></script>
+<script src="app.js?v=monitor04"></script>
 </body>
 </html>

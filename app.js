@@ -1478,6 +1478,22 @@ function wireMonitorTilt() {
   mon.addEventListener("pointerleave", () => { scr.style.transform = ""; });
 }
 
+// the screen sleeps when the tab hides and wakes with a flash
+function wireStandby() {
+  const mon = document.querySelector(".monitor");
+  if (!mon) return;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      mon.classList.add("standby");
+    } else {
+      mon.classList.remove("standby", "wake");
+      void mon.offsetWidth;
+      mon.classList.add("wake");
+      setTimeout(() => mon.classList.remove("wake"), 600);
+    }
+  });
+}
+
 function _ago(min) {
   if (min == null) return "";
   if (min < 1) return "just now";
@@ -1507,6 +1523,12 @@ async function loadTeam() {
     const r = await fetch(TEAM_RAW + "?ts=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
+    const scan = $("teamScan");
+    if (scan) {                       // restart the sweep
+      scan.classList.remove("sweep");
+      void scan.offsetWidth;
+      scan.classList.add("sweep");
+    }
     const roles = d.roles || [];
     board.innerHTML = roles.map((x, i) => {
       const last = x.last || {};
@@ -1657,6 +1679,7 @@ function init() {
   _tick();
   setInterval(_tick, 1000);
   wireMonitorTilt();
+  wireStandby();
   setInterval(() => {
     if (!document.hidden) { loadProduction(); renderNextSlot(); }
   }, 60 * 1000);
