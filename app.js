@@ -1725,17 +1725,23 @@ function _chatRender(recent) {
   }
   const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
   let lastDay = "";
+  let prev = null;
   log.innerHTML = msgs.map((m) => {
     const day = (m.ts || "").slice(0, 10);
     const sep = day !== lastDay
       ? '<div class="csep">' + _esc(day) + "</div>" : "";
     lastDay = day;
     const mine = m.role === "user";
+    // same speaker again within 2 minutes: fold into the last bubble
+    const grouped = prev && prev.role === m.role
+      && Math.abs(Date.parse(m.ts) - Date.parse(prev.ts)) < 120000;
+    prev = m;
     const name = mine ? "You" : (m.role || "?");
     const col = AVATAR_HUE[m.role] || "#8fa3c0";
     const ini = name.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase();
     const when = (m.ts || "").slice(11, 16);
-    return sep + '<div class="cmsg' + (mine ? " mine" : "") + '">'
+    return sep + '<div class="cmsg' + (mine ? " mine" : "")
+      + (grouped ? " grouped" : "") + '">'
       + '<span class="cavatar" style="background:' + col + '">' + _esc(ini) + "</span>"
       + '<div class="cbubble"><div class="chead" title="' + _esc(m.ts || "") + '"><b>' + _esc(name) + "</b> "
       + _esc(m.kind || "") + " \u00b7 " + _esc(when)
@@ -1934,11 +1940,21 @@ function wirePanelToggles() {
     try { localStorage.setItem("panelOpen", JSON.stringify(st)); } catch (e) {}
   };
   for (const key of Object.keys(PANELS)) apply(key, !!saved[key]);
+  // a deep link like #chat or #prod opens what it names
+  const hash = (location.hash || "").slice(1);
+  if (hash && Object.prototype.hasOwnProperty.call(PANELS, hash)) {
+    apply(hash, true);
+  }
+  if (hash === "agents" || hash === "chat") {
+    const target = $ (hash === "agents" ? "teamCard" : "chatCard");
+    if (target) setTimeout(() => target.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
+  }
   row.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-panel]");
     if (!btn) return;
     apply(btn.dataset.panel, !btn.classList.contains("on"));
     persist();
+    history.replaceState(null, "", "#" + btn.dataset.panel);
   });
   // starting a run opens its status by itself
   const rb = $("runBtn");

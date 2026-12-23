@@ -2376,3 +2376,9 @@ button, input, select, .chip, .chans > *, .toggle, .toggle .knob {
 @media (prefers-reduced-motion: reduce) {
   .skel { animation: none; }
 }
+
+/* grouped chat: consecutive messages from one role collapse */
+.cmsg.grouped { margin-top: -4px; }
+.cmsg.grouped .cavatar { visibility: hidden; height: 0; }
+.cmsg.grouped .chead { display: none; }
+.cmsg.grouped .ctext { border-top-left-radius: 4px; }
