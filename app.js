@@ -1850,6 +1850,43 @@ async function sendAgentCommand() {
   }
 }
 
+// foldable panels: the action card shows options as buttons and the
+// related information only after one is clicked (details on demand)
+const PANELS = {
+  wf: ["wfchips"],
+  run: ["progress"],
+  prod: ["prodCard", "nextSlot"],
+  auto: ["autoCard", "autoCardNews", "autoCardExdoc"],
+  runs: ["runsCard"],
+};
+
+function wirePanelToggles() {
+  const row = $("panelToggles");
+  if (!row) return;
+  const apply = (key, open) => {
+    for (const id of PANELS[key] || []) {
+      const el = $(id);
+      if (el) el.classList.toggle("folded", !open);
+    }
+    const btn = row.querySelector('[data-panel="' + key + '"]');
+    if (btn) {
+      btn.classList.toggle("on", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  };
+  for (const key of Object.keys(PANELS)) apply(key, false);
+  row.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-panel]");
+    if (!btn) return;
+    apply(btn.dataset.panel, !btn.classList.contains("on"));
+  });
+  // starting a run opens its status by itself
+  const rb = $("runBtn");
+  if (rb) rb.addEventListener("click", () => apply("run", true));
+  const ra = $("runAllBtn");
+  if (ra) ra.addEventListener("click", () => apply("run", true));
+}
+
 function init() {
   loadPrefs();
   buildChips();
@@ -1877,6 +1914,7 @@ function init() {
   wireMonitorTilt();
   wireStandby();
   wireTeamTap();
+  wirePanelToggles();
   const _cs = $("chatSend");
   if (_cs) _cs.addEventListener("click", sendChat);
   const _ci = $("chatInput");
