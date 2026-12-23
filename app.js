@@ -1443,8 +1443,10 @@ async function loadProduction() {
 // live view of the agent team: the growth agent's Boss mirrors its message
 // bus into the public app repo, so this shows without any token and keeps
 // refreshing for as long as the page is open.
-const TEAM_RAW = "https://raw.githubusercontent.com/"
-  + "exstras141-arch/exsticks-app/main/state/team_bus.json";
+// served by GitHub Pages, not raw.githubusercontent: the raw CDN can lag
+// a publish by ~5 minutes, which left the board showing a stale team
+const TEAM_RAW = "https://exstras141-arch.github.io/"
+  + "exsticks-app/state/team_bus.json";
 
 // the footer types itself out like a terminal readout; a new
 // string restarts the typing, an identical one is left alone
