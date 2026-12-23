@@ -1856,3 +1856,94 @@ footer { letter-spacing: 0.06em; opacity: 0.8; }
   .hero-art::before { animation: none; }
   .card, button, .nav a::after { transition: none !important; }
 }
+
+/* ============ premium pass 2: restraint ==============================
+   Less is richer: quieter lines, more air, a tighter type scale. */
+:root {
+  --dim: #78849a;
+  --text: #c9d4e4;
+}
+body { line-height: 1.55; }
+
+/* more air between the big blocks */
+main { padding-top: 6px; }
+main > section + section,
+main > .card + .card { margin-top: 22px !important; }
+.card { padding: 22px 20px !important; }
+
+/* headings settle into a quiet hierarchy */
+h1 { font-weight: 750; }
+h2 { font-size: 15px !important; font-weight: 600 !important;
+  letter-spacing: 0.06em !important; text-transform: uppercase;
+  color: #93a2ba !important; }
+h2 .hint { text-transform: none; letter-spacing: 0.01em;
+  font-weight: 400; }
+
+/* hairline dividers: barely there */
+hr, .topbar { border-color: rgba(120, 150, 190, 0.07) !important; }
+
+/* the hero breathes: centred, measured width, softer eyebrow */
+.hero { padding: 26px 18px 10px !important; }
+.hero .sub { max-width: 560px; margin: 6px auto 0; color: #8e9bb0; }
+.eyebrow { letter-spacing: 0.22em !important; color: #7c8aa0 !important;
+  font-size: 10.5px; }
+
+/* secondary buttons: quiet, hairline, hover fill */
+button.ghost, .ghost {
+  border: 1px solid rgba(120, 150, 190, 0.14) !important;
+  background: transparent !important;
+  color: #aab6c9 !important;
+  transition: background 0.2s, border-color 0.2s, color 0.2s; }
+button.ghost:hover, .ghost:hover {
+  background: rgba(120, 150, 190, 0.08) !important;
+  border-color: rgba(120, 150, 190, 0.26) !important;
+  color: #e6edf7 !important; }
+
+/* chips: even, compact, monochrome until chosen */
+.chip, .qchip { padding: 5px 12px !important;
+  border-radius: 999px !important; font-size: 11.5px !important;
+  border: 1px solid rgba(120, 150, 190, 0.12) !important;
+  background: transparent !important; color: #93a2ba !important; }
+.chip:hover, .qchip:hover {
+  border-color: rgba(120, 150, 190, 0.28) !important;
+  color: #e6edf7 !important; }
+.chip.on { background: rgba(255, 92, 92, 0.12) !important;
+  border-color: rgba(255, 92, 92, 0.45) !important;
+  color: #ff8c8c !important; }
+
+/* channel pickers align in a calm row */
+.chans { gap: 8px !important; }
+.chans > * { border-radius: 12px !important; }
+
+/* switch rows: a little more presence, less noise */
+.auto { border-radius: 14px !important;
+  border: 1px solid rgba(120, 150, 190, 0.09) !important;
+  background: rgba(14, 21, 33, 0.5) !important;
+  padding: 14px 16px !important; }
+.autolabel { letter-spacing: 0.14em; color: #7c8aa0 !important;
+  font-size: 10px !important; }
+.autostate { letter-spacing: 0.01em; }
+.autodetail { color: #6f7d93 !important; font-size: 10.5px !important; }
+
+/* numbers line up and count like instrumentation */
+.ppct, .prodwhen, .twhen, .montime, .nextslot, .grow-sub {
+  font-variant-numeric: tabular-nums; }
+
+/* ticker + footer: present, never shouting */
+footer { opacity: 0.55; font-size: 11px; letter-spacing: 0.08em; }
+
+/* empty and disabled states recede politely */
+button:disabled, input:disabled, .muted {
+  opacity: 0.55; }
+
+/* the setup panel reads as a sheet, not a form dump */
+#setup { border-style: solid !important; }
+#setup .fld span { letter-spacing: 0.04em; color: #93a2ba; }
+
+/* tighter, friendlier list of recent runs */
+.runs .runrow { border-bottom: 1px solid rgba(120, 150, 190, 0.06); }
+.runs .runrow:last-child { border-bottom: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost, .chip, .qchip { transition: none !important; }
+}
