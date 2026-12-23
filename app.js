@@ -1518,8 +1518,24 @@ function _tickAges() {
   const now = Date.now();
   document.querySelectorAll(".twhen[data-ts]").forEach((el) => {
     const ts = Date.parse(el.dataset.ts);
-    if (!isNaN(ts)) el.textContent = _ago((now - ts) / 60000);
+    if (isNaN(ts)) return;
+    const min = (now - ts) / 60000;
+    const dot = el.querySelector('.agedot');
+    const ago = _ago(min);
+    if (dot) {
+      dot.className = 'agedot' + _ageClass(min);
+      el.lastChild && (el.lastChild.textContent = ago);
+    } else {
+      el.textContent = ago;
+    }
   });
+}
+
+function _ageClass(min) {
+  if (min == null) return "";
+  if (min < 5) return " fresh";
+  if (min < 60) return " warm";
+  return "";
 }
 
 function _ago(min) {
@@ -1610,6 +1626,7 @@ async function loadTeam() {
           + '<span class="dec" data-final="' + _esc(last.text) + '">'
           + _esc(last.text) + "</span></div>"
           + '<div class="twhen" data-ts="' + _esc(last.ts || "") + '">'
+          + '<span class="agedot' + _ageClass(x.age_min) + '"></span>'
           + _esc(_ago(x.age_min)) + "</div>"
         : '<div class="tmsg muted">no activity yet</div>';
       const withCaret = msg.includes('tmsg') && !msg.includes('muted')
@@ -1622,6 +1639,7 @@ async function loadTeam() {
         + ' style="animation-delay:' + (i * 40) + 'ms">'
         + '<div class="teamhead"><span class="tname'
         + (active ? " shine" : "") + '">' + _esc(x.name) + "</span>"
+        + (changed ? '<span class="newpip">NEW</span>' : "")
         + '<span class="tstate ' + (active ? "on" : "off") + '">'
         + (active ? "ACTIVE" : "idle") + "</span></div>"
         + '<div class="tjob">' + _esc(x.job || "") + "</div>"
@@ -1632,6 +1650,18 @@ async function loadTeam() {
       decodeText(el, el.dataset.final);
     });
     const activeN = roles.filter((x) => x.state === "active").length;
+    // bezel glow scales with the active count
+    const mon = document.querySelector(".monitor");
+    if (mon) mon.style.setProperty("--glowA", Math.min(1, activeN / 6).toFixed(2));
+    // CRT glitch when anything changed (knock marks changed cards)
+    if (board.querySelector(".teamcard.knock")) {
+      const scr = document.querySelector(".monitor-screen");
+      if (scr) {
+        scr.classList.remove("glitch");
+        void scr.offsetWidth;
+        scr.classList.add("glitch");
+      }
+    }
     if (dot) dot.classList.toggle("on", activeN > 0);
     if (foot) {
       const want = (d.generated_at

@@ -1131,7 +1131,8 @@ footer {
   .recDot, .recdot, .monsig i, .monfoot::after, .pwr, .teamcard.knock,
   .teamcard.knock::after, .heartbeat polyline, .scanbar.sweep,
   .teamcard.active::before, .monitor.wake .monitor-screen,
-  .teamcard.active, .tname.shine, .tmsg .caret, .spark { animation: none !important; }
+  .teamcard.active, .tname.shine, .tmsg .caret, .spark,
+  .monitor-screen.glitch, .newpip { animation: none !important; }
   .monitor-screen { transition: none; transform: none !important; }
 }
 .grow-foot { margin-top: 10px; }
@@ -1609,6 +1610,38 @@ footer {
 .twhen { font-size: 9px; margin-top: 1px; }
 .monfoot { padding: 5px 4px 0; font-size: 9.5px; }
 .heartbeat { width: 46px; height: 12px; }
+/* ---- gesture layer 6 ------------------------------------------------ */
+/* CRT glitch when fresh data lands: a 140ms RGB-split flicker */
+.monitor-screen.glitch { animation: crtGlitch 0.14s steps(2, end) 1; }
+@keyframes crtGlitch {
+  0% { filter: none; transform: translateX(0); }
+  25% { filter: drop-shadow(2px 0 0 rgba(255, 60, 60, 0.35))
+        drop-shadow(-2px 0 0 rgba(60, 200, 255, 0.35)); transform: translateX(1px); }
+  50% { filter: drop-shadow(-1px 0 0 rgba(255, 60, 60, 0.3))
+        drop-shadow(1px 0 0 rgba(60, 200, 255, 0.3)); transform: translateX(-1px); }
+  75% { filter: drop-shadow(1px 0 0 rgba(255, 60, 60, 0.2)); transform: none; }
+  100% { filter: none; }
+}
+/* bezel glow scales with how many agents are active (JS sets --glowA) */
+.monitor:has(.teamcard.active) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 -2px 6px rgba(0,0,0,0.7), 0 10px 30px rgba(0,0,0,0.45),
+    0 0 calc(10px + 26px * var(--glowA, 0.4)) rgba(61, 220, 132,
+      calc(0.05 + 0.10 * var(--glowA, 0.4)));
+}
+/* NEW pip on a just-updated card */
+.newpip { display: inline-block; font-size: 8px; font-weight: 700;
+  letter-spacing: 0.1em; color: #0b1a10; background: #3ddc84;
+  border-radius: 999px; padding: 0 6px; margin-left: 6px;
+  vertical-align: 1px; animation: pipIn 0.35s ease-out both; }
+@keyframes pipIn { from { transform: scale(0.4); opacity: 0; } }
+/* age dot: green fresh, amber warm, grey cold */
+.agedot { display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; margin-right: 4px; vertical-align: 1px;
+  background: #56617a; }
+.agedot.fresh { background: #3ddc84; }
+.agedot.warm { background: #e8b64c; }
+
 /* ---- gesture layer 5 ------------------------------------------------ */
 /* the power LED is a real switch */
 .pwr { cursor: pointer; }
