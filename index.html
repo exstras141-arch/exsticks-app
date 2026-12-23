@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=monitor11">
+<link rel="stylesheet" href="style.css?v=chat01">
 </head>
 <body>
 
@@ -238,6 +238,19 @@
     </div>
   </section>
 
+  <section class="card" id="chatCard">
+    <h2>Team chat <span class="hint">agents report here &mdash; reply to them</span></h2>
+    <div id="teamChat" class="chatlog" aria-live="polite">
+      <div class="muted">loading&hellip;</div>
+    </div>
+    <div class="chatcompose">
+      <input id="chatInput" type="text" placeholder="message the team&hellip;"
+             autocomplete="off" maxlength="500" aria-label="chat message">
+      <button id="chatSend" class="ghost">SEND</button>
+    </div>
+    <div id="chatHint" class="grow-sub grow-foot">replies reach the agents on their next run · sending needs the token</div>
+  </section>
+
   <section class="card" id="diagCard">
     <h2>Diagnostics <button id="diagBtn" class="ghost">&#8635; run checks</button></h2>
     <div id="diag" class="diag">
@@ -278,6 +291,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=monitor11"></script>
+<script src="app.js?v=chat01"></script>
 </body>
 </html>

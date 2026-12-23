@@ -1649,6 +1649,7 @@ async function loadTeam() {
     board.querySelectorAll(".dec[data-final]").forEach((el) => {
       decodeText(el, el.dataset.final);
     });
+    _chatRender(d.recent);
     const activeN = roles.filter((x) => x.state === "active").length;
     // bezel glow scales with the active count
     const mon = document.querySelector(".monitor");
@@ -1674,6 +1675,81 @@ async function loadTeam() {
     board.innerHTML = '<div class="muted">team bus unavailable</div>';
     if (dot) dot.classList.remove("on");
     if (foot) foot.textContent = "";
+  }
+}
+
+/* ------------------------------------------------------------- team chat */
+// the bus IS the chat: every agent's report is a message. The owner can
+// reply - the message goes to state/chat.jsonl in the app repo, and the
+// agents' next publish merges it onto the bus (team.py _merge_user_chat).
+const CHAT_CONTENTS = "/repos/exstras141-arch/exsticks-app/contents/state/chat.jsonl";
+const AVATAR_HUE = { boss: "#e8b64c", source: "#7fd6a8", script: "#9fb7d8",
+  audio: "#e87fd6", visuals: "#7fc4d6", qc: "#d67f7f", errorfix: "#d6a97f",
+  bug: "#7fd6a8", analytics: "#b79fe8", viral: "#e8d47f",
+  visual_improver: "#7fd6d6", web: "#a8d67f", selfimprove: "#c9c9e8",
+  user: "#3ddc84" };
+
+function _chatRender(recent) {
+  const log = $("teamChat");
+  if (!log) return;
+  const msgs = (recent || []).filter((m) => m && m.text);
+  if (!msgs.length) {
+    log.innerHTML = '<div class="muted">no messages yet</div>';
+    return;
+  }
+  const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  let lastDay = "";
+  log.innerHTML = msgs.map((m) => {
+    const day = (m.ts || "").slice(0, 10);
+    const sep = day !== lastDay
+      ? '<div class="csep">' + _esc(day) + "</div>" : "";
+    lastDay = day;
+    const mine = m.role === "user";
+    const name = mine ? "You" : (m.role || "?");
+    const col = AVATAR_HUE[m.role] || "#8fa3c0";
+    const ini = name.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase();
+    const when = (m.ts || "").slice(11, 16);
+    return sep + '<div class="cmsg' + (mine ? " mine" : "") + '">'
+      + '<span class="cavatar" style="background:' + col + '">' + _esc(ini) + "</span>"
+      + '<div class="cbubble"><div class="chead"><b>' + _esc(name) + "</b> "
+      + _esc(m.kind || "") + " \u00b7 " + _esc(when) + "</div>"
+      + '<div class="ctext">' + _esc(m.text) + "</div></div></div>";
+  }).join("");
+  if (nearBottom) log.scrollTop = log.scrollHeight;
+}
+
+async function sendChat() {
+  const inp = $("chatInput");
+  const tok = (tokenEl.value || "").trim();
+  const text = (inp.value || "").trim();
+  if (!text) return;
+  if (!tok) {
+    $("setup").hidden = false;
+    tokenEl.focus();
+    setStatus("paste the token once to send chat", "err");
+    return;
+  }
+  $("chatSend").disabled = true;
+  const r0 = await gh("GET", CHAT_CONTENTS);
+  let rows = [];
+  if (r0.status === 200 && r0.data && r0.data.content) {
+    rows = b64decode(r0.data.content).splitlines().filter(Boolean);
+  }
+  rows.push(JSON.stringify({ ts: new Date().toISOString(), role: "user",
+                             text }));
+  const body = { message: "chat: " + text.slice(0, 60),
+                 content: b64encode(rows.join("\n") + "\n") };
+  if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
+  const r = await gh("PUT", CHAT_CONTENTS, body);
+  $("chatSend").disabled = false;
+  if (r.status === 200 || r.status === 201) {
+    inp.value = "";
+    setStatus("message sent to the team", "ok");
+    loadTeam();
+  } else if (r.status === 401 || r.status === 403) {
+    setStatus("token rejected - check the scope (repo+workflow)", "err");
+  } else {
+    setStatus("could not send: HTTP " + r.status, "err");
   }
 }
 
@@ -1801,6 +1877,12 @@ function init() {
   wireMonitorTilt();
   wireStandby();
   wireTeamTap();
+  const _cs = $("chatSend");
+  if (_cs) _cs.addEventListener("click", sendChat);
+  const _ci = $("chatInput");
+  if (_ci) _ci.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") { ev.preventDefault(); sendChat(); }
+  });
   setInterval(() => {
     if (!document.hidden) { loadProduction(); renderNextSlot(); }
   }, 60 * 1000);
