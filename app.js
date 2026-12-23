@@ -1600,8 +1600,8 @@ async function loadTeam() {
       return '<div class="teamcard' + (active ? " active" : "")
         + (changed ? " knock" : "")
         + (_expanded.has(x.id) ? " expanded" : "")
-        + "' data-role='" + _esc(x.id) + "'"
-        + '" style="animation-delay:' + (i * 40) + 'ms">'
+        + '" data-role="' + _esc(x.id) + '"'
+        + ' style="animation-delay:' + (i * 40) + 'ms">'
         + '<div class="teamhead"><span class="tname">' + _esc(x.name) + "</span>"
         + '<span class="tstate ' + (active ? "on" : "off") + '">'
         + (active ? "ACTIVE" : "idle") + "</span></div>"
