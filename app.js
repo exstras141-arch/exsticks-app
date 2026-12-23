@@ -1439,6 +1439,77 @@ async function loadProduction() {
   }
 }
 
+/* ------------------------------------------------------------ team board */
+// live view of the agent team: the growth agent's Boss mirrors its message
+// bus into the public app repo, so this shows without any token and keeps
+// refreshing for as long as the page is open.
+const TEAM_RAW = "https://raw.githubusercontent.com/"
+  + "exstras141-arch/exsticks-app/main/state/team_bus.json";
+
+function _ago(min) {
+  if (min == null) return "";
+  if (min < 1) return "just now";
+  if (min < 60) return Math.round(min) + "m ago";
+  if (min < 48 * 60) return Math.round(min / 60) + "h ago";
+  return Math.round(min / 1440) + "d ago";
+}
+
+// last text shown per role - a changed message animates word by word,
+// an unchanged one stays still (no re-animation every 10s poll)
+const _teamPrev = {};
+
+// words as staggered spans: the message reads itself in, one word at a
+// time, like live telemetry being written
+function _animatedWords(text) {
+  return String(text || "").split(/\s+/).filter(Boolean).map((w, i) =>
+    '<span class="w" style="animation-delay:' + (i * 22) + 'ms">'
+    + _esc(w) + "</span>").join(" ");
+}
+
+async function loadTeam() {
+  const board = $("teamBoard");
+  const foot = $("teamFoot");
+  const dot = $("teamDot");
+  if (!board) return;
+  try {
+    const r = await fetch(TEAM_RAW + "?ts=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const roles = d.roles || [];
+    board.innerHTML = roles.map((x, i) => {
+      const last = x.last || {};
+      const active = x.state === "active";
+      const changed = last.text && _teamPrev[x.id] !== last.text;
+      if (last.text) _teamPrev[x.id] = last.text;
+      const msg = last.text
+        ? '<div class="tmsg' + (changed ? " fresh" : "") + '"><b>'
+          + _esc(last.kind || "") + "</b> "
+          + (changed ? _animatedWords(last.text) : _esc(last.text)) + "</div>"
+          + '<div class="twhen">' + _esc(_ago(x.age_min)) + "</div>"
+        : '<div class="tmsg muted">no activity yet</div>';
+      return '<div class="teamcard' + (active ? " active" : "")
+        + '" style="animation-delay:' + (i * 40) + 'ms">'
+        + '<div class="teamhead"><span class="tname">' + _esc(x.name) + "</span>"
+        + '<span class="tstate ' + (active ? "on" : "off") + '">'
+        + (active ? "ACTIVE" : "idle") + "</span></div>"
+        + '<div class="tjob">' + _esc(x.job || "") + "</div>"
+        + msg + "</div>";
+    }).join("") || '<div class="muted">no agents</div>';
+    const activeN = roles.filter((x) => x.state === "active").length;
+    if (dot) dot.classList.toggle("on", activeN > 0);
+    if (foot) {
+      foot.textContent = (d.generated_at
+        ? "live \u00b7 updated " + new Date(d.generated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          + " \u00b7 " + activeN + " active"
+        : "live");
+    }
+  } catch (e) {
+    board.innerHTML = '<div class="muted">team bus unavailable</div>';
+    if (dot) dot.classList.remove("on");
+    if (foot) foot.textContent = "";
+  }
+}
+
 /* --------------------------------------------------------- agent history */
 function agentHistory() {
   try { return JSON.parse(localStorage.getItem("agentHist") || "[]"); }
@@ -1540,7 +1611,10 @@ function init() {
   loadPrefs();
   buildChips();
   loadProduction();
+  loadTeam();
   renderNextSlot();
+  // the team board is always live: 10s refresh while the page is open
+  setInterval(() => { if (!document.hidden) loadTeam(); }, 10 * 1000);
   setInterval(() => {
     if (!document.hidden) { loadProduction(); renderNextSlot(); }
   }, 60 * 1000);
