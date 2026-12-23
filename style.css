@@ -1947,3 +1947,68 @@ button:disabled, input:disabled, .muted {
 @media (prefers-reduced-motion: reduce) {
   .ghost, .chip, .qchip { transition: none !important; }
 }
+
+/* ============ premium pass 3: optical ================================
+   Type does the work; chrome gets out of the way. */
+body { font-family: "Inter", "Segoe UI Variable Text", "Segoe UI",
+  system-ui, -apple-system, sans-serif; }
+
+/* balanced headline wrapping - no orphan words */
+h1, h2, .hero .sub, .big, .tname { text-wrap: balance; }
+p, .tmsg, .ctext, .tjob { text-wrap: pretty; }
+
+/* an ambient light behind the top of the page, like a lit stage */
+body::before { content: ""; position: fixed; inset: 0 0 auto 0;
+  height: 340px; pointer-events: none; z-index: 0;
+  background: radial-gradient(60% 100% at 50% 0%,
+    rgba(90, 130, 200, 0.10), transparent 70%); }
+.topbar, main, footer { position: relative; z-index: 1; }
+
+/* cards: borderless quiet panels; the header row carries a hairline */
+.card { border: 1px solid transparent !important;
+  border-top-color: rgba(120, 150, 190, 0.10) !important; }
+.card h2 { display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px;
+  border-bottom: 1px solid rgba(120, 150, 190, 0.08);
+  margin-bottom: 14px !important; }
+
+/* the connect banner becomes a slim pill, not a slab */
+#onboard { border-radius: 999px; margin: 8px auto; max-width: 680px;
+  padding: 6px 14px; background: rgba(232, 182, 76, 0.06) !important;
+  border: 1px solid rgba(232, 182, 76, 0.18) !important; }
+#onboard .onboard-text { font-size: 11px; color: #b8a06a; }
+
+/* toggles: machined pill with an inner well */
+.toggle { border-radius: 999px !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45) !important; }
+.toggle .knob { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5),
+  inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
+/* badges and chips keep one vertical rhythm */
+.tstate, .newpip, .pchip { line-height: 1; display: inline-flex;
+  align-items: center; min-height: 16px; }
+
+/* the whole page settles in, card by card */
+main > section { animation: riseIn 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+main > section:nth-child(2) { animation-delay: 40ms; }
+main > section:nth-child(3) { animation-delay: 80ms; }
+main > section:nth-child(4) { animation-delay: 120ms; }
+main > section:nth-child(5) { animation-delay: 160ms; }
+main > section:nth-child(n+6) { animation-delay: 200ms; }
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the hero shrinks to its essentials */
+.hero h1 { font-size: clamp(30px, 7vw, 42px) !important; }
+.hero-art svg { width: 56px !important; height: 56px !important; }
+
+/* links: accent on hover, underline offset for legibility */
+a { transition: color 0.2s; }
+main a:hover { color: #ff8c8c; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  main > section { animation: none; }
+}
