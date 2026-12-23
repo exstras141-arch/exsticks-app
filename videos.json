@@ -144,5 +144,18 @@
   "short": "https://github.com/exstras141-arch/exsticks-vault/releases/download/extras1-d-2026-12-23/short.mp4",
   "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/extras1-d-2026-12-23/thumb.jpg",
   "pushed_at": "2026-12-23T12:46:47+00:00"
+ },
+ {
+  "date": "2026-12-23",
+  "channel": "exdoc",
+  "title": "Halifax 1917: The Blast That Flattened a City (Full Documentary)",
+  "source": "local",
+  "status": "rendered",
+  "youtube": "",
+  "size": 31020674,
+  "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/exdoc-d-2026-12-23/video.mp4",
+  "short": "https://github.com/exstras141-arch/exsticks-vault/releases/download/exdoc-d-2026-12-23/short.mp4",
+  "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/exdoc-d-2026-12-23/thumb.jpg",
+  "pushed_at": "2026-12-23T12:47:45+00:00"
  }
 ]
