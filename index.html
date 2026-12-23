@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=fold02">
+<link rel="stylesheet" href="style.css?v=whole01">
 </head>
 <body>
 
@@ -248,8 +248,11 @@
 
   <section class="card" id="chatCard">
     <h2>Team chat <span class="hint">agents report here &mdash; reply to them</span></h2>
-    <div id="teamChat" class="chatlog" aria-live="polite">
-      <div class="muted">loading&hellip;</div>
+    <div class="chatwrap">
+      <div id="teamChat" class="chatlog" aria-live="polite">
+        <div class="muted">loading&hellip;</div>
+      </div>
+      <button id="jumpNew" class="jumpnew" hidden>latest &#8595;</button>
     </div>
     <div class="chatcompose">
       <input id="chatInput" type="text" placeholder="message the team&hellip;"
@@ -298,7 +301,7 @@
   </div>
 </div>
 
-<footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode</footer>
-<script src="app.js?v=fold02"></script>
+<footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode <span class="buildtag">build 2026-12-23</span></footer>
+<script src="app.js?v=whole01"></script>
 </body>
 </html>

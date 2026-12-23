@@ -1550,7 +1550,15 @@ function _ago(min) {
 // an unchanged one stays still (no re-animation every 10s poll)
 const _teamPrev = {};
 // roles the user expanded - remembered across the 10s re-renders
-const _expanded = new Set();
+// AND across reloads
+const _expanded = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem("agentsOpen") || "[]")); }
+  catch (e) { return new Set(); }
+})();
+function _saveExpanded() {
+  try { localStorage.setItem("agentsOpen", JSON.stringify([..._expanded])); }
+  catch (e) {}
+}
 function wireTeamTap() {
   const board = $("teamBoard");
   if (!board || board.dataset.tapWired) return;
@@ -1561,6 +1569,7 @@ function wireTeamTap() {
     const id = card.dataset.role;
     if (_expanded.has(id)) _expanded.delete(id); else _expanded.add(id);
     card.classList.toggle("expanded");
+    _saveExpanded();
   });
 }
 
@@ -1716,6 +1725,12 @@ function _chatRender(recent) {
       + '<div class="ctext">' + _esc(m.text) + "</div></div></div>";
   }).join("");
   if (nearBottom) log.scrollTop = log.scrollHeight;
+  const pill = $("jumpNew");
+  if (pill) {
+    pill.hidden = nearBottom;
+    pill.onclick = () => { log.scrollTop = log.scrollHeight;
+                          pill.hidden = true; };
+  }
 }
 
 async function sendChat() {
@@ -1861,6 +1876,16 @@ const PANELS = {
   growth: ["growthCard"],
 };
 
+// offscreen cost control: the monitor pauses its animations when
+// it leaves the viewport (IntersectionObserver -> .offscr)
+function wireMonitorPerf() {
+  const mon = document.querySelector(".monitor");
+  if (!mon || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver((entries) => {
+    for (const en of entries) mon.classList.toggle("offscr", !en.isIntersecting);
+  }, { threshold: 0.05 }).observe(mon);
+}
+
 function wirePanelToggles() {
   const row = $("panelToggles");
   if (!row) return;
@@ -1875,11 +1900,23 @@ function wirePanelToggles() {
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
   };
-  for (const key of Object.keys(PANELS)) apply(key, false);
+  // remember what you opened: the picks survive a reload
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("panelOpen") || "{}"); }
+  catch (e) { saved = {}; }
+  const persist = () => {
+    const st = {};
+    row.querySelectorAll("[data-panel]").forEach((b) => {
+      st[b.dataset.panel] = b.classList.contains("on");
+    });
+    try { localStorage.setItem("panelOpen", JSON.stringify(st)); } catch (e) {}
+  };
+  for (const key of Object.keys(PANELS)) apply(key, !!saved[key]);
   row.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-panel]");
     if (!btn) return;
     apply(btn.dataset.panel, !btn.classList.contains("on"));
+    persist();
   });
   // starting a run opens its status by itself
   const rb = $("runBtn");
@@ -1916,6 +1953,7 @@ function init() {
   wireStandby();
   wireTeamTap();
   wirePanelToggles();
+  wireMonitorPerf();
   const _cs = $("chatSend");
   if (_cs) _cs.addEventListener("click", sendChat);
   const _ci = $("chatInput");
