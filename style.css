@@ -2071,3 +2071,84 @@ button:not(.runbtn):not(.toggle):not(.chip):not(.qchip) {
 input, select, textarea {
   background: rgba(6, 10, 16, 0.6) !important; color: var(--text);
 }
+
+/* ============ controls: one machined family =========================
+   Each control type has exactly one look. */
+:root { --ctl-h: 36px; --ctl-r: 10px;
+  --ctl-border: rgba(120, 150, 190, 0.14);
+  --ctl-fill: rgba(9, 14, 22, 0.55); }
+
+/* --- chips become a segmented rail -------------------------------- */
+.chips { display: inline-flex; flex-wrap: wrap; gap: 0 !important;
+  padding: 3px; border-radius: 999px;
+  background: var(--ctl-fill);
+  border: 1px solid rgba(120, 150, 190, 0.10); }
+.chips .chip { border: none !important; border-radius: 999px !important;
+  background: transparent !important; padding: 5px 13px !important;
+  color: #8d9ab0 !important; box-shadow: none !important;
+  transition: color 0.2s, background 0.25s var(--ease); }
+.chips .chip + .chip { position: relative; }
+.chips .chip + .chip::before { content: ""; position: absolute;
+  left: 0; top: 22%; bottom: 22%; width: 1px;
+  background: rgba(120, 150, 190, 0.10); }
+.chips .chip.on { background: rgba(255, 92, 92, 0.14) !important;
+  color: #ff9a9a !important; box-shadow: inset 0 0 0 1px
+    rgba(255, 92, 92, 0.22) !important; }
+.chips .chip.on::before, .chips .chip.on + .chip::before { opacity: 0; }
+
+/* --- channel pickers: quiet tabs with an accent baseline ---------- */
+.chans > * { border: 1px solid transparent !important;
+  background: transparent !important; border-radius: 10px !important;
+  color: #8d9ab0 !important; position: relative;
+  transition: color 0.2s, background 0.25s; }
+.chans > *:hover { color: #e6edf7 !important;
+  background: rgba(255, 255, 255, 0.03) !important; }
+.chans > .on, .chans > [aria-pressed="true"] {
+  color: #fff !important; background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(120, 150, 190, 0.12) !important; }
+.chans > .on::after, .chans > [aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 18%; right: 18%; bottom: 2px;
+  height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #ff5a5a, #ff9f43); }
+
+/* --- text fields: recessed wells with a quiet mono for commands --- */
+input, select {
+  height: var(--ctl-h); padding: 0 12px;
+  border-radius: var(--ctl-r) !important;
+  background: var(--ctl-fill) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  color: #dbe3ef !important; }
+input::placeholder { color: #56627a !important; }
+#agentCmd, #chatInput { font-family: ui-monospace, "Cascadia Mono",
+  Consolas, monospace; font-size: 12px; }
+
+/* --- the AGENT box reads like a command palette -------------------- */
+.agentcard { border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(12, 18, 28, 0.85),
+    rgba(7, 11, 17, 0.9)) !important;
+  border: 1px solid rgba(120, 150, 190, 0.10) !important; }
+.agentrow { position: relative; }
+.agentrow::before { content: "\203A"; position: absolute; left: 12px;
+  top: 50%; transform: translateY(-52%); color: #4f5d75;
+  font-family: ui-monospace, Consolas, monospace; font-size: 15px;
+  pointer-events: none; }
+#agentCmd { padding-left: 28px !important; }
+.agentbtn { border-radius: 8px !important; height: var(--ctl-h);
+  letter-spacing: 0.1em; font-size: 11px !important; }
+
+/* --- switches: smooth 0.25s knob with a matched track tint -------- */
+.toggle .knob { transition: transform 0.25s var(--ease) !important; }
+.toggle { transition: background 0.25s var(--ease) !important; }
+
+/* --- square icon buttons stay square ------------------------------- */
+.gear, #installBtn { width: var(--ctl-h); height: var(--ctl-h);
+  min-width: var(--ctl-h); padding: 0 !important;
+  display: inline-grid; place-items: center;
+  border-radius: var(--ctl-r) !important; }
+
+/* --- disabled controls: honest, not broken-looking ----------------- */
+button:disabled { opacity: 0.4; cursor: not-allowed;
+  filter: saturate(0.5); transform: none !important; }
+
+/* --- the cancel button is the only red-outline control ------------- */
+.cancel { border-radius: 8px !important; height: var(--ctl-h); }
