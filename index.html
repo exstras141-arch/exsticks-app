@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
-<link rel="stylesheet" href="style.css?v=whole02">
+<link rel="stylesheet" href="style.css?v=whole03">
 </head>
 <body>
 
@@ -224,7 +224,7 @@
 
   <section class="card" id="teamCard">
     <h2>Agents <span class="hint"><span class="livedot" id="teamDot"></span>live &mdash; what each agent is doing right now &middot; <span id="teamNext" class="teamnext">refreshing&hellip;</span></span></h2>
-    <div class="monitor">
+    <div class="monitor" role="region" aria-label="live agent monitor">
       <div class="monitor-bar">
         <span class="rec"><span class="recdot"></span>LIVE</span>
         <span class="pwr" aria-hidden="true"></span>
@@ -259,7 +259,7 @@
       <span id="chatCount" class="grow-sub"></span>
     </div>
     <div class="chatwrap">
-      <div id="teamChat" class="chatlog" aria-live="polite">
+      <div id="teamChat" class="chatlog" role="log" aria-label="team chat" aria-live="polite">
         <div class="muted">loading&hellip;</div>
       </div>
       <button id="jumpNew" class="jumpnew" hidden>latest &#8595;</button>
@@ -302,6 +302,8 @@
       <div><dt>AGENT</dt><dd>one command runs in the cloud: render &middot; post &middot; improve &middot; queue</dd></div>
       <div><dt>stop #39</dt><dd>cancel that cloud run (plain stop = the newest one)</dd></div>
       <div><dt>continue</dt><dd>a queued run starts by itself when the active one ends</dd></div>
+      <div><dt>/</dt><dd>jump to the chat box</dd></div>
+      <div><dt>Enter</dt><dd>on a focused agent: open its details</dd></div>
       <div><dt>?</dt><dd>open this sheet</dd></div>
       <div><dt>Esc</dt><dd>close this sheet</dd></div>
       <div><dt>&#9881;</dt><dd>setup - token &amp; repository (saved only in this browser)</dd></div>
@@ -312,6 +314,6 @@
 </div>
 
 <footer>ExSticks RUN &mdash; web edition &middot; add to home screen for app mode <span class="buildtag">build 2026-12-23</span></footer>
-<script src="app.js?v=whole02"></script>
+<script src="app.js?v=whole03"></script>
 </body>
 </html>

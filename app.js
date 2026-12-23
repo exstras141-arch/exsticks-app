@@ -1737,15 +1737,20 @@ function _chatRender(recent) {
     const when = (m.ts || "").slice(11, 16);
     return sep + '<div class="cmsg' + (mine ? " mine" : "") + '">'
       + '<span class="cavatar" style="background:' + col + '">' + _esc(ini) + "</span>"
-      + '<div class="cbubble"><div class="chead"><b>' + _esc(name) + "</b> "
-      + _esc(m.kind || "") + " \u00b7 " + _esc(when) + "</div>"
+      + '<div class="cbubble"><div class="chead" title="' + _esc(m.ts || "") + '"><b>' + _esc(name) + "</b> "
+      + _esc(m.kind || "") + " \u00b7 " + _esc(when)
+      + "</div>"
       + '<div class="ctext">' + _esc(m.text) + "</div></div></div>";
   }).join("");
   if (nearBottom) log.scrollTop = log.scrollHeight;
   const pill = $("jumpNew");
   if (pill) {
+    if (nearBottom) { window._chatSeen = msgs.length; }
+    const unseen = Math.max(0, msgs.length - (window._chatSeen || 0));
     pill.hidden = nearBottom;
+    pill.textContent = unseen ? unseen + " new \u2193" : "latest \u2193";
     pill.onclick = () => { log.scrollTop = log.scrollHeight;
+                          window._chatSeen = msgs.length;
                           pill.hidden = true; };
   }
 }

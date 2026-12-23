@@ -4,7 +4,7 @@
  * falling back to the cache when the phone is offline. API calls
  * (api.github.com, raw.githubusercontent.com) are never touched.
  */
-const CACHE = "exsticks-shell-v2";
+const CACHE = "exsticks-shell-v3";
 const SHELL = [
   "index.html",
   "insights.html",
