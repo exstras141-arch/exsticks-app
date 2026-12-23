@@ -330,22 +330,20 @@ function renderGallery() {
       thumb.prepend(ph0);
     }
     if (timg) {
+      // `thumb` is captured now: the inline handlers remove the img,
+      // so timg.parentElement is null by the time a listener runs
       const fallback = () => {
-        const box = timg.parentElement;
-        if (!box || box.querySelector(".vthumb-empty")) return;
+        if (thumb.querySelector(".vthumb-empty")) return;
         const ph = document.createElement("div");
         ph.className = "vthumb-empty";
         ph.innerHTML = "&#9654;";
-        // the inline onerror may already have removed the img -
-        // the placeholder belongs in the box either way
         if (timg.isConnected) timg.replaceWith(ph);
-        else box.prepend(ph);
+        else thumb.prepend(ph);
       };
-      // property assignment OVERRIDES the inline onerror handler
+      // property assignment REPLACES the inline onerror/onload
+      // handlers (they used to win the race and remove the img)
       timg.onerror = fallback;
-      timg.addEventListener("load", () => {
-        if (timg.naturalWidth < 480) fallback();
-      });
+      timg.onload = () => { if (timg.naturalWidth < 480) fallback(); };
     }
     thumb.tabIndex = 0;
     thumb.setAttribute("role", "button");
