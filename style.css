@@ -2152,3 +2152,63 @@ button:disabled { opacity: 0.4; cursor: not-allowed;
 
 /* --- the cancel button is the only red-outline control ------------- */
 .cancel { border-radius: 8px !important; height: var(--ctl-h); }
+
+/* ============ controls pass 2: native widgets, tamed ================ */
+
+/* selects: no OS chrome, one quiet chevron */
+select { appearance: none; -webkit-appearance: none;
+  padding-right: 34px !important; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #6f7d93 50%),
+    linear-gradient(135deg, #6f7d93 50%, transparent 50%) !important;
+  background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important; }
+
+/* checkboxes: one drawn square with a springy tick */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; min-height: 0 !important;
+  border-radius: 4px !important; padding: 0 !important;
+  border: 1px solid rgba(120, 150, 190, 0.3) !important;
+  background: var(--ctl-fill) !important; display: inline-grid;
+  place-items: center; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s; }
+input[type="checkbox"]::after { content: "\2713"; font-size: 11px;
+  color: #07110a; transform: scale(0); transition: transform 0.18s
+  cubic-bezier(0.3, 1.6, 0.5, 1); }
+input[type="checkbox"]:checked { background: #3ddc84 !important;
+  border-color: #3ddc84 !important; }
+input[type="checkbox"]:checked::after { transform: scale(1); }
+
+/* icon-only ghosts: perfect squares, no padding noise */
+.ghost:not(:has(span)) { text-align: center; }
+.prologs, .tokeye, #logCopy, #logClear { border-radius: 8px !important; }
+
+/* the token eye: square and aligned inside its row */
+.tokeye { width: var(--ctl-h); height: var(--ctl-h);
+  min-width: var(--ctl-h); padding: 0 !important; }
+
+/* quick agent chips: tiny mono pills, quieter than the main chips */
+.agentquick .qchip { font-family: ui-monospace, "Cascadia Mono",
+  Consolas, monospace; font-size: 10.5px !important;
+  padding: 4px 10px !important; letter-spacing: 0.02em;
+  min-height: 0 !important; }
+.agentquick { gap: 6px !important; }
+
+/* the run dock: one primary, one square secondary, cancel spaced away */
+.runrow { display: flex; align-items: center; gap: 8px; }
+.runbtn { flex: 1; max-width: 340px; }
+.runall { width: 44px; height: 44px; padding: 0 !important;
+  display: inline-grid; place-items: center;
+  border-radius: 12px !important; letter-spacing: 0 !important; }
+.cancel { margin-left: auto; }
+
+/* chat compose: the send button matches the field exactly */
+.chatcompose { align-items: stretch; }
+.chatcompose .ghost { min-width: 64px; letter-spacing: 0.08em;
+  font-size: 11px !important; }
+
+/* pressed controls give a hair of resistance */
+.chip:active, .qchip:active, .chans > *:active { transform: scale(0.96); }
+
+/* every control shares the same focus language */
+:focus-visible { outline-offset: 2px; }
