@@ -317,6 +317,22 @@ function renderGallery() {
       + '<div class="vviews">' + viewsHtml(e) + "</div>"
       + "</div>";
     const thumb = card.querySelector(".vthumb");
+    // a dead YouTube thumb (deleted video) leaves the placeholder,
+    // not a blank box - the img handlers only removed the image
+    const timg = thumb ? thumb.querySelector("img") : null;
+    if (timg) {
+      const fallback = () => {
+        if (!timg.isConnected) return;
+        const ph = document.createElement("div");
+        ph.className = "vthumb-empty";
+        ph.innerHTML = "&#9654;";
+        timg.replaceWith(ph);
+      };
+      timg.addEventListener("error", fallback);
+      timg.addEventListener("load", () => {
+        if (timg.naturalWidth < 480) fallback();
+      });
+    }
     thumb.tabIndex = 0;
     thumb.setAttribute("role", "button");
     thumb.setAttribute("aria-label", "open " + (e.title || "Short"));

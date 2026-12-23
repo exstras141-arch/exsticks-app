@@ -1708,10 +1708,12 @@ const AVATAR_HUE = { boss: "#e8b64c", source: "#7fd6a8", script: "#9fb7d8",
   user: "#3ddc84" };
 
 let _chatFilter = "";
+let _chatLast = [];
 function _chatRender(recent) {
   const log = $("teamChat");
   if (!log) return;
   const all = (recent || []).filter((m) => m && m.text);
+  _chatLast = all;
   const msgs = _chatFilter
     ? all.filter((m) => ((m.text || "") + " " + (m.role || ""))
         .toLowerCase().includes(_chatFilter))
@@ -1783,10 +1785,13 @@ async function sendChat() {
   const body = { message: "chat: " + text.slice(0, 60),
                  content: b64encode(rows.join("\n") + "\n") };
   if (r0.status === 200 && r0.data && r0.data.sha) body.sha = r0.data.sha;
+  // optimistic: the bubble appears before the network answers
+  inp.value = "";
+  _chatRender([...(_chatLast || []), { ts: new Date().toISOString(),
+    role: "user", kind: "sending", text }]);
   const r = await gh("PUT", CHAT_CONTENTS, body);
   $("chatSend").disabled = false;
   if (r.status === 200 || r.status === 201) {
-    inp.value = "";
     setStatus("message sent to the team", "ok");
     loadTeam();
   } else if (r.status === 401 || r.status === 403) {
