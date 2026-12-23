@@ -1613,8 +1613,15 @@ function init() {
   loadProduction();
   loadTeam();
   renderNextSlot();
-  // the team board is always live: 10s refresh while the page is open
+  // the team board is always live: 10s refresh while the page is open,
+  // and the monitor's clock ticks every second like a real display
   setInterval(() => { if (!document.hidden) loadTeam(); }, 10 * 1000);
+  const _tick = () => {
+    const c = $("teamClock");
+    if (c) c.textContent = new Date().toLocaleTimeString([], { hour12: false });
+  };
+  _tick();
+  setInterval(_tick, 1000);
   setInterval(() => {
     if (!document.hidden) { loadProduction(); renderNextSlot(); }
   }, 60 * 1000);
