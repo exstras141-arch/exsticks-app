@@ -323,7 +323,10 @@ function renderGallery() {
            ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
         + "</div>"
         + '<div class="vinfo">'
-        + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
+        + '<div class="vdate">' + e.date
+        + ' <span class="vkind-inline ' + it.kind + '">'
+        + (it.kind === "short" ? "SHORT" : "LONG") + "</span> "
+        + sourceBadge(e) + " "
         + statusBadge(e) + (it.kind === "long" ? igBadge(e) : "") + "</div>"
         + '<div class="vtitle">' + escapeHtml(e.title || "Short")
         + (it.kind === "short" ? " &middot; Short" : "") + "</div>"

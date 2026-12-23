@@ -2444,3 +2444,27 @@ button, input, select, .chip, .chans > *, .toggle, .toggle .knob {
   padding: 2px 7px !important; font-size: 9px !important; }
 .vflag { font-size: 9px !important; padding: 1px 6px !important; }
 .vthumb-empty { font-size: 20px !important; }
+
+/* compact vault rows (owner 2026-12-23): each video is a short row like the
+   action chips - a mini thumb, one line of text, badges - and tapping it
+   opens the full video + information in the player */
+.gallery { display: flex !important; flex-direction: column !important;
+  gap: 6px !important; }
+.vcard { display: grid !important; grid-template-columns: 54px 1fr;
+  align-items: center; border-radius: 9px !important; }
+.vthumb { width: 54px; height: 58px; aspect-ratio: auto !important;
+  border-radius: 8px 0 0 8px; overflow: hidden; }
+.vthumb img { object-fit: contain !important; background: #0a0e14; }
+.vkind { display: none !important; }        /* moved inline into the info row */
+.vkind-inline { font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em;
+  padding: 0 5px; border-radius: 999px; color: #cfe0f5;
+  border: 1px solid rgba(120, 150, 190, 0.3); }
+.vkind-inline.short { color: #ffd28a; border-color: rgba(232, 182, 76, 0.4); }
+.vinfo { padding: 4px 8px !important; min-width: 0; }
+.vdate { font-size: 9px !important; }
+.vtitle { font-size: 11px !important; margin-top: 2px !important;
+  -webkit-line-clamp: 1 !important; }
+.vplay { display: none !important; }
+.vflag { font-size: 8.5px !important; padding: 0 5px !important;
+  right: 4px !important; top: 4px !important; }
+.vthumb-empty { font-size: 16px !important; }
