@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T13:01:44+05:30",
+ "generated_at": "2026-12-23T13:09:44+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -7,13 +7,13 @@
    "name": "Boss",
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
-   "state": "idle",
-   "age_min": 33.1,
+   "state": "active",
+   "age_min": 0.0,
    "last": {
-    "ts": "2026-12-23T12:28:40+05:30",
+    "ts": "2026-12-23T13:09:42+05:30",
     "role": "boss",
-    "kind": "open",
-    "text": "Day opened: render verification + team rollout",
+    "kind": "close",
+    "text": "no pending work: everything remaining runs in the cloud (all three pipelines dispatched); safe to power off",
     "artifact": ""
    }
   },
@@ -23,7 +23,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "active",
-   "age_min": 0.7,
+   "age_min": 8.7,
    "last": {
     "ts": "2026-12-23T13:01:05+05:30",
     "role": "source",
@@ -38,7 +38,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "active",
-   "age_min": 0.7,
+   "age_min": 8.7,
    "last": {
     "ts": "2026-12-23T13:01:05+05:30",
     "role": "script",
@@ -53,7 +53,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "active",
-   "age_min": 0.7,
+   "age_min": 8.7,
    "last": {
     "ts": "2026-12-23T13:01:05+05:30",
     "role": "audio",
@@ -68,12 +68,12 @@
    "job": "Renders the visuals for the day's scripts.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py",
    "state": "active",
-   "age_min": 0.6,
+   "age_min": 0.0,
    "last": {
-    "ts": "2026-12-23T13:01:06+05:30",
+    "ts": "2026-12-23T13:09:42+05:30",
     "role": "visuals",
     "kind": "render",
-    "text": "ExSticks video.mp4 done (out/2026-12-23); Extras + ExDoc long renders running now",
+    "text": "ExSticks done; Extras long+Short final.mp4 done; ExDoc local render interrupted - production dispatched to cloud",
     "artifact": ""
    }
   },
@@ -83,12 +83,12 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "active",
-   "age_min": 0.6,
+   "age_min": 0.1,
    "last": {
-    "ts": "2026-12-23T13:01:06+05:30",
+    "ts": "2026-12-23T13:09:41+05:30",
     "role": "qc",
     "kind": "review",
-    "text": "watching the renders: waiting on the Extras and ExDoc agents' reports",
+    "text": "Extras verified: long 1920x1080 404s aac, Short 1080x1920 29.8s aac, narration 99.7% of runtime",
     "artifact": ""
    }
   },
@@ -100,10 +100,10 @@
    "state": "active",
    "age_min": 0.0,
    "last": {
-    "ts": "2026-12-23T13:01:43+05:30",
+    "ts": "2026-12-23T13:09:42+05:30",
     "role": "errorfix",
     "kind": "sweep",
-    "text": "no errors filed today: all three regression suites green, renders on track",
+    "text": "fixed: Extras --render now builds the 18-story roundup (bcaf795); webapp mojibake repaired; monitor build live",
     "artifact": ""
    }
   },
@@ -113,7 +113,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "active",
-   "age_min": 0.3,
+   "age_min": 8.3,
    "last": {
     "ts": "2026-12-23T13:01:29+05:30",
     "role": "analytics",
@@ -128,7 +128,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "active",
-   "age_min": 0.3,
+   "age_min": 8.3,
    "last": {
     "ts": "2026-12-23T13:01:29+05:30",
     "role": "viral",
@@ -143,7 +143,7 @@
    "job": "Researches new visual/animation techniques, implements them in the renderers, and proves them against the regression suites.",
    "impl": "daily_improve.py --research-only + the renderers' tests/test_regressions.py",
    "state": "active",
-   "age_min": 0.3,
+   "age_min": 8.3,
    "last": {
     "ts": "2026-12-23T13:01:28+05:30",
     "role": "visual_improver",
@@ -158,7 +158,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "active",
-   "age_min": 0.3,
+   "age_min": 8.3,
    "last": {
     "ts": "2026-12-23T13:01:29+05:30",
     "role": "web",
@@ -173,7 +173,7 @@
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
    "state": "active",
-   "age_min": 0.3,
+   "age_min": 8.3,
    "last": {
     "ts": "2026-12-23T13:01:29+05:30",
     "role": "selfimprove",
@@ -280,6 +280,34 @@
    "role": "errorfix",
    "kind": "sweep",
    "text": "no errors filed today: all three regression suites green, renders on track",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-23T13:09:41+05:30",
+   "role": "qc",
+   "kind": "review",
+   "text": "Extras verified: long 1920x1080 404s aac, Short 1080x1920 29.8s aac, narration 99.7% of runtime",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-23T13:09:42+05:30",
+   "role": "errorfix",
+   "kind": "sweep",
+   "text": "fixed: Extras --render now builds the 18-story roundup (bcaf795); webapp mojibake repaired; monitor build live",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-23T13:09:42+05:30",
+   "role": "visuals",
+   "kind": "render",
+   "text": "ExSticks done; Extras long+Short final.mp4 done; ExDoc local render interrupted - production dispatched to cloud",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-23T13:09:42+05:30",
+   "role": "boss",
+   "kind": "close",
+   "text": "no pending work: everything remaining runs in the cloud (all three pipelines dispatched); safe to power off",
    "artifact": ""
   }
  ]
