@@ -1,19 +1,19 @@
 {
- "checked": "2026-12-23T21:30:35+05:30",
+ "checked": "2026-12-23T21:46:39+05:30",
  "channels": {
   "ExSticks2.0": {
    "name": "ExSticks2.0",
    "switch": true,
    "disabled_tasks": [],
    "cloud": {
-    "number": 6,
-    "name": "regressions",
+    "number": 49,
+    "name": "mindframe-pipeline",
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-23T14:24:43Z",
-    "event": "push",
-    "path": ".github/workflows/regressions.yml",
-    "recent_success": "2026-12-23T14:24:43Z"
+    "at": "2026-12-23T16:17:20Z",
+    "event": "schedule",
+    "path": ".github/workflows/pipeline.yml",
+    "recent_success": "2026-12-23T16:17:20Z"
    },
    "last_post": "2026-12-23",
    "verdict": "IN PRODUCTION",
@@ -24,16 +24,16 @@
    "switch": true,
    "disabled_tasks": [],
    "cloud": {
-    "number": 5,
-    "name": "regressions",
-    "status": "completed",
-    "conclusion": "success",
-    "at": "2026-12-23T14:07:05Z",
-    "event": "push",
-    "path": ".github/workflows/regressions.yml",
+    "number": 11,
+    "name": "WorldPulse daily",
+    "status": "in_progress",
+    "conclusion": null,
+    "at": "2026-12-23T16:04:38Z",
+    "event": "workflow_dispatch",
+    "path": ".github/workflows/daily.yml",
     "recent_success": "2026-12-23T14:07:05Z"
    },
-   "last_post": "2026-12-23",
+   "last_post": "2026-12-22",
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
@@ -42,13 +42,13 @@
    "switch": true,
    "disabled_tasks": [],
    "cloud": {
-    "number": 6,
-    "name": "regressions",
-    "status": "completed",
-    "conclusion": "success",
-    "at": "2026-12-23T14:07:05Z",
-    "event": "push",
-    "path": ".github/workflows/regressions.yml",
+    "number": 10,
+    "name": "exdocumentary",
+    "status": "in_progress",
+    "conclusion": null,
+    "at": "2026-12-23T16:04:41Z",
+    "event": "workflow_dispatch",
+    "path": ".github/workflows/exdocumentary.yml",
     "recent_success": "2026-12-23T14:07:05Z"
    },
    "last_post": "2026-12-23",
