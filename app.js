@@ -1657,6 +1657,11 @@ async function loadTeam() {
         + ' style="animation-delay:' + (i * 40) + 'ms">'
         + '<div class="teamhead"><span class="tname'
         + (active ? " shine" : "") + '">' + _esc(x.name) + "</span>"
+        + '<span class="lvl" title="' + (x.tasks || 0) + ' tasks done">LV '
+        + (x.level || 1) + "</span>"
+        + '<span class="xpbar" title="' + (x.xp || 0) + '/'
+        + (x.xp_need || 10) + ' to the next level"><i style="width:'
+        + Math.round(100 * (x.xp || 0) / (x.xp_need || 10)) + '%"></i></span>'
         + (changed ? '<span class="newpip">NEW</span>' : "")
         + '<span class="tstate ' + (active ? "on" : "off") + '">'
         + (active ? "ACTIVE" : "idle") + "</span></div>"

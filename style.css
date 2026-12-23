@@ -2395,3 +2395,16 @@ button, input, select, .chip, .chans > *, .toggle, .toggle .knob {
 .locked-banner .lockedtext b { color: #d6c08a; font-weight: 600; }
 .locked-banner .ghost { flex: none; }
 .card.locked { opacity: 0.6; }
+
+/* agent levels: a LV chip and a mini XP bar on every card */
+.teamhead .tstate { margin-left: auto; }
+.lvl { font-size: 8px; font-weight: 700; letter-spacing: 0.06em;
+  color: #e8b64c; border: 1px solid rgba(232, 182, 76, 0.35);
+  border-radius: 999px; padding: 0 5px; margin-left: 5px; flex: none;
+  line-height: 13px; }
+.xpbar { width: 32px; height: 3px; border-radius: 2px;
+  background: rgba(120, 150, 190, 0.18); margin-left: 6px; flex: none;
+  align-self: center; overflow: hidden; }
+.xpbar i { display: block; height: 100%;
+  background: linear-gradient(90deg, #e8b64c, #ff9f43);
+  transition: width 0.4s var(--ease); }
