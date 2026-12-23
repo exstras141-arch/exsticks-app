@@ -1609,3 +1609,53 @@ footer {
 .twhen { font-size: 9px; margin-top: 1px; }
 .monfoot { padding: 5px 4px 0; font-size: 9.5px; }
 .heartbeat { width: 46px; height: 12px; }
+/* ---- gesture layer 4 ------------------------------------------------ */
+/* split-flap clock: each digit flips like a hardware board */
+.flipcell { display: inline-block; min-width: 0.62em; text-align: center;
+  transform-style: preserve-3d; }
+.flipcell.flip { animation: flipDigit 0.3s ease; }
+@keyframes flipDigit {
+  0% { transform: rotateX(0deg); }
+  48% { transform: rotateX(88deg); opacity: 0.35; }
+  52% { transform: rotateX(-88deg); opacity: 0.35; }
+  100% { transform: rotateX(0deg); }
+}
+/* a card is tappable: clamped by default, expands to the full text */
+.teamcard { cursor: pointer; }
+.teamcard.expanded .tjob, .teamcard.expanded .tmsg {
+  display: block; -webkit-line-clamp: unset; overflow: visible; }
+.teamcard.expanded { border-color: #33507a; }
+.teamcard.expanded .tmsg { font-size: 11px; }
+/* ignition flash when an agent's message changes */
+.teamcard.knock { animation: knock 0.45s cubic-bezier(0.3, 0.7, 0.3, 1),
+  ignite 0.9s ease-out; }
+@keyframes ignite {
+  0% { box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.55),
+        0 0 18px rgba(61, 220, 132, 0.25); }
+  100% { box-shadow: none; }
+}
+/* refresh spinner while the board is fetching */
+.spin { width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid rgba(140, 170, 210, 0.25);
+  border-top-color: #9fb7d8; opacity: 0; transition: opacity 0.2s; }
+.spin.on { opacity: 1; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+
+/* phone layout (owner 2026-12-23): on a narrow screen the grid collapsed to
+   ONE wide column and the board ran off the page - rows go slim instead:
+   no job blurb, one message line, age inline. ~40px per agent. */
+@media (max-width: 560px) {
+  .monitor { padding: 6px; }
+  .monitor-bar { padding: 0 2px 5px; gap: 6px; font-size: 9px; }
+  .monitor-screen { padding: 6px; }
+  .teamgrid { grid-template-columns: 1fr; gap: 5px; }
+  .teamcard { padding: 4px 8px; }
+  .tname { font-size: 11px; }
+  .tstate { font-size: 8px; padding: 0 5px; }
+  .tjob { display: none; }
+  .tmsg { font-size: 10px; margin-top: 2px; line-height: 1.25;
+    -webkit-line-clamp: 1; }
+  .twhen { font-size: 8.5px; margin-top: 0; display: inline; margin-left: 5px; }
+  .monfoot { padding: 4px 2px 0; font-size: 9px; }
+}

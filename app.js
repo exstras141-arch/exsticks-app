@@ -1518,6 +1518,20 @@ function _ago(min) {
 // last text shown per role - a changed message animates word by word,
 // an unchanged one stays still (no re-animation every 10s poll)
 const _teamPrev = {};
+// roles the user expanded - remembered across the 10s re-renders
+const _expanded = new Set();
+function wireTeamTap() {
+  const board = $("teamBoard");
+  if (!board || board.dataset.tapWired) return;
+  board.dataset.tapWired = "1";
+  board.addEventListener("click", (ev) => {
+    const card = ev.target.closest(".teamcard[data-role]");
+    if (!card) return;
+    const id = card.dataset.role;
+    if (_expanded.has(id)) _expanded.delete(id); else _expanded.add(id);
+    card.classList.toggle("expanded");
+  });
+}
 
 // words as staggered spans: the message reads itself in, one word at a
 // time, like live telemetry being written
@@ -1553,7 +1567,14 @@ async function loadTeam() {
   const dot = $("teamDot");
   if (!board) return;
   try {
-    const r = await fetch(TEAM_RAW + "?ts=" + Date.now(), { cache: "no-store" });
+    const spin = $("teamSpin");
+    if (spin) spin.classList.add("on");
+    let r;
+    try {
+      r = await fetch(TEAM_RAW + "?ts=" + Date.now(), { cache: "no-store" });
+    } finally {
+      if (spin) spin.classList.remove("on");
+    }
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
     const scan = $("teamScan");
@@ -1578,6 +1599,8 @@ async function loadTeam() {
         : '<div class="tmsg muted">no activity yet</div>';
       return '<div class="teamcard' + (active ? " active" : "")
         + (changed ? " knock" : "")
+        + (_expanded.has(x.id) ? " expanded" : "")
+        + "' data-role='" + _esc(x.id) + "'"
         + '" style="animation-delay:' + (i * 40) + 'ms">'
         + '<div class="teamhead"><span class="tname">' + _esc(x.name) + "</span>"
         + '<span class="tstate ' + (active ? "on" : "off") + '">'
@@ -1713,13 +1736,22 @@ function init() {
   setInterval(() => { if (!document.hidden) loadTeam(); }, 10 * 1000);
   const _tick = () => {
     const c = $("teamClock");
-    if (c) c.textContent = new Date().toLocaleTimeString([], { hour12: false });
+    if (!c) return;
+    const want = new Date().toLocaleTimeString([], { hour12: false });
+    if (c.dataset.val === want) return;
+    // split-flap: only changed digits flip
+    const prev = c.dataset.val || "";
+    c.dataset.val = want;
+    c.innerHTML = want.split("").map((ch, i) =>
+      '<span class="flipcell' + (prev[i] !== undefined && prev[i] !== ch ? " flip" : "") + '">' +
+      (ch === " " ? "&nbsp;" : ch) + "</span>").join("");
   };
   _tick();
   setInterval(_tick, 1000);
   setInterval(_tickAges, 1000);
   wireMonitorTilt();
   wireStandby();
+  wireTeamTap();
   setInterval(() => {
     if (!document.hidden) { loadProduction(); renderNextSlot(); }
   }, 60 * 1000);
