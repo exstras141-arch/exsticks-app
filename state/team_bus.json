@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T12:46:37+05:30",
+ "generated_at": "2026-12-23T12:48:43+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "active",
-   "age_min": 18.0,
+   "age_min": 20.1,
    "last": {
     "ts": "2026-12-23T12:28:40+05:30",
     "role": "boss",
@@ -104,12 +104,12 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "active",
-   "age_min": 0.0,
+   "age_min": 1.1,
    "last": {
-    "ts": "2026-12-23T12:46:36+05:30",
+    "ts": "2026-12-23T12:47:35+05:30",
     "role": "web",
     "kind": "check",
-    "text": "5 problems, site live, 3 researched",
+    "text": "0 problems, site live, 0 researched",
     "artifact": ""
    }
   },
@@ -136,6 +136,13 @@
    "role": "web",
    "kind": "check",
    "text": "5 problems, site live, 3 researched",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-23T12:47:35+05:30",
+   "role": "web",
+   "kind": "check",
+   "text": "0 problems, site live, 0 researched",
    "artifact": ""
   }
  ]
