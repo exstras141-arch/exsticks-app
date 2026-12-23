@@ -1796,8 +1796,12 @@ async function sendChat() {
     loadTeam();
   } else if (r.status === 401 || r.status === 403) {
     setStatus("token rejected - check the scope (repo+workflow)", "err");
+    inp.value = text;               // keep the text to retry
+    loadTeam();                     // roll the optimistic bubble back
   } else {
     setStatus("could not send: HTTP " + r.status, "err");
+    inp.value = text;
+    loadTeam();
   }
 }
 
