@@ -1,52 +1,57 @@
 {
- "checked": "2026-12-23T14:39:14+00:00",
- "where": "cloud",
+ "checked": "2026-12-23T21:30:35+05:30",
  "channels": {
   "ExSticks2.0": {
    "name": "ExSticks2.0",
-   "switch": "active",
+   "switch": true,
+   "disabled_tasks": [],
    "cloud": {
-    "repo": "mindframe-studio",
-    "workflow": "pipeline.yml",
-    "id": 51280707815,
+    "number": 6,
+    "name": "regressions",
     "status": "completed",
     "conclusion": "success",
-    "created": "2026-12-23T07:54:41Z",
-    "event": "schedule"
+    "at": "2026-12-23T14:24:43Z",
+    "event": "push",
+    "path": ".github/workflows/regressions.yml",
+    "recent_success": "2026-12-23T14:24:43Z"
    },
-   "last_post": null,
+   "last_post": "2026-12-23",
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "Extras1.0": {
    "name": "Extras1.0",
-   "switch": "active",
+   "switch": true,
+   "disabled_tasks": [],
    "cloud": {
-    "repo": "news-studio",
-    "workflow": "daily.yml",
-    "id": 51346290805,
+    "number": 5,
+    "name": "regressions",
     "status": "completed",
     "conclusion": "success",
-    "created": "2026-12-23T13:40:13Z",
-    "event": "workflow_dispatch"
+    "at": "2026-12-23T14:07:05Z",
+    "event": "push",
+    "path": ".github/workflows/regressions.yml",
+    "recent_success": "2026-12-23T14:07:05Z"
    },
-   "last_post": null,
+   "last_post": "2026-12-23",
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "ExDocumentary": {
    "name": "ExDocumentary",
-   "switch": "active",
+   "switch": true,
+   "disabled_tasks": [],
    "cloud": {
-    "repo": "exdocumentary",
-    "workflow": "exdocumentary.yml",
-    "id": 51344041072,
+    "number": 6,
+    "name": "regressions",
     "status": "completed",
     "conclusion": "success",
-    "created": "2026-12-23T13:29:05Z",
-    "event": "workflow_dispatch"
+    "at": "2026-12-23T14:07:05Z",
+    "event": "push",
+    "path": ".github/workflows/regressions.yml",
+    "recent_success": "2026-12-23T14:07:05Z"
    },
-   "last_post": null,
+   "last_post": "2026-12-23",
    "verdict": "IN PRODUCTION",
    "reasons": []
   }
