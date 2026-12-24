@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-24T12:05:00+05:30",
+ "checked": "2026-12-24T12:12:39+05:30",
  "channels": {
   "ExSticks2.0": {
    "name": "ExSticks2.0",
@@ -42,14 +42,14 @@
    "switch": true,
    "disabled_tasks": [],
    "cloud": {
-    "number": 7,
-    "name": "regressions",
+    "number": 11,
+    "name": "exdocumentary",
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-24T02:58:45Z",
+    "at": "2026-12-23T16:38:45Z",
     "event": "schedule",
-    "path": ".github/workflows/regressions.yml",
-    "recent_success": "2026-12-24T02:58:45Z"
+    "path": ".github/workflows/exdocumentary.yml",
+    "recent_success": "2026-12-23T16:38:45Z"
    },
    "last_post": "2026-12-23",
    "verdict": "IN PRODUCTION",
