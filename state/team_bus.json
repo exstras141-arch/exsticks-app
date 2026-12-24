@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T12:54:13+05:30",
+ "generated_at": "2026-12-24T13:04:02+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 160.3,
+   "age_min": 170.1,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -28,7 +28,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 160.3,
+   "age_min": 170.1,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 1040.0,
+   "age_min": 1049.8,
    "duty": "",
    "level": 1,
    "tasks": 1,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 1040.0,
+   "age_min": 1049.8,
    "duty": "",
    "level": 1,
    "tasks": 1,
@@ -88,7 +88,7 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "idle",
-   "age_min": 1040.0,
+   "age_min": 1049.8,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -107,18 +107,18 @@
    "name": "Video Reviewer",
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
-   "state": "idle",
-   "age_min": 1040.0,
+   "state": "active",
+   "age_min": 8.9,
    "duty": "17:00-23:00",
    "level": 1,
-   "tasks": 2,
-   "xp": 2,
+   "tasks": 4,
+   "xp": 4,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-23T19:34:12+05:30",
+    "ts": "2026-12-24T12:55:11+05:30",
     "role": "review",
     "kind": "fix",
-    "text": "long column drops the caption band (it overlapped the chapter text); chapter stamp + per-chapter card offset [guard: exdoc tests/test_regressions.py 5 checks]",
+    "text": "Video Reviewer made strict (18 checks: ratio/resolution/fps/bitrate/duration/black/blank/frozen/decode/bars/audio coverage/silence gaps/speech ratio/loudness/clipping/mux skew/package/thumbnail) with PASS/WARN/FAIL verdicts; every FAIL routes in team chat to @visuals with its fix, auto-dispatches a gated re-render before 20:30 (max 2/file, 45-min cooldown, escalates after), holds after 20:30; Publisher catch-up refuses BLOCKED channels; fixed only counts when the same file passes again [guard: synthetic smoke (good PASS, black/frozen/silent/low-bitrate/bars/truncated all caught) + growth tests + live force run on today's ExSticks render]",
     "artifact": ""
    }
   },
@@ -128,7 +128,7 @@
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
    "state": "idle",
-   "age_min": 41.2,
+   "age_min": 51.0,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 3,
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 1005.0,
+   "age_min": 1014.8,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 41.2,
+   "age_min": 51.0,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -188,7 +188,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 41.2,
+   "age_min": 51.0,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -208,7 +208,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 160.3,
+   "age_min": 170.1,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -228,7 +228,7 @@
    "job": "Researches new visual/animation techniques, implements them in the renderers, and proves them against the regression suites.",
    "impl": "daily_improve.py --research-only + the renderers' tests/test_regressions.py",
    "state": "active",
-   "age_min": 13.1,
+   "age_min": 22.9,
    "duty": "",
    "level": 1,
    "tasks": 8,
@@ -248,17 +248,17 @@
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
    "state": "active",
-   "age_min": 11.6,
+   "age_min": 1.0,
    "duty": "24/7",
    "level": 4,
-   "tasks": 34,
-   "xp": 4,
+   "tasks": 35,
+   "xp": 5,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T07:12:37+00:00",
+    "ts": "2026-12-24T13:03:01+05:30",
     "role": "bug",
-    "kind": "hunt",
-    "text": "CLEAN - 28 py + 0 js files, 1 suites green",
+    "kind": "fix",
+    "text": "cloud smoothness: Flaw Hunter on the runner now clones all three studios (best-effort, falls back to growth-only) and installs their deps, so cloud verdicts cover 140 files/4 suites like local; all workflow commit-back steps retry pull+push 3x (daily #2 died on a one-shot push race) [guard: growth tests + dispatched bug-hunt run result]",
     "artifact": ""
    }
   },
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "active",
-   "age_min": 13.1,
+   "age_min": 22.9,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -288,57 +288,22 @@
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
    "state": "active",
-   "age_min": 9.2,
+   "age_min": 4.0,
    "duty": "",
    "level": 2,
-   "tasks": 14,
-   "xp": 4,
+   "tasks": 15,
+   "xp": 5,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T12:45:00+05:30",
+    "ts": "2026-12-24T13:00:00+05:30",
     "role": "selfimprove",
     "kind": "tune",
-    "text": "agent improvement verified [agent-bughunt-flaws] @bug: signal 'bughunt_flaws' cleared",
+    "text": "agent improvement proposed [agent-review-open] @review: Video Reviewer still has open flaws in state/video_review.json - re-render and mark fixed after QC (signal: {'key': 'out\\\\2026-12-24\\\\video.mp4:black', 'channel': 'ExSticks2.0', 'file': 'o)",
     "artifact": ""
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-23T17:02:22+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-23T17:46:14+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 27 py + 0 js files, 1 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-23T17:46:14+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-23T18:28:00+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 27 py + 0 js files, 1 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-23T18:28:00+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
   {
    "ts": "2026-12-23T19:25:44+00:00",
    "role": "bug",
@@ -859,6 +824,41 @@
   },
   {
    "ts": "2026-12-24T12:54:13+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-24T12:55:04+05:30",
+   "role": "review",
+   "kind": "flaw",
+   "text": "1 new flaw(s): out\\2026-12-24\\video.mp4: black",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-24T12:55:11+05:30",
+   "role": "review",
+   "kind": "fix",
+   "text": "Video Reviewer made strict (18 checks: ratio/resolution/fps/bitrate/duration/black/blank/frozen/decode/bars/audio coverage/silence gaps/speech ratio/loudness/clipping/mux skew/package/thumbnail) with PASS/WARN/FAIL verdicts; every FAIL routes in team chat to @visuals with its fix, auto-dispatches a gated re-render before 20:30 (max 2/file, 45-min cooldown, escalates after), holds after 20:30; Publisher catch-up refuses BLOCKED channels; fixed only counts when the same file passes again [guard: synthetic smoke (good PASS, black/frozen/silent/low-bitrate/bars/truncated all caught) + growth tests + live force run on today's ExSticks render]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-24T13:00:00+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "agent improvement proposed [agent-review-open] @review: Video Reviewer still has open flaws in state/video_review.json - re-render and mark fixed after QC (signal: {'key': 'out\\\\2026-12-24\\\\video.mp4:black', 'channel': 'ExSticks2.0', 'file': 'o)",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-24T13:03:01+05:30",
+   "role": "bug",
+   "kind": "fix",
+   "text": "cloud smoothness: Flaw Hunter on the runner now clones all three studios (best-effort, falls back to growth-only) and installs their deps, so cloud verdicts cover 140 files/4 suites like local; all workflow commit-back steps retry pull+push 3x (daily #2 died on a one-shot push race) [guard: growth tests + dispatched bug-hunt run result]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-24T13:04:01+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
