@@ -297,7 +297,7 @@ async function gh(method, path, body) {
   if (res.status === 403 && rem === "0") {
     const reset = Number(res.headers.get("X-RateLimit-Reset") || 0) * 1000;
     const when = reset
-      ? new Date(reset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      ? new Date(reset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true })
       : "soon";
     toast("GitHub API limit reached - it resets at " + when, "err");
   }
@@ -1431,7 +1431,7 @@ async function loadProduction() {
         + _esc(short) + ": " + _esc(label) + "</span>";
     }).join("") || '<span class="muted">no channels</span>';
     when.textContent = d.checked
-      ? "checked " + new Date(d.checked).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      ? "checked " + new Date(d.checked).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true })
       : "";
   } catch (e) {
     chips.innerHTML = '<span class="muted">status unavailable</span>';
@@ -1707,7 +1707,7 @@ async function loadTeam() {
     if (dot) dot.classList.toggle("on", activeN > 0);
     if (foot) {
       const want = (d.generated_at
-        ? "live \u00b7 updated " + new Date(d.generated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        ? "live \u00b7 updated " + new Date(d.generated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true })
           + " \u00b7 " + activeN + " active"
         : "live");
       typeFooter(foot, want);
@@ -1732,15 +1732,6 @@ const AVATAR_HUE = { boss: "#e8b64c", source: "#7fd6a8", script: "#9fb7d8",
 
 let _chatFilter = "";
 let _chatLast = [];
-// sent from this device, not yet on the bus (the bus only learns them
-// at the next publish) - kept so they never vanish mid-flight
-let _outbox = [];
-try { _outbox = JSON.parse(localStorage.getItem("chatOutbox") || "[]"); }
-catch (e) { _outbox = []; }
-function _saveOutbox() {
-  try { localStorage.setItem("chatOutbox", JSON.stringify(_outbox)); }
-  catch (e) {}
-}
 function _chatRender(recent) {
   const log = $("teamChat");
   if (!log) return;
@@ -1750,15 +1741,6 @@ function _chatRender(recent) {
     ? all.filter((m) => ((m.text || "") + " " + (m.role || ""))
         .toLowerCase().includes(_chatFilter))
     : all;
-  // retire outbox rows once the bus echoes them
-  const busTexts = new Set(all.map((m) => (m.text || "").trim()));
-  const before = _outbox.length;
-  _outbox = _outbox.filter((o) => !busTexts.has((o.text || "").trim()));
-  if (_outbox.length !== before) _saveOutbox();
-  for (const o of _outbox) {
-    msgs.push({ ts: o.ts, role: "user", kind: "sent \u00b7 waiting for sync",
-                text: o.text });
-  }
   const cnt = $("chatCount");
   if (cnt) cnt.textContent = _chatFilter
     ? msgs.length + " of " + all.length : "";
@@ -1770,7 +1752,9 @@ function _chatRender(recent) {
   let lastDay = "";
   let prev = null;
   log.innerHTML = msgs.map((m) => {
-    const day = (m.ts || "").slice(0, 10);
+    const _d = new Date(m.ts || "");
+    const day = isNaN(_d) ? (m.ts || "").slice(0, 10)
+      : _d.toLocaleDateString("en-CA"); // real local day (cloud ts are UTC)
     const sep = day !== lastDay
       ? '<div class="csep">' + _esc(day) + "</div>" : "";
     lastDay = day;
@@ -1782,11 +1766,12 @@ function _chatRender(recent) {
     const name = mine ? "You" : (m.role || "?");
     const col = AVATAR_HUE[m.role] || "#8fa3c0";
     const ini = name.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase();
-    const when = (m.ts || "").slice(11, 16);
+    const when = isNaN(_d) ? "" : _d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true });
+    const title = isNaN(_d) ? (m.ts || "") : _d.toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
     return sep + '<div class="cmsg' + (mine ? " mine" : "")
       + (grouped ? " grouped" : "") + '">'
       + '<span class="cavatar" style="background:' + col + '">' + _esc(ini) + "</span>"
-      + '<div class="cbubble"><div class="chead" title="' + _esc(m.ts || "") + '"><b>' + _esc(name) + "</b> "
+      + '<div class="cbubble"><div class="chead" title="' + _esc(title) + '"><b>' + _esc(name) + "</b> "
       + _esc(m.kind || "") + " \u00b7 " + _esc(when)
       + "</div>"
       + '<div class="ctext">' + _esc(m.text) + "</div></div></div>";
@@ -1830,21 +1815,19 @@ async function sendChat() {
   inp.value = "";
   _chatRender([...(_chatLast || []), { ts: new Date().toISOString(),
     role: "user", kind: "sending", text }]);
-  _outbox.push({ ts: new Date().toISOString(), text });
-  _saveOutbox();
   const r = await gh("PUT", CHAT_CONTENTS, body);
   $("chatSend").disabled = false;
   if (r.status === 200 || r.status === 201) {
-    setStatus("message sent - the agents see it at their next sync", "ok");
-    _chatRender(_chatLast);
+    setStatus("message sent to the team", "ok");
+    loadTeam();
   } else if (r.status === 401 || r.status === 403) {
     setStatus("token rejected - check the scope (repo+workflow)", "err");
-    _outbox = _outbox.filter((o) => o.text !== text); _saveOutbox();
     inp.value = text;               // keep the text to retry
+    loadTeam();                     // roll the optimistic bubble back
   } else {
     setStatus("could not send: HTTP " + r.status, "err");
-    _outbox = _outbox.filter((o) => o.text !== text); _saveOutbox();
     inp.value = text;
+    loadTeam();
   }
 }
 
@@ -2075,11 +2058,6 @@ function init() {
   }, 1000);
   const _cs = $("chatSend");
   if (_cs) _cs.addEventListener("click", sendChat);
-  const _cc = $("chatConnect");
-  if (_cc) _cc.addEventListener("click", (ev) => {
-    ev.preventDefault();
-    $("setup").hidden = false; tokenEl.focus();
-  });
   const _ci = $("chatInput");
   if (_ci) _ci.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter") { ev.preventDefault(); sendChat(); }

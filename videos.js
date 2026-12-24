@@ -62,18 +62,13 @@ let vchannel = localStorage.getItem("mf_vchannel") || "exsticks2";
  * what their studio posted (their repos carry the state files). */
 const CHANNELS = [
   { id: "exsticks2", label: "ExSticks", media: true },
-  // Extras and ExDoc now get real media entries from the vault push;
-  // until the first entry lands they fall back to their studio log
-  { id: "extras1", label: "Extras", media: true,
+  { id: "extras1", label: "Extras", media: false,
     repo: "exstras141-arch/news-studio", file: "state/insights.json",
     kind: "videos" },
-  { id: "exdoc", label: "ExDoc", media: true,
+  { id: "exdoc", label: "ExDoc", media: false,
     repo: "exstras141-arch/exdocumentary", file: "state/history.json",
     kind: "history" },
 ];
-// an entry belongs to the channel that rendered it (old entries
-// predate the field and are ExSticks')
-function _chanOf(e) { return e.channel || "exsticks2"; }
 let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
 let current = null;
@@ -133,10 +128,8 @@ async function loadIndex() {
   // contents API is only a fallback (unauthenticated quota is 60/hour
   // per IP and the gallery used to blank out when it ran out).
   try {
-    // the Pages copy, not raw.githubusercontent: the raw CDN can lag a
-    // push by minutes and the gallery showed yesterday's index
-    const r = await fetch("https://exstras141-arch.github.io/"
-      + "exsticks-app/videos.json?v=" + Date.now(), { cache: "no-store" });
+    const r = await fetch("https://raw.githubusercontent.com/" + INDEX_REPO
+      + "/main/videos.json?v=" + Date.now(), { cache: "no-store" });
     if (r.ok) data = await r.json();
   } catch (e) { data = null; }
 
@@ -156,7 +149,7 @@ async function loadIndex() {
   }
   entries = data;
   entries.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  applyChannel();
+  renderGallery();
 }
 
 function statusBadge(e) {
@@ -291,7 +284,7 @@ function visibleEntries() {
 function renderGallery() {
   const g = $("gallery");
   renderSegs();
-  const shown = visibleEntries().filter((e) => _chanOf(e) === vchannel);
+  const shown = visibleEntries();
   if (!shown.length) {
     g.innerHTML = segment === "instagram"
       ? '<div class="muted">no Reels posted yet - the first one lands at '
@@ -301,83 +294,68 @@ function renderGallery() {
   }
   g.innerHTML = "";
   for (const e of shown) {
-    // one entry can carry two videos - the long (or full) one and the
-    // Short. Each becomes its own card so BOTH are always visible.
-    const items = [{ kind: "long", src: e.video || "", thumb: e.thumb || "" }];
-    if (e.short || e.short_thumb) {
-      items.push({ kind: "short", src: e.short || "",
-                   thumb: e.short_thumb || "" });
+    const card = document.createElement("div");
+    card.className = "vcard";
+    const flagN = openFlags.filter((f) => f.date === e.date).length;
+    card.innerHTML =
+      '<div class="vthumb" data-date="' + e.date + '">'
+      + (e.thumb ? '<img loading="lazy" src="' + e.thumb + '" alt=""'
+                 // deleted YT video: img.youtube answers 404 but still
+                 // sends a decodable 120px gray box (a real hqdefault is
+                 // 480px), so neither handler alone is enough - drop any
+                 // thumb that decodes below the real size
+                 + ' onload="if(this.naturalWidth<480)this.remove()"'
+                 + ' onerror="this.remove()">'
+                 : '<div class="vthumb-empty">&#9654;</div>')
+      + (e.video ? '<span class="vplay">&#9654;</span>' : "")
+      + (flagN ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
+      + "</div>"
+      + '<div class="vinfo">'
+      + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
+      + statusBadge(e) + igBadge(e) + "</div>"
+      + '<div class="vtitle">' + escapeHtml(e.title || "Short") + "</div>"
+      + '<div class="vviews">' + viewsHtml(e) + "</div>"
+      + "</div>";
+    const thumb = card.querySelector(".vthumb");
+    // a dead YouTube thumb (deleted video) leaves the placeholder,
+    // not a blank box - the img handlers only removed the image
+    const timg = thumb ? thumb.querySelector("img") : null;
+    // the inline onerror can fire before this code runs (cached
+    // 404), leaving the box empty - restore the placeholder
+    if (thumb && e.thumb && !timg
+        && !thumb.querySelector(".vthumb-empty")) {
+      const ph0 = document.createElement("div");
+      ph0.className = "vthumb-empty";
+      ph0.innerHTML = "&#9654;";
+      thumb.prepend(ph0);
     }
-    for (const it of items) {
-      const card = document.createElement("div");
-      card.className = "vcard";
-      const flagN = openFlags.filter((f) => f.date === e.date).length;
-      card.innerHTML =
-        '<div class="vthumb" data-date="' + e.date + '">'
-        + '<span class="vkind ' + it.kind + '">'
-        + (it.kind === "short" ? "SHORT" : "LONG") + "</span>"
-        + (it.thumb ? '<img loading="lazy" src="' + it.thumb + '" alt="">'
-                    : '<div class="vthumb-empty">&#9654;</div>')
-        + (it.src ? '<span class="vplay">&#9654;</span>' : "")
-        + (it.kind === "long" && flagN
-           ? '<span class="vflag">' + flagN + " &#9873;</span>" : "")
-        + "</div>"
-        + '<div class="vinfo">'
-        + '<div class="vdate">' + e.date
-        + ' <span class="vkind-inline ' + it.kind + '">'
-        + (it.kind === "short" ? "SHORT" : "LONG") + "</span> "
-        + sourceBadge(e) + " "
-        + statusBadge(e) + (it.kind === "long" ? igBadge(e) : "") + "</div>"
-        + '<div class="vtitle">' + escapeHtml(e.title || "Short")
-        + (it.kind === "short" ? " &middot; Short" : "") + "</div>"
-        + '<div class="vviews">'
-        + (it.kind === "long" ? viewsHtml(e) : "") + "</div>"
-        + "</div>";
-      const thumb = card.querySelector(".vthumb");
-      const timg = thumb ? thumb.querySelector("img") : null;
-      // the inline handlers are gone: assigned handlers below own the box
-      if (thumb && it.thumb && !timg
-          && !thumb.querySelector(".vthumb-empty")) {
-        const ph0 = document.createElement("div");
-        ph0.className = "vthumb-empty";
-        ph0.innerHTML = "&#9654;";
-        thumb.prepend(ph0);
-      }
-      if (timg) {
-        const fallback = () => {
-          if (thumb.querySelector(".vthumb-empty")) return;
-          const ph = document.createElement("div");
-          ph.className = "vthumb-empty";
-          ph.innerHTML = "&#9654;";
-          if (timg.isConnected) timg.replaceWith(ph);
-          else thumb.prepend(ph);
-        };
-        timg.onerror = fallback;
-        timg.onload = () => {
-          if (timg.naturalWidth && timg.naturalWidth < 480) { fallback(); return; }
-          // a landscape (long) thumb is letterboxed, never cropped -
-          // the 9:16 box was cutting off most of the 16:9 frame
-          if (timg.naturalHeight && timg.naturalWidth > timg.naturalHeight) {
-            thumb.classList.add("land");
-          }
-        };
-      }
-      thumb.tabIndex = 0;
-      thumb.setAttribute("role", "button");
-      thumb.setAttribute("aria-label", "open " + (e.title || "Short"));
-      const open = () => openPlayer(Object.assign({}, e, {
-        video: it.src, thumb: it.thumb,
-        title: (e.title || "Short") + (it.kind === "short" ? " - Short" : ""),
-      }));
-      thumb.addEventListener("click", open);
-      thumb.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          open();
-        }
-      });
-      g.appendChild(card);
+    if (timg) {
+      // `thumb` is captured now: the inline handlers remove the img,
+      // so timg.parentElement is null by the time a listener runs
+      const fallback = () => {
+        if (thumb.querySelector(".vthumb-empty")) return;
+        const ph = document.createElement("div");
+        ph.className = "vthumb-empty";
+        ph.innerHTML = "&#9654;";
+        if (timg.isConnected) timg.replaceWith(ph);
+        else thumb.prepend(ph);
+      };
+      // property assignment REPLACES the inline onerror/onload
+      // handlers (they used to win the race and remove the img)
+      timg.onerror = fallback;
+      timg.onload = () => { if (timg.naturalWidth < 480) fallback(); };
     }
+    thumb.tabIndex = 0;
+    thumb.setAttribute("role", "button");
+    thumb.setAttribute("aria-label", "open " + (e.title || "Short"));
+    thumb.addEventListener("click", () => openPlayer(e));
+    thumb.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        openPlayer(e);
+      }
+    });
+    g.appendChild(card);
   }
 }
 
@@ -569,8 +547,7 @@ function buildChannels() {
 
 function applyChannel() {
   const ch = CHANNELS.find((c) => c.id === vchannel) || CHANNELS[0];
-  const hasMedia = (entries || []).some((e) => _chanOf(e) === ch.id);
-  const media = !!ch.media && (hasMedia || !ch.repo);
+  const media = !!ch.media;
   $("segs").hidden = !media;
   document.querySelector(".vaultbar").hidden = !media;
   $("countsWhen").hidden = !media;
