@@ -60,14 +60,13 @@ let vchannel = localStorage.getItem("mf_vchannel") || "exsticks2";
 
 /* one vault per channel: ExSticks has the media index, the others log
  * what their studio posted (their repos carry the state files). */
+// every channel is a playable media vault (owner 2026-12-25): the
+// extras/exdoc tabs used to hide the gallery behind a token-gated
+// text log even though their vault files + index entries existed
 const CHANNELS = [
   { id: "exsticks2", label: "ExSticks", media: true },
-  { id: "extras1", label: "Extras", media: false,
-    repo: "exstras141-arch/news-studio", file: "state/insights.json",
-    kind: "videos" },
-  { id: "exdoc", label: "ExDoc", media: false,
-    repo: "exstras141-arch/exdocumentary", file: "state/history.json",
-    kind: "history" },
+  { id: "extras1", label: "Extras", media: true },
+  { id: "exdoc", label: "ExDoc", media: true },
 ];
 let sort = localStorage.getItem("mf_vsort") || "new";
 let openFlags = [];
@@ -239,8 +238,8 @@ async function loadCounts() {
 
 /* ------------------------------------------------------------ segments */
 function segCount(seg) {
-  return entries.filter((e) => (seg === "instagram" ? !!e.instagram : true)
-  ).length;
+  return entries.filter((e) => (e.channel || "exsticks2") === vchannel
+    && (seg === "instagram" ? !!e.instagram : true)).length;
 }
 
 function renderSegs() {
@@ -266,7 +265,9 @@ function viewsOf(e) {
 
 /** The gallery list after the segment, the search box and the sort. */
 function visibleEntries() {
-  let list = entries.filter(inSegment);
+  // every video under ITS OWN channel tab (owner 2026-12-25)
+  let list = entries.filter((e) => (e.channel || "exsticks2") === vchannel
+    && inSegment(e));
   if (statusFilter !== "all") {
     list = list.filter((e) => (e.status || "rendered") === statusFilter);
   }
@@ -280,6 +281,68 @@ function visibleEntries() {
   else list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   return list;
 }
+
+let expandedCard = null;
+
+function kindBadges(e) {
+  let out = "";
+  if (e.video) out += '<span class="badge success">LONG</span>';
+  if (e.short && (e.channel || "exsticks2") !== "exsticks2")
+    out += '<span class="badge in_progress">SHORT</span>';
+  return out;
+}
+
+function toggleExpand(card, e) {
+  const box = card.querySelector(".vexpand");
+  const opening = box.hidden;
+  if (expandedCard && expandedCard !== card) toggleExpand(expandedCard, e);
+  if (!opening) {
+    const v = box.querySelector("video");
+    if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    box.hidden = true;
+    card.classList.remove("open");
+    if (expandedCard === card) expandedCard = null;
+    return;
+  }
+  expandedCard = card;
+  card.classList.add("open");
+  const live = platformMeta(e);
+  const srcBtn = (label, url, on) =>
+    '<button type="button" class="badge srcbtn' + (on ? " on" : "")
+    + '" data-src="' + url + '">' + label + "</button>";
+  let btns = "";
+  if (e.video) btns += srcBtn("LONG", e.video, true);
+  if (e.short && (e.channel || "exsticks2") !== "exsticks2")
+    btns += srcBtn("SHORT", e.short, !e.video);
+  box.innerHTML =
+    (e.video || e.short
+      ? '<video controls preload="none" playsinline src="'
+        + (e.video || e.short) + '"></video>'
+      : '<div class="muted">no vault file for this entry</div>')
+    + '<div class="vexp-meta">' + btns + " " + sourceBadge(e) + " "
+    + statusBadge(e) + " " + igBadge(e)
+    + (e.size ? " <span class='muted'>" + (e.size / 1e6).toFixed(1)
+      + " MB</span>" : "")
+    + (e.youtube
+      ? ' <a class="badge success" target="_blank" rel="noopener" href="https://youtu.be/'
+        + e.youtube + '">YouTube &#8599;</a>' : "")
+    + (e.video
+      ? ' <a class="badge" download href="' + e.video
+        + '">download &#8595;</a>' : "")
+    + (live ? "<br>" + live : "") + "</div>";
+  box.hidden = false;
+  box.querySelectorAll(".srcbtn").forEach((b) => {
+    b.addEventListener("click", (ev2) => {
+      ev2.stopPropagation();
+      const v = box.querySelector("video");
+      if (v) { v.src = b.dataset.src; v.play().catch(() => {}); }
+      box.querySelectorAll(".srcbtn").forEach((x) =>
+        x.classList.toggle("on", x === b));
+    });
+  });
+  card.scrollIntoView({ block: "nearest" });
+}
+
 
 function renderGallery() {
   const g = $("gallery");
@@ -312,10 +375,11 @@ function renderGallery() {
       + "</div>"
       + '<div class="vinfo">'
       + '<div class="vdate">' + e.date + " " + sourceBadge(e) + " "
-      + statusBadge(e) + igBadge(e) + "</div>"
+      + statusBadge(e) + igBadge(e) + kindBadges(e) + "</div>"
       + '<div class="vtitle">' + escapeHtml(e.title || "Short") + "</div>"
       + '<div class="vviews">' + viewsHtml(e) + "</div>"
-      + "</div>";
+      + "</div>"
+      + '<div class="vexpand" hidden></div>';
     const thumb = card.querySelector(".vthumb");
     // a dead YouTube thumb (deleted video) leaves the placeholder,
     // not a blank box - the img handlers only removed the image
@@ -347,13 +411,16 @@ function renderGallery() {
     }
     thumb.tabIndex = 0;
     thumb.setAttribute("role", "button");
-    thumb.setAttribute("aria-label", "open " + (e.title || "Short"));
-    thumb.addEventListener("click", () => openPlayer(e));
+    thumb.setAttribute("aria-label", "expand " + (e.title || "Short"));
     thumb.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
-        openPlayer(e);
+        toggleExpand(card, e);
       }
+    });
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest("a, button, video")) return;
+      toggleExpand(card, e);
     });
     g.appendChild(card);
   }
