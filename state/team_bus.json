@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T09:04:02+05:30",
+ "generated_at": "2026-12-25T09:14:24+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,11 +8,11 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 1370.1,
+   "age_min": 1380.4,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 4,
+   "xp": 4,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T04:43:58+00:00",
@@ -28,11 +28,11 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 1370.1,
+   "age_min": 1380.5,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 2,
+   "xp": 2,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T04:43:57+00:00",
@@ -48,11 +48,11 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 2249.8,
+   "age_min": 2260.2,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 1,
+   "xp": 1,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-23T19:34:12+05:30",
@@ -68,11 +68,11 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 2249.8,
+   "age_min": 2260.2,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 1,
+   "xp": 1,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-23T19:34:12+05:30",
@@ -87,18 +87,18 @@
    "name": "Visuals Director",
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
-   "state": "idle",
-   "age_min": 1164.8,
+   "state": "active",
+   "age_min": 1.2,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 5,
+   "xp": 5,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T13:39:14+05:30",
+    "ts": "2026-12-25T09:13:14+05:30",
     "role": "visuals",
     "kind": "fix",
-    "text": "production starts strictly at 17:00 IST on every channel: local ExDocRender back to 17:00 (was my 17:15 stagger), MindFrameRender verified 17:00, both WakeToRun; cloud News split into 17:00 render-only produce + 21:00 artifact-fed post (fresh-render fallback, stale-artifact guard); cloud ExDoc gains 17:00 render slot with posting gated to 21:30; vault push moved to 17:30 so renders alone own 17:00 [guard: news+exdoc suites PASS (cron checks) + YAML parse + dispatched runs show correct job gating (news post skipped on dispatch)]",
+    "text": "Dec24 ExDoc case left unposted per owner decision (cloud artifacts #13/#14 expire on retention; Halifax remake already fills the Dec24 slot) - do not retry/post it [guard: owner decision 2026-12-25]",
     "artifact": ""
    }
   },
@@ -108,11 +108,11 @@
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
    "state": "idle",
-   "age_min": 1163.5,
+   "age_min": 1173.9,
    "duty": "17:00-23:00",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 5,
+   "xp": 5,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T13:40:30+05:30",
@@ -127,18 +127,18 @@
    "name": "Publisher",
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
-   "state": "idle",
-   "age_min": 1251.0,
+   "state": "active",
+   "age_min": 3.4,
    "duty": "21:00-23:05",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T12:13:01+05:30",
+    "ts": "2026-12-25T09:10:58+05:30",
     "role": "poster",
     "kind": "fix",
-    "text": "Extras cross-runner dedupe: uploads-playlist posted-today check by kind (title match let PC+cloud post two longs on 2026-12-23); cloud produce slot 17:00->21:00 IST so the 20:55 guard no longer kills the post step and loses the render [guard: news-studio tests/test_regressions.py + kind-aware smoke]",
+    "text": "IG client is session-first: a cached session (local login or cloud IG_SESSION_JSON secret) validates via timeline feed with NO password demanded - cloud IG runs died at the password gate (#56) [guard: mindframe suites both trees PASS]",
     "artifact": ""
    }
   },
@@ -148,11 +148,11 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 776.6,
+   "age_min": 787.0,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 6,
+   "xp": 6,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T14:37:24+00:00",
@@ -167,18 +167,18 @@
    "name": "Error Fixer",
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
-   "state": "idle",
-   "age_min": 1251.0,
+   "state": "active",
+   "age_min": 3.4,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T12:13:02+05:30",
+    "ts": "2026-12-25T09:10:58+05:30",
     "role": "errorfix",
     "kind": "fix",
-    "text": "post-check verifies the Extras Short subfolder and flags zero packages after 21:00; PostingCatchup/GrowthBusPublish/GrowthVaultPush added to schedule.py (tasks existed but not in source of truth) [guard: post_check.py + selftest 51/51]",
+    "text": "production check reads last-post from studio ORIGIN too (fetch + ls-tree latest dirs): PC-off cloud posts no longer false-STALLED; git_sync push now pull-rebases and retries 3x instead of silently losing the noon render state [guard: production_check flipped ExSticks+Extras to Dec24 IN PRODUCTION on live data]",
     "artifact": ""
    }
   },
@@ -188,11 +188,11 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 1251.0,
+   "age_min": 1261.4,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T12:13:02+05:30",
@@ -208,11 +208,11 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 1370.1,
+   "age_min": 1380.4,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 2,
+   "xp": 2,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T04:43:58+00:00",
@@ -227,18 +227,18 @@
    "name": "Visual Improver",
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
-   "state": "idle",
-   "age_min": 1118.5,
+   "state": "active",
+   "age_min": 5.7,
    "duty": "",
-   "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "level": 3,
+   "tasks": 22,
+   "xp": 2,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T14:25:33+05:30",
+    "ts": "2026-12-25T09:08:42+05:30",
     "role": "visual_improver",
     "kind": "upgrade",
-    "text": "visual upgrade applied [mindframe-phonk-story-cues] mindframe-studio: Story-aligned phonk cues: riser into the turn, impact on it, hit+stab on the winner reveal (was an empty cue list) - suite PASS, QC sample in visual_qc, local tree edited (uncommitted - owner reconciles); cloud-clone pushed c634192; verified: local OK; cloud-clone origin OK - upcoming renders (next 17:00 chain) will use it",
+    "text": "visual upgrade already present [news-structures-everest-greatwall-sydney-liberty] (4 new landmark structures: Everest snow peaks, Great Wall, Sydney Opera House sails, Statue of Liberty) - verified in all trees",
     "artifact": ""
    }
   },
@@ -247,15 +247,15 @@
    "name": "Flaw Hunter",
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
-   "state": "idle",
-   "age_min": 48.1,
+   "state": "active",
+   "age_min": 10.1,
    "duty": "24/7",
-   "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "level": 7,
+   "tasks": 62,
+   "xp": 2,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T02:45:55+00:00",
+    "ts": "2026-12-25T03:34:18+00:00",
     "role": "bug",
     "kind": "hunt",
     "text": "CLEAN - 255 py + 4 js files, 4 suites green",
@@ -268,11 +268,11 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 1222.9,
+   "age_min": 1233.2,
    "duty": "",
    "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "tasks": 4,
+   "xp": 4,
    "xp_need": 10,
    "last": {
     "ts": "2026-12-24T12:41:10+05:30",
@@ -287,107 +287,23 @@
    "name": "Self-Improver",
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
-   "state": "idle",
-   "age_min": 949.0,
+   "state": "active",
+   "age_min": 9.4,
    "duty": "",
-   "level": 1,
-   "tasks": 0,
-   "xp": 0,
+   "level": 4,
+   "tasks": 32,
+   "xp": 2,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T17:15:01+05:30",
+    "ts": "2026-12-25T09:05:01+05:30",
     "role": "selfimprove",
-    "kind": "cycle",
-    "text": "continuous cycle alive - metrics today: sources=5 wins=7 lessons=5 hooks=2; no change was due this cycle",
+    "kind": "tune",
+    "text": "agent improvement proposed [agent-prod-stalled] @errorfix: production check shows a STALLED channel - inspect its cloud run, tasks and last post; fix and verify IN PRODUCTION (signal: ExSticks2.0, Extras1.0, ExDocumentary)",
     "artifact": ""
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-24T16:00:40+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T16:00:40+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T16:46:43+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T16:46:43+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T17:14:07+00:00",
-   "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=5 wins=7 lessons=5 hooks=2; no change was due this cycle",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T17:14:07+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T17:26:24+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T17:26:25+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T17:39:13+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 3 upgrade(s), next in backlog: none - research queue",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T17:39:14+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T18:06:57+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T18:06:57+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
   {
    "ts": "2026-12-24T18:41:59+00:00",
    "role": "visual_improver",
@@ -760,6 +676,20 @@
    "artifact": ""
   },
   {
+   "ts": "2026-12-25T03:34:18+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T03:34:18+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
    "ts": "2026-12-24T13:44:01+05:30",
    "role": "user",
    "kind": "chat",
@@ -859,6 +789,76 @@
   },
   {
    "ts": "2026-12-25T09:04:01+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:05:01+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "research up to date (cached today) (59 results across channels, Tavily)",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:05:01+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "agent improvement proposed [agent-prod-stalled] @errorfix: production check shows a STALLED channel - inspect its cloud run, tasks and last post; fix and verify IN PRODUCTION (signal: ExSticks2.0, Extras1.0, ExDocumentary)",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:08:42+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual research refreshed (30 sources) - top: Faceless YouTube Channel Ideas for 2026: No Face, Big Impact; YouTube Trends to Watch for the Rest of 2026; The New Rules For Faceless Channels in 2026",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:08:42+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; Non-Robotic AI Voice Clones for YouTube: 2026 Guide | Narration Box; YouTube Voice Over: How to Create Better Narration",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:08:42+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade already present [news-structures-everest-greatwall-sydney-liberty] (4 new landmark structures: Everest snow peaks, Great Wall, Sydney Opera House sails, Statue of Liberty) - verified in all trees",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:10:58+05:30",
+   "role": "errorfix",
+   "kind": "fix",
+   "text": "production check reads last-post from studio ORIGIN too (fetch + ls-tree latest dirs): PC-off cloud posts no longer false-STALLED; git_sync push now pull-rebases and retries 3x instead of silently losing the noon render state [guard: production_check flipped ExSticks+Extras to Dec24 IN PRODUCTION on live data]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:10:58+05:30",
+   "role": "poster",
+   "kind": "fix",
+   "text": "IG client is session-first: a cached session (local login or cloud IG_SESSION_JSON secret) validates via timeline feed with NO password demanded - cloud IG runs died at the password gate (#56) [guard: mindframe suites both trees PASS]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:10:59+05:30",
+   "role": "visuals",
+   "kind": "fix",
+   "text": "cloud fallback stages today's VAULT pair (video+its meta) and posts that exact package instead of regenerating a divergent story from a stale ledger (split YT/IG twins 2026-12-24); wake pile-up staggering: non-render tasks carry PT1-4M RandomDelay, renders/posts untouched [guard: mindframe suites PASS + task XML RandomDelay verified]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:13:14+05:30",
+   "role": "visuals",
+   "kind": "fix",
+   "text": "Dec24 ExDoc case left unposted per owner decision (cloud artifacts #13/#14 expire on retention; Halifax remake already fills the Dec24 slot) - do not retry/post it [guard: owner decision 2026-12-25]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T09:14:23+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
