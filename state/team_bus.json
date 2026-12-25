@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T10:08:27+00:00",
+ "generated_at": "2026-12-25T15:44:29+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 323.3,
+   "age_min": 329.3,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -28,7 +28,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 323.3,
+   "age_min": 329.3,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 316.0,
+   "age_min": 322.1,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 316.0,
+   "age_min": 322.1,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -88,7 +88,7 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "idle",
-   "age_min": 310.5,
+   "age_min": 316.6,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -108,7 +108,7 @@
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
    "state": "idle",
-   "age_min": 1558.0,
+   "age_min": 1564.0,
    "duty": "17:00-23:00",
    "level": 1,
    "tasks": 5,
@@ -128,7 +128,7 @@
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
    "state": "idle",
-   "age_min": 352.6,
+   "age_min": 358.6,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 4,
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 1171.1,
+   "age_min": 1177.1,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 302.1,
+   "age_min": 308.1,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -188,7 +188,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 323.3,
+   "age_min": 329.3,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -208,7 +208,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 323.3,
+   "age_min": 329.3,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -227,19 +227,19 @@
    "name": "Visual Improver",
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
-   "state": "idle",
-   "age_min": 51.6,
+   "state": "active",
+   "age_min": 11.7,
    "duty": "",
-   "level": 4,
-   "tasks": 38,
-   "xp": 8,
+   "level": 5,
+   "tasks": 42,
+   "xp": 2,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T09:16:49+00:00",
+    "ts": "2026-12-25T15:32:47+05:30",
     "role": "visual_improver",
-    "kind": "cycle",
-    "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-    "artifact": "m20261225091649107"
+    "kind": "upgrade",
+    "text": "visual upgrade BLOCKED [exdoc-script-cast-multi-structure] (Realtime code-drawn cast figure (bottom-left bob) + beat-kind seeded backdrops (hook/setup/evidence/turn...)): AssertionError: anchor missing in C:\\Users\\akhash\\exdocumentary\\engine\\renderer.py: '    # under the headline, above the options - the old spot at 1500\\n   ' - reverted exactly, @errorfix to inspect",
+    "artifact": "m20261225153247664"
    }
   },
   {
@@ -247,19 +247,19 @@
    "name": "Flaw Hunter",
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
-   "state": "active",
-   "age_min": 0.0,
+   "state": "idle",
+   "age_min": 101.7,
    "duty": "24/7",
    "level": 8,
-   "tasks": 72,
-   "xp": 2,
+   "tasks": 70,
+   "xp": 0,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T10:08:27+00:00",
+    "ts": "2026-12-25T08:32:46+00:00",
     "role": "bug",
     "kind": "hunt",
     "text": "1 FLAWS - growth-agent/state/production_status.json",
-    "artifact": "m20261225100827638"
+    "artifact": ""
    }
   },
   {
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 305.9,
+   "age_min": 312.0,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -287,65 +287,23 @@
    "name": "Self-Improver",
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
-   "state": "active",
-   "age_min": 20.6,
+   "state": "idle",
+   "age_min": 39.1,
    "duty": "",
    "level": 5,
-   "tasks": 41,
-   "xp": 1,
+   "tasks": 42,
+   "xp": 2,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T09:47:54+00:00",
+    "ts": "2026-12-25T15:05:21+05:30",
     "role": "selfimprove",
     "kind": "tune",
-    "text": "research up to date (cached today) (59 results across channels, Tavily)",
-    "artifact": "m20261225094754022"
+    "text": "research up to date (cached today) (89 results across channels, Tavily)",
+    "artifact": "m20261225150521996"
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-25T09:13:14+05:30",
-   "role": "visuals",
-   "kind": "fix",
-   "text": "Dec24 ExDoc case left unposted per owner decision (cloud artifacts #13/#14 expire on retention; Halifax remake already fills the Dec24 slot) - do not retry/post it [guard: owner decision 2026-12-25]",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T09:14:23+05:30",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T09:16:43+05:30",
-   "role": "web",
-   "kind": "fix",
-   "text": "shell updates now reach installed PWAs: SW cache v3->v4, app.js duty03, app checks reg.update() every 30 min and toasts on new version (app.js-only deploys were stranded in long-lived sessions/SW) [guard: clone suite SW v4 + update-check PASS + live sw.js v4 verified]",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T09:20:08+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "research up to date (cached today) (59 results across channels, Tavily)",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T09:23:47+05:30",
-   "role": "visual_improver",
-   "kind": "upgrade",
-   "text": "visual upgrade already present [exdoc-backdrop-lightshaft] (Seeded diagonal light shaft in the case-board backdrop (every 3rd case, cached - zero per-frame cost)) - verified in all trees",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T09:24:27+05:30",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
   {
    "ts": "2026-12-25T09:31:45+05:30",
    "role": "visuals",
@@ -823,46 +781,88 @@
    "artifact": "m20261225091650110"
   },
   {
-   "ts": "2026-12-25T09:20:04+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "1 FLAWS - growth-agent/state/production_status.json",
-   "artifact": "m20261225092004581"
+   "ts": "2026-12-25T14:50:12+05:30",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": "m20261225145012148"
   },
   {
-   "ts": "2026-12-25T09:20:05+00:00",
+   "ts": "2026-12-25T14:54:41+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261225092005883"
+   "artifact": "m20261225145441784"
   },
   {
-   "ts": "2026-12-25T09:47:54+00:00",
+   "ts": "2026-12-25T15:04:37+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225150437688"
+  },
+  {
+   "ts": "2026-12-25T15:05:21+05:30",
    "role": "selfimprove",
    "kind": "tune",
-   "text": "research up to date (cached today) (59 results across channels, Tavily)",
-   "artifact": "m20261225094754022"
+   "text": "research up to date (cached today) (89 results across channels, Tavily)",
+   "artifact": "m20261225150521996"
   },
   {
-   "ts": "2026-12-25T09:47:54+00:00",
+   "ts": "2026-12-25T15:14:01+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261225094754026"
+   "artifact": "m20261225151401672"
   },
   {
-   "ts": "2026-12-25T10:08:27+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "1 FLAWS - growth-agent/state/production_status.json",
-   "artifact": "m20261225100827638"
-  },
-  {
-   "ts": "2026-12-25T10:08:27+00:00",
+   "ts": "2026-12-25T15:24:06+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261225100827936"
+   "artifact": "m20261225152406860"
+  },
+  {
+   "ts": "2026-12-25T15:26:08+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual research refreshed (30 sources) - top: How To Make Viral Faceless AI Videos In 2026; YouTube faceless channels, explained: how the model actually works · CTRmaxxing; YouTube Trends to Watch for the Rest of 2026",
+   "artifact": "m20261225152608076"
+  },
+  {
+   "ts": "2026-12-25T15:26:08+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; Non-Robotic AI Voice Clones for YouTube: 2026 Guide | Narration Box; YouTube Voice Over: How to Create Better Narration",
+   "artifact": "m20261225152608076"
+  },
+  {
+   "ts": "2026-12-25T15:32:47+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [news-script-cast-multi-structure] (Script-matched multi-structure backgrounds (section-matched landmarks) + realtime code-drawn cast figure (bottom-left bob)): AssertionError: suite failed:  - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261225153247664"
+  },
+  {
+   "ts": "2026-12-25T15:32:47+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [exdoc-script-cast-multi-structure] (Realtime code-drawn cast figure (bottom-left bob) + beat-kind seeded backdrops (hook/setup/evidence/turn...)): AssertionError: anchor missing in C:\\Users\\akhash\\exdocumentary\\engine\\renderer.py: '    # under the headline, above the options - the old spot at 1500\\n   ' - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261225153247664"
+  },
+  {
+   "ts": "2026-12-25T15:34:59+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225153459584"
+  },
+  {
+   "ts": "2026-12-25T15:44:28+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225154428424"
   }
  ]
 }
