@@ -2206,6 +2206,12 @@ function init() {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").then((reg) => {
+      // check for a new shell every 30 min: without this an
+      // installed PWA can run yesterday's JS until the OS
+      // revalidates sw.js (up to 24h) - updates must arrive
+      // on their own and prompt via the toast below
+      setInterval(() => { reg.update().catch(() => {}); },
+                  30 * 60 * 1000);
       // a new version is waiting: say it instead of silently running old code
       reg.addEventListener("updatefound", () => {
         const nw = reg.installing;
