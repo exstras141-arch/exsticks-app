@@ -1,8 +1,8 @@
 {
  "phase": "upload",
- "pct": 100.0,
- "detail": "private - publishes 23:00 IST",
- "source": "cloud",
+ "pct": 0.0,
+ "detail": "uploading to YouTube (private)",
+ "source": "local",
  "date": "2026-12-25",
- "updated_at": "2026-12-25T16:09:04+00:00"
+ "updated_at": "2026-12-25T16:43:26+00:00"
 }
