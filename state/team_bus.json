@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T10:14:03+05:30",
+ "generated_at": "2026-12-25T04:49:57+00:00",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -7,18 +7,18 @@
    "name": "Boss",
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
-   "state": "idle",
-   "age_min": 1440.1,
+   "state": "active",
+   "age_min": 4.8,
    "duty": "",
    "level": 1,
-   "tasks": 4,
-   "xp": 4,
+   "tasks": 6,
+   "xp": 6,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T04:43:58+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "boss",
     "kind": "close",
-    "text": "cloud day closed 2026-12-24; bus committed for the PC and the digest",
+    "text": "cloud day closed 2026-12-25; bus committed for the PC and the digest",
     "artifact": ""
    }
   },
@@ -27,15 +27,15 @@
    "name": "Source Collector",
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
-   "state": "idle",
-   "age_min": 1440.1,
+   "state": "active",
+   "age_min": 4.8,
    "duty": "",
    "level": 1,
-   "tasks": 2,
-   "xp": 2,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T04:43:57+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "source",
     "kind": "collect",
     "text": "research refreshed for all channels (see research/)",
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "active",
-   "age_min": 9.8,
+   "age_min": 15.7,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 2319.9,
+   "age_min": 2325.8,
    "duty": "",
    "level": 1,
    "tasks": 1,
@@ -88,17 +88,17 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "active",
-   "age_min": 0.4,
+   "age_min": 2.5,
    "duty": "",
    "level": 1,
-   "tasks": 8,
-   "xp": 8,
+   "tasks": 9,
+   "xp": 9,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T10:13:39+05:30",
+    "ts": "2026-12-25T10:17:29+05:30",
     "role": "visuals",
     "kind": "fix",
-    "text": "real character/subject photography now in visuals + thumbnails: ExDoc curated Commons PD hero images (Halifax, Cooper, Apollo, Deepwater, Somerton) in hook backdrop and both thumbs with credits; Extras runtime Commons search (PD/CC0 in-video backdrop, CC BY in thumbs with credit) with drawn fallback on any failure [guard: suites PASS both studios + rendered QC thumbs viewed (Halifax blast, Zelensky portrait)]",
+    "text": "catchy-visuals wave from Tavily research: ExDoc mid-beat pattern-interrupt pulse + vivid thumb grades; Extras circled number word on long/short thumbs (number window widened to 9 words); ExSticks thumb saturation pop, bigger stroked hook text moved to Shorts safe zone [guard: suites PASS x4 studios + QC renders viewed (vivid Halifax thumb, circled-number Extras thumb, ExSticks pop thumb)]",
     "artifact": ""
    }
   },
@@ -108,7 +108,7 @@
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
    "state": "idle",
-   "age_min": 1233.6,
+   "age_min": 1239.5,
    "duty": "17:00-23:00",
    "level": 1,
    "tasks": 5,
@@ -127,8 +127,8 @@
    "name": "Publisher",
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
-   "state": "active",
-   "age_min": 28.2,
+   "state": "idle",
+   "age_min": 34.1,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 4,
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 846.7,
+   "age_min": 852.6,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 63.1,
+   "age_min": 69.0,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -187,18 +187,18 @@
    "name": "Analytics",
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
-   "state": "idle",
-   "age_min": 1321.0,
+   "state": "active",
+   "age_min": 4.8,
    "duty": "",
    "level": 1,
-   "tasks": 3,
-   "xp": 3,
+   "tasks": 4,
+   "xp": 4,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T12:13:02+05:30",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "analytics",
-    "kind": "fix",
-    "text": "production check reads each channel's own production workflow (a green regressions run was standing in for ExDoc production) [guard: production_check.py output shows exdocumentary.yml #11]",
+    "kind": "measure",
+    "text": "learn.py ran; insights updated (see briefs/*/latest.json)",
     "artifact": ""
    }
   },
@@ -207,15 +207,15 @@
    "name": "Virality Strategist",
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
-   "state": "idle",
-   "age_min": 1440.1,
+   "state": "active",
+   "age_min": 4.8,
    "duty": "",
    "level": 1,
-   "tasks": 2,
-   "xp": 2,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T04:43:58+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "viral",
     "kind": "strategise",
     "text": "improve.py wrote today's upgrades into the briefs",
@@ -228,7 +228,7 @@
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
    "state": "active",
-   "age_min": 21.9,
+   "age_min": 27.8,
    "duty": "",
    "level": 4,
    "tasks": 34,
@@ -248,7 +248,7 @@
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
    "state": "active",
-   "age_min": 12.4,
+   "age_min": 18.3,
    "duty": "24/7",
    "level": 7,
    "tasks": 63,
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 57.3,
+   "age_min": 63.2,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -288,99 +288,22 @@
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
    "state": "active",
-   "age_min": 8.6,
+   "age_min": 0.0,
    "duty": "",
    "level": 4,
-   "tasks": 35,
-   "xp": 5,
+   "tasks": 37,
+   "xp": 7,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T10:05:26+05:30",
+    "ts": "2026-12-25T04:49:56+00:00",
     "role": "selfimprove",
     "kind": "cycle",
-    "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=2; no change was due this cycle",
+    "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
     "artifact": ""
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-24T23:12:02+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T23:27:55+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-24T23:27:55+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:02:31+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:02:31+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:47:58+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [extra-number-query]: reverted (wins 10.0 -> 9.33 - reverted)",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:47:58+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [packaging] extra-number-query: extra_queries = {\"exsticks2\": [\"number first title examples YouTube Shorts\"], \"extras1\": [\"YouTube title with numbers examples\"], \"exdoc\": [\"documentary shorts titles with numbers\"]} - goal wins (number-first titles keep winning - search for more of them); evaluates in 3 days",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:47:58+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:54:21+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 3 upgrade(s), next in backlog: none - research queue",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:54:21+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": ""
-  },
-  {
-   "ts": "2026-12-25T00:59:23+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 255 py + 4 js files, 4 suites green",
-   "artifact": ""
-  },
   {
    "ts": "2026-12-25T00:59:23+00:00",
    "role": "user",
@@ -837,6 +760,55 @@
    "artifact": ""
   },
   {
+   "ts": "2026-12-25T04:45:08+00:00",
+   "role": "boss",
+   "kind": "open",
+   "text": "cloud day 2026-12-25 opened: source -> script -> audio -> visuals -> qc -> errorfix -> analytics -> viral -> visual_improver -> selfimprove -> boss close",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "source",
+   "kind": "collect",
+   "text": "research refreshed for all channels (see research/)",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "analytics",
+   "kind": "measure",
+   "text": "learn.py ran; insights updated (see briefs/*/latest.json)",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "viral",
+   "kind": "strategise",
+   "text": "improve.py wrote today's upgrades into the briefs",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "self_improve.py evaluated the pending change (see state/self.json)",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "boss",
+   "kind": "close",
+   "text": "cloud day closed 2026-12-25; bus committed for the PC and the digest",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:11+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
    "ts": "2026-12-25T10:04:55+05:30",
    "role": "user",
    "kind": "chat",
@@ -859,6 +831,34 @@
   },
   {
    "ts": "2026-12-25T10:14:03+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:15:55+05:30",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:17:29+05:30",
+   "role": "visuals",
+   "kind": "fix",
+   "text": "catchy-visuals wave from Tavily research: ExDoc mid-beat pattern-interrupt pulse + vivid thumb grades; Extras circled number word on long/short thumbs (number window widened to 9 words); ExSticks thumb saturation pop, bigger stroked hook text moved to Shorts safe zone [guard: suites PASS x4 studios + QC renders viewed (vivid Halifax thumb, circled-number Extras thumb, ExSticks pop thumb)]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:49:56+00:00",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:49:56+00:00",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
