@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T17:44:35+00:00",
+ "generated_at": "2026-12-26T23:14:56+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,18 +8,18 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 787.1,
+   "age_min": 2219.8,
    "duty": "",
    "level": 1,
-   "tasks": 8,
-   "xp": 8,
+   "tasks": 6,
+   "xp": 6,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T04:37:29+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "boss",
     "kind": "close",
-    "text": "cloud day closed 2026-12-26; bus committed for the PC and the digest",
-    "artifact": "m20261226043729102"
+    "text": "cloud day closed 2026-12-25; bus committed for the PC and the digest",
+    "artifact": ""
    }
   },
   {
@@ -28,18 +28,18 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 787.1,
+   "age_min": 2219.8,
    "duty": "",
    "level": 1,
-   "tasks": 4,
-   "xp": 4,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T04:37:29+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "source",
     "kind": "collect",
     "text": "research refreshed for all channels (see research/)",
-    "artifact": "m20261226043729097"
+    "artifact": ""
    }
   },
   {
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 2212.2,
+   "age_min": 2212.5,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 2212.2,
+   "age_min": 2212.5,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -88,7 +88,7 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "idle",
-   "age_min": 2206.7,
+   "age_min": 2207.0,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -107,19 +107,19 @@
    "name": "Video Reviewer",
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
-   "state": "idle",
-   "age_min": 3454.1,
+   "state": "active",
+   "age_min": 15.8,
    "duty": "17:00-23:00",
    "level": 1,
-   "tasks": 5,
-   "xp": 5,
+   "tasks": 9,
+   "xp": 9,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T13:40:30+05:30",
+    "ts": "2026-12-26T22:59:06+05:30",
     "role": "review",
-    "kind": "fix",
-    "text": "max re-render attempts per failed file raised 2 -> 5 (owner setting); cooldown/window/escalation gates unchanged [guard: growth tests (MAX_RERENDERS = 5 check)]",
-    "artifact": ""
+    "kind": "blocked",
+    "text": "@visuals @poster HOLD out\\2026-12-26\\final.mp4 (Extras1.0): FAIL duration after 20:30 - fixing now would race the post. Publisher must not post it; re-render + fix first. Fixes: duration: re-render the full script (length collapsed)",
+    "artifact": "m20261226225906344"
    }
   },
   {
@@ -128,7 +128,7 @@
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
    "state": "idle",
-   "age_min": 2248.7,
+   "age_min": 2249.1,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 4,
@@ -148,18 +148,18 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 204.1,
+   "age_min": 3067.5,
    "duty": "",
-   "level": 2,
-   "tasks": 10,
-   "xp": 0,
+   "level": 1,
+   "tasks": 6,
+   "xp": 6,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T14:20:27+00:00",
+    "ts": "2026-12-24T14:37:24+00:00",
     "role": "qc",
     "kind": "review",
     "text": "production verdicts published to the webapp strip",
-    "artifact": "m20261226142027014"
+    "artifact": ""
    }
   },
   {
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 2198.2,
+   "age_min": 2198.5,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -188,18 +188,18 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 787.1,
+   "age_min": 2219.8,
    "duty": "",
    "level": 1,
-   "tasks": 5,
-   "xp": 5,
+   "tasks": 4,
+   "xp": 4,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T04:37:29+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "analytics",
     "kind": "measure",
     "text": "learn.py ran; insights updated (see briefs/*/latest.json)",
-    "artifact": "m20261226043729098"
+    "artifact": ""
    }
   },
   {
@@ -208,18 +208,18 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 787.1,
+   "age_min": 2219.8,
    "duty": "",
    "level": 1,
-   "tasks": 4,
-   "xp": 4,
+   "tasks": 3,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T04:37:29+00:00",
+    "ts": "2026-12-25T04:45:10+00:00",
     "role": "viral",
     "kind": "strategise",
     "text": "improve.py wrote today's upgrades into the briefs",
-    "artifact": "m20261226043729099"
+    "artifact": ""
    }
   },
   {
@@ -227,19 +227,19 @@
    "name": "Visual Improver",
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
-   "state": "idle",
-   "age_min": 39.9,
+   "state": "active",
+   "age_min": 5.4,
    "duty": "",
-   "level": 7,
-   "tasks": 62,
-   "xp": 2,
+   "level": 6,
+   "tasks": 50,
+   "xp": 0,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T17:04:43+00:00",
+    "ts": "2026-12-26T23:09:33+05:30",
     "role": "visual_improver",
     "kind": "cycle",
-    "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-    "artifact": "m20261226170443994"
+    "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: none - research queue",
+    "artifact": "m20261226230933684"
    }
   },
   {
@@ -247,19 +247,19 @@
    "name": "Flaw Hunter",
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
-   "state": "active",
-   "age_min": 0.0,
+   "state": "idle",
+   "age_min": 1854.8,
    "duty": "24/7",
-   "level": 12,
-   "tasks": 119,
-   "xp": 9,
+   "level": 8,
+   "tasks": 73,
+   "xp": 3,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T17:44:34+00:00",
+    "ts": "2026-12-25T10:50:11+00:00",
     "role": "bug",
     "kind": "hunt",
-    "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-    "artifact": "m20261226174434487"
+    "text": "1 FLAWS - growth-agent/state/production_status.json",
+    "artifact": "m20261225105011497"
    }
   },
   {
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 2202.1,
+   "age_min": 2202.4,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -287,582 +287,582 @@
    "name": "Self-Improver",
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
-   "state": "active",
-   "age_min": 17.1,
+   "state": "idle",
+   "age_min": 52.5,
    "duty": "",
-   "level": 7,
-   "tasks": 65,
-   "xp": 5,
+   "level": 5,
+   "tasks": 47,
+   "xp": 7,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-26T17:27:30+00:00",
+    "ts": "2026-12-26T22:22:27+05:30",
     "role": "selfimprove",
     "kind": "cycle",
-    "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-    "artifact": "m20261226172730996"
+    "text": "continuous cycle alive - metrics today: sources=0 wins=7 lessons=5 hooks=0; no change was due this cycle",
+    "artifact": "m20261226222227156"
    }
   }
  ],
  "recent": [
   {
-   "ts": "2026-12-26T05:05:35+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226050535914"
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "analytics",
+   "kind": "measure",
+   "text": "learn.py ran; insights updated (see briefs/*/latest.json)",
+   "artifact": ""
   },
   {
-   "ts": "2026-12-26T05:12:35+00:00",
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "viral",
+   "kind": "strategise",
+   "text": "improve.py wrote today's upgrades into the briefs",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:10+00:00",
    "role": "selfimprove",
    "kind": "tune",
-   "text": "research up to date (cached today) (60 results across channels, Tavily)",
-   "artifact": "m20261226051235007"
+   "text": "self_improve.py evaluated the pending change (see state/self.json)",
+   "artifact": ""
   },
   {
-   "ts": "2026-12-26T05:12:36+00:00",
+   "ts": "2026-12-25T04:45:10+00:00",
+   "role": "boss",
+   "kind": "close",
+   "text": "cloud day closed 2026-12-25; bus committed for the PC and the digest",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:45:11+00:00",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226051236010"
+   "artifact": ""
   },
   {
-   "ts": "2026-12-26T05:44:03+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226054403974"
-  },
-  {
-   "ts": "2026-12-26T05:44:04+00:00",
+   "ts": "2026-12-25T10:04:55+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226054404276"
+   "artifact": ""
   },
   {
-   "ts": "2026-12-26T06:21:10+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226062110588"
-  },
-  {
-   "ts": "2026-12-26T06:21:10+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226062110889"
-  },
-  {
-   "ts": "2026-12-26T06:44:56+00:00",
+   "ts": "2026-12-25T10:05:26+05:30",
    "role": "selfimprove",
    "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226064456103"
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=2; no change was due this cycle",
+   "artifact": ""
   },
   {
-   "ts": "2026-12-26T06:44:56+00:00",
+   "ts": "2026-12-25T10:13:39+05:30",
+   "role": "visuals",
+   "kind": "fix",
+   "text": "real character/subject photography now in visuals + thumbnails: ExDoc curated Commons PD hero images (Halifax, Cooper, Apollo, Deepwater, Somerton) in hook backdrop and both thumbs with credits; Extras runtime Commons search (PD/CC0 in-video backdrop, CC BY in thumbs with credit) with drawn fallback on any failure [guard: suites PASS both studios + rendered QC thumbs viewed (Halifax blast, Zelensky portrait)]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:14:03+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226064456106"
+   "artifact": ""
   },
   {
-   "ts": "2026-12-26T06:50:13+00:00",
+   "ts": "2026-12-25T10:15:55+05:30",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:17:29+05:30",
+   "role": "visuals",
+   "kind": "fix",
+   "text": "catchy-visuals wave from Tavily research: ExDoc mid-beat pattern-interrupt pulse + vivid thumb grades; Extras circled number word on long/short thumbs (number window widened to 9 words); ExSticks thumb saturation pop, bigger stroked hook text moved to Shorts safe zone [guard: suites PASS x4 studios + QC renders viewed (vivid Halifax thumb, circled-number Extras thumb, ExSticks pop thumb)]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:49:56+00:00",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T04:49:56+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:22:26+05:30",
+   "role": "script",
+   "kind": "fix",
+   "text": "Extras stories now end with a specific next-story tease (named headline, stay-for-it) - generic transitions remain for joins; every story hands off to a named promise the next segment pays off [guard: news suite PASS incl tease count check]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:22:26+05:30",
+   "role": "audio",
+   "kind": "fix",
+   "text": "narration cadence + voice consistency: exdoc reflow pauses 0.8s before turn / 0.6s before question; both TTS engines pin fallback voices per video (seeded by date) so the narrator never changes mid-video [guard: functional QC: reflow starts 8.8/18.08 + monkeypatched TTS pinning sequences both engines]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:24:37+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:27:55+05:30",
+   "role": "visuals",
+   "kind": "fix",
+   "text": "cloud autonomy: nightly 23:40 vaultsync job pushes cloud-posted Extras/ExDoc pairs to the vault (dispatched run #57 success, pipeline job correctly skipped) + 23:50 IG retry slot - vault no longer depends on this PC [guard: pipeline run #57 vaultsync success + clone suite vaultsync checks]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:32:32+05:30",
+   "role": "web",
+   "kind": "fix",
+   "text": "vault UX: every channel is now a playable media gallery filtered by its own tab (extras/exdoc were hidden behind a token-gated text log); cards are compact RUN-style rows - tap expands inline player (Long/Short switcher) + full info; evening 19:00 vaultsync slot so today's renders are playable same evening PC-off too [guard: live duty04/SWv5/videos20261225-3 verified + suites PASS both trees]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:34:45+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:36:24+05:30",
+   "role": "errorfix",
+   "kind": "fix",
+   "text": "fallback prevention: prod-guard tasks zero standby timeouts 16:55 / restore 23:35 (this scheme has no wake timers - WakeToRun cannot wake it; lid setting absent/OEM-locked); Flaw Hunter now alarms fallback-fired, names launch collisions, and checks the guard exists [guard: growth tests (fallback/guard checks) + prod_guard awake run saved AC1800/DC900]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:36:59+05:30",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "[fast] 13 FLAWS",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:38:04+05:30",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T10:38:10+05:30",
+   "role": "bug",
+   "kind": "fix",
+   "text": "fallback-fired alarm now in BOTH hunt paths (fast + full cloud audit reading production_status): a fallback slot posting is filed as a flaw, never a silent success; launch collisions named distinctly; awake-guard presence checked [guard: full hunt reports exactly the Dec24 ExDoc fallback flaw, 145 files/4 suites clean]",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T05:28:42+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T05:28:43+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T05:48:49+00:00",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T05:48:50+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T05:50:56+00:00",
+   "role": "visual_improver",
+   "kind": "cycle",
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T05:50:56+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T06:22:24+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T06:22:24+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T06:56:14+00:00",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T06:56:14+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T06:59:20+00:00",
+   "role": "visual_improver",
+   "kind": "cycle",
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T06:59:20+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T07:38:57+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T07:38:57+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T08:03:20+00:00",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=10 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T08:03:20+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T08:11:00+00:00",
+   "role": "visual_improver",
+   "kind": "cycle",
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T08:11:01+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T08:32:46+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": ""
+  },
+  {
+   "ts": "2026-12-25T08:32:46+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225083246796"
+  },
+  {
+   "ts": "2026-12-25T09:16:49+00:00",
+   "role": "visual_improver",
+   "kind": "cycle",
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
+   "artifact": "m20261225091649107"
+  },
+  {
+   "ts": "2026-12-25T09:16:50+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225091650110"
+  },
+  {
+   "ts": "2026-12-25T09:20:04+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": "m20261225092004581"
+  },
+  {
+   "ts": "2026-12-25T09:20:05+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225092005883"
+  },
+  {
+   "ts": "2026-12-25T09:47:54+00:00",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "research up to date (cached today) (59 results across channels, Tavily)",
+   "artifact": "m20261225094754022"
+  },
+  {
+   "ts": "2026-12-25T09:47:54+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225094754026"
+  },
+  {
+   "ts": "2026-12-25T10:08:27+00:00",
+   "role": "bug",
+   "kind": "hunt",
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": "m20261225100827638"
+  },
+  {
+   "ts": "2026-12-25T10:08:27+00:00",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261225100827936"
+  },
+  {
+   "ts": "2026-12-25T10:17:32+00:00",
    "role": "visual_improver",
    "kind": "upgrade",
    "text": "visual research refreshed (30 sources) - top: How To Make Viral Faceless AI Videos In 2026; YouTube faceless channels, explained: how the model actually works · CTRmaxxing; YouTube Trends to Watch for the Rest of 2026",
-   "artifact": "m20261226065013025"
+   "artifact": "m20261225101732109"
   },
   {
-   "ts": "2026-12-26T06:50:13+00:00",
+   "ts": "2026-12-25T10:17:32+00:00",
    "role": "visual_improver",
    "kind": "upgrade",
-   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; Non-Robotic AI Voice Clones for YouTube: 2026 Guide | Narration Box; How to add AI voice on YouTube Videos | Narration Box",
-   "artifact": "m20261226065013025"
+   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; Non-Robotic AI Voice Clones for YouTube: 2026 Guide | Narration Box; YouTube Voice Over: How to Create Better Narration",
+   "artifact": "m20261225101732109"
   },
   {
-   "ts": "2026-12-26T06:50:13+00:00",
+   "ts": "2026-12-25T10:17:32+00:00",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226065013031"
+   "artifact": "m20261225101732112"
   },
   {
-   "ts": "2026-12-26T07:27:42+00:00",
+   "ts": "2026-12-25T10:50:11+00:00",
    "role": "bug",
    "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226072742604"
+   "text": "1 FLAWS - growth-agent/state/production_status.json",
+   "artifact": "m20261225105011497"
   },
   {
-   "ts": "2026-12-26T07:27:42+00:00",
+   "ts": "2026-12-25T10:50:11+00:00",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226072742905"
+   "artifact": "m20261225105011797"
   },
   {
-   "ts": "2026-12-26T07:52:14+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261226075214024"
-  },
-  {
-   "ts": "2026-12-26T07:52:15+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226075215027"
-  },
-  {
-   "ts": "2026-12-26T08:14:46+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226081446590"
-  },
-  {
-   "ts": "2026-12-26T08:14:47+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226081447891"
-  },
-  {
-   "ts": "2026-12-26T08:26:55+00:00",
-   "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226082655096"
-  },
-  {
-   "ts": "2026-12-26T08:26:55+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226082655099"
-  },
-  {
-   "ts": "2026-12-26T08:56:41+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226085641963"
-  },
-  {
-   "ts": "2026-12-26T08:56:41+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226085641264"
-  },
-  {
-   "ts": "2026-12-26T09:29:49+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226092949973"
-  },
-  {
-   "ts": "2026-12-26T09:29:49+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226092949277"
-  },
-  {
-   "ts": "2026-12-26T09:34:27+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261226093427091"
-  },
-  {
-   "ts": "2026-12-26T09:34:28+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226093428094"
-  },
-  {
-   "ts": "2026-12-26T09:51:49+00:00",
-   "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226095149580"
-  },
-  {
-   "ts": "2026-12-26T09:51:50+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226095150583"
-  },
-  {
-   "ts": "2026-12-26T10:06:56+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226100656067"
-  },
-  {
-   "ts": "2026-12-26T10:06:57+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226100657366"
-  },
-  {
-   "ts": "2026-12-26T10:40:24+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226104024601"
-  },
-  {
-   "ts": "2026-12-26T10:40:24+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226104024900"
-  },
-  {
-   "ts": "2026-12-26T11:04:44+00:00",
-   "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226110444003"
-  },
-  {
-   "ts": "2026-12-26T11:04:44+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226110444006"
-  },
-  {
-   "ts": "2026-12-26T11:13:44+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226111344504"
-  },
-  {
-   "ts": "2026-12-26T11:13:45+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226111345803"
-  },
-  {
-   "ts": "2026-12-26T11:29:40+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261226112940000"
-  },
-  {
-   "ts": "2026-12-26T11:29:40+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226112940003"
-  },
-  {
-   "ts": "2026-12-26T11:44:35+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "research up to date (cached today) (60 results across channels, Tavily)",
-   "artifact": "m20261226114435071"
-  },
-  {
-   "ts": "2026-12-26T11:44:35+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226114435074"
-  },
-  {
-   "ts": "2026-12-26T11:46:17+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226114617700"
-  },
-  {
-   "ts": "2026-12-26T11:46:17+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226114617999"
-  },
-  {
-   "ts": "2026-12-26T12:20:05+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226122005600"
-  },
-  {
-   "ts": "2026-12-26T12:20:05+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226122005898"
-  },
-  {
-   "ts": "2026-12-26T13:14:37+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226131437489"
-  },
-  {
-   "ts": "2026-12-26T13:14:37+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226131437789"
-  },
-  {
-   "ts": "2026-12-26T13:21:31+00:00",
-   "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226132131994"
-  },
-  {
-   "ts": "2026-12-26T13:21:32+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226132132998"
-  },
-  {
-   "ts": "2026-12-26T13:22:49+00:00",
+   "ts": "2026-12-26T18:02:40+05:30",
    "role": "visual_improver",
    "kind": "upgrade",
    "text": "visual research refreshed (30 sources) - top: How To Make Viral Faceless AI Videos In 2026; YouTube faceless channels, explained: how the model actually works · CTRmaxxing; YouTube Trends to Watch for the Rest of 2026",
-   "artifact": "m20261226132249107"
+   "artifact": "m20261226180240164"
   },
   {
-   "ts": "2026-12-26T13:22:49+00:00",
+   "ts": "2026-12-26T18:03:50+05:30",
    "role": "visual_improver",
    "kind": "upgrade",
    "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; Non-Robotic AI Voice Clones for YouTube: 2026 Guide | Narration Box; How to add AI voice on YouTube Videos | Narration Box",
-   "artifact": "m20261226132249107"
+   "artifact": "m20261226180350164"
   },
   {
-   "ts": "2026-12-26T13:22:50+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226132250113"
+   "ts": "2026-12-26T18:03:55+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [news-audio-tick-staircase] (Rising tick staircase (1400->2170 Hz) under stat count-ups): TimeoutExpired: Command '['C:\\\\Users\\\\akhash\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\pythonw.exe', '-X', 'utf8', 'C:\\\\Users\\\\akhash\\\\news-studio\\\\tests\\\\test_regressions.py']' timed out after 900 seconds - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261226180355164"
   },
   {
-   "ts": "2026-12-26T13:55:24+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226135524485"
-  },
-  {
-   "ts": "2026-12-26T13:55:24+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226135524783"
-  },
-  {
-   "ts": "2026-12-26T14:20:25+00:00",
-   "role": "qc",
-   "kind": "review",
-   "text": "19:30 production check starting (cloud)",
-   "artifact": "m20261226142025011"
-  },
-  {
-   "ts": "2026-12-26T14:20:27+00:00",
-   "role": "qc",
-   "kind": "review",
-   "text": "production verdicts published to the webapp strip",
-   "artifact": "m20261226142027014"
-  },
-  {
-   "ts": "2026-12-26T14:20:27+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226142027015"
-  },
-  {
-   "ts": "2026-12-26T14:25:07+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226142507094"
-  },
-  {
-   "ts": "2026-12-26T14:25:07+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226142507394"
-  },
-  {
-   "ts": "2026-12-26T14:46:54+00:00",
+   "ts": "2026-12-26T18:12:01+05:30",
    "role": "selfimprove",
    "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226144654011"
+   "text": "continuous cycle alive - metrics today: sources=0 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": "m20261226181201160"
   },
   {
-   "ts": "2026-12-26T14:46:55+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226144655014"
+   "ts": "2026-12-26T18:28:18+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [news-audio-bed-fadeout] (Music-bed tail fade (bed no longer hard-cuts at duration)): TimeoutExpired: Command '['C:\\\\Users\\\\akhash\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\pythonw.exe', '-X', 'utf8', 'C:\\\\Users\\\\akhash\\\\news-studio\\\\tests\\\\test_regressions.py']' timed out after 900 seconds - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261226182818324"
   },
   {
-   "ts": "2026-12-26T14:59:20+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226145920036"
+   "ts": "2026-12-26T18:50:01+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [exdoc-audio-hook-sting] (Opening impact sting on hook beats (the one beat with no hit)): AssertionError: QC sample failed: AssertionError - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261226185001712"
   },
   {
-   "ts": "2026-12-26T14:59:20+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226145920360"
+   "ts": "2026-12-26T19:13:56+05:30",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=0 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": "m20261226191356864"
   },
   {
-   "ts": "2026-12-26T15:01:54+00:00",
+   "ts": "2026-12-26T19:31:47+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [exdoc-thumb-case-tab] (CASE FILE tab on the landscape thumbnail (matches the in-video typewriter tag)): AssertionError: QC sample failed: KeyError: 'hook_title' - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261226193147152"
+  },
+  {
+   "ts": "2026-12-26T19:40:40+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [mindframe-phonk-fadeout] (Gentle outro fade on every phonk render (was a hard cut)): AssertionError: anchor missing in C:\\Users\\akhash\\mindframe-studio\\phonk_engine.py: 'def make_one(h, duration=40.0):' - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261226194040308"
+  },
+  {
+   "ts": "2026-12-26T20:17:06+05:30",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=0 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": "m20261226201706036"
+  },
+  {
+   "ts": "2026-12-26T20:41:42+05:30",
    "role": "visual_improver",
    "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261226150154001"
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: none - research queue",
+   "artifact": "m20261226204142812"
   },
   {
-   "ts": "2026-12-26T15:01:55+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226150155005"
-  },
-  {
-   "ts": "2026-12-26T15:31:28+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226153128710"
-  },
-  {
-   "ts": "2026-12-26T15:31:28+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226153128008"
-  },
-  {
-   "ts": "2026-12-26T16:03:47+00:00",
+   "ts": "2026-12-26T21:05:23+05:30",
    "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226160347997"
+   "kind": "tune",
+   "text": "research up to date (cached today) (60 results across channels, Tavily)",
+   "artifact": "m20261226210523716"
   },
   {
-   "ts": "2026-12-26T16:03:47+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226160347000"
+   "ts": "2026-12-26T21:22:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "agent improvement proposed [agent-postcheck-flaws] @poster: Publisher post-check has open flaws - fix the upload/package defects in state/post_check.json before the window (signal: [ExSticks2.0] 2026-12-26: no upload record - was it posted?; [Extras1.0] 2026-12-26: no upload record - was it posted?)",
+   "artifact": "m20261226212208800"
   },
   {
-   "ts": "2026-12-26T16:04:33+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226160433498"
-  },
-  {
-   "ts": "2026-12-26T16:04:33+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226160433798"
-  },
-  {
-   "ts": "2026-12-26T16:40:37+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226164037501"
-  },
-  {
-   "ts": "2026-12-26T16:40:38+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226164038800"
-  },
-  {
-   "ts": "2026-12-26T17:04:43+00:00",
+   "ts": "2026-12-26T21:54:48+05:30",
    "role": "visual_improver",
    "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261226170443994"
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: none - research queue",
+   "artifact": "m20261226215448264"
   },
   {
-   "ts": "2026-12-26T17:04:43+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226170443997"
-  },
-  {
-   "ts": "2026-12-26T17:13:23+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226171323187"
-  },
-  {
-   "ts": "2026-12-26T17:13:24+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226171324487"
-  },
-  {
-   "ts": "2026-12-26T17:27:30+00:00",
+   "ts": "2026-12-26T22:22:27+05:30",
    "role": "selfimprove",
    "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=7 lessons=5 hooks=0; no change was due this cycle",
-   "artifact": "m20261226172730996"
+   "text": "continuous cycle alive - metrics today: sources=0 wins=7 lessons=5 hooks=0; no change was due this cycle",
+   "artifact": "m20261226222227156"
   },
   {
-   "ts": "2026-12-26T17:27:30+00:00",
+   "ts": "2026-12-26T22:45:58+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226172730999"
+   "artifact": "m20261226224558072"
   },
   {
-   "ts": "2026-12-26T17:44:34+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261226174434487"
-  },
-  {
-   "ts": "2026-12-26T17:44:35+00:00",
+   "ts": "2026-12-26T22:54:27+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261226174435787"
+   "artifact": "m20261226225427444"
+  },
+  {
+   "ts": "2026-12-26T22:59:05+05:30",
+   "role": "review",
+   "kind": "flaw",
+   "text": "1 new flaw(s): out\\2026-12-26\\final.mp4: duration",
+   "artifact": "m20261226225905344"
+  },
+  {
+   "ts": "2026-12-26T22:59:05+05:30",
+   "role": "review",
+   "kind": "blocked",
+   "text": "@visuals BLOCKED from posting until fixed: out\\2026-12-26\\final.mp4 (Extras1.0)",
+   "artifact": "m20261226225905344"
+  },
+  {
+   "ts": "2026-12-26T22:59:06+05:30",
+   "role": "review",
+   "kind": "mark-fixed",
+   "text": "1 flaw(s) fixed after re-render: black",
+   "artifact": "m20261226225906344"
+  },
+  {
+   "ts": "2026-12-26T22:59:06+05:30",
+   "role": "review",
+   "kind": "blocked",
+   "text": "@visuals @poster HOLD out\\2026-12-26\\final.mp4 (Extras1.0): FAIL duration after 20:30 - fixing now would race the post. Publisher must not post it; re-render + fix first. Fixes: duration: re-render the full script (length collapsed)",
+   "artifact": "m20261226225906344"
+  },
+  {
+   "ts": "2026-12-26T23:04:11+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261226230411052"
+  },
+  {
+   "ts": "2026-12-26T23:09:33+05:30",
+   "role": "visual_improver",
+   "kind": "cycle",
+   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: none - research queue",
+   "artifact": "m20261226230933684"
+  },
+  {
+   "ts": "2026-12-26T23:14:55+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261226231455108"
   }
  ]
 }
