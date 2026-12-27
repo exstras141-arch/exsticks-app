@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T11:38:22+00:00",
+ "generated_at": "2026-12-27T17:14:05+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 417.7,
+   "age_min": 423.5,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -28,7 +28,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 417.7,
+   "age_min": 423.5,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 3285.9,
+   "age_min": 3291.7,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 3285.9,
+   "age_min": 3291.7,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -87,19 +87,19 @@
    "name": "Visuals Director",
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
-   "state": "idle",
-   "age_min": 3280.5,
+   "state": "active",
+   "age_min": 4.8,
    "duty": "",
    "level": 2,
-   "tasks": 10,
-   "xp": 0,
+   "tasks": 11,
+   "xp": 1,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T10:27:55+05:30",
+    "ts": "2026-12-27T17:09:20+05:30",
     "role": "visuals",
-    "kind": "fix",
-    "text": "cloud autonomy: nightly 23:40 vaultsync job pushes cloud-posted Extras/ExDoc pairs to the vault (dispatched run #57 success, pipeline job correctly skipped) + 23:50 IG retry slot - vault no longer depends on this PC [guard: pipeline run #57 vaultsync success + clone suite vaultsync checks]",
-    "artifact": ""
+    "kind": "render",
+    "text": "re-rendering out\\2026-12-27\\final.mp4 with fixes: package: regenerate meta.json with the full package; thumbnail: regenerate a non-blank thumbnail at full size (attempt 1/5, pid 15016, log state/logs/rerender_20261227_170920.log)",
+    "artifact": "m20261227170920380"
    }
   },
   {
@@ -107,19 +107,19 @@
    "name": "Video Reviewer",
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
-   "state": "idle",
-   "age_min": 4527.9,
+   "state": "active",
+   "age_min": 4.8,
    "duty": "17:00-23:00",
    "level": 1,
-   "tasks": 5,
-   "xp": 5,
+   "tasks": 9,
+   "xp": 9,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-24T13:40:30+05:30",
+    "ts": "2026-12-27T17:09:20+05:30",
     "role": "review",
-    "kind": "fix",
-    "text": "max re-render attempts per failed file raised 2 -> 5 (owner setting); cooldown/window/escalation gates unchanged [guard: growth tests (MAX_RERENDERS = 5 check)]",
-    "artifact": ""
+    "kind": "re-render",
+    "text": "@visuals RE-RENDER requested: out\\2026-12-27\\final.mp4 (Extras1.0) FAIL package, thumbnail - fixes: package: regenerate meta.json with the full package; thumbnail: regenerate a non-blank thumbnail at full size (attempt 1/5)",
+    "artifact": "m20261227170920380"
    }
   },
   {
@@ -128,7 +128,7 @@
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
    "state": "idle",
-   "age_min": 3322.5,
+   "age_min": 3328.2,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 4,
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 1277.9,
+   "age_min": 1283.6,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 3272.0,
+   "age_min": 3277.7,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -188,7 +188,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 417.7,
+   "age_min": 423.5,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -208,7 +208,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 417.7,
+   "age_min": 423.5,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -228,18 +228,18 @@
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
    "state": "active",
-   "age_min": 1.1,
+   "age_min": 4.9,
    "duty": "",
-   "level": 8,
-   "tasks": 78,
-   "xp": 8,
+   "level": 9,
+   "tasks": 80,
+   "xp": 0,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-27T11:37:14+00:00",
+    "ts": "2026-12-27T17:09:10+05:30",
     "role": "visual_improver",
-    "kind": "cycle",
-    "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-    "artifact": "m20261227113714012"
+    "kind": "upgrade",
+    "text": "visual upgrade BLOCKED [exdoc-audio-hook-sting] (Opening impact sting on hook beats (the one beat with no hit)): AssertionError: QC sample failed: AssertionError - reverted exactly, @errorfix to inspect",
+    "artifact": "m20261227170910544"
    }
   },
   {
@@ -247,19 +247,19 @@
    "name": "Flaw Hunter",
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
-   "state": "active",
-   "age_min": 0.0,
+   "state": "idle",
+   "age_min": 44.2,
    "duty": "24/7",
    "level": 15,
-   "tasks": 146,
-   "xp": 6,
+   "tasks": 145,
+   "xp": 5,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-27T11:38:22+00:00",
+    "ts": "2026-12-27T10:59:56+00:00",
     "role": "bug",
     "kind": "hunt",
     "text": "CLEAN - 266 py + 4 js files, 4 suites green",
-    "artifact": "m20261227113822700"
+    "artifact": "m20261227105956716"
    }
   },
   {
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 3275.8,
+   "age_min": 3281.6,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -287,93 +287,23 @@
    "name": "Self-Improver",
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
-   "state": "idle",
-   "age_min": 80.5,
+   "state": "active",
+   "age_min": 23.9,
    "duty": "",
    "level": 9,
-   "tasks": 87,
-   "xp": 7,
+   "tasks": 88,
+   "xp": 8,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-27T10:17:53+00:00",
+    "ts": "2026-12-27T16:50:13+05:30",
     "role": "selfimprove",
     "kind": "cycle",
     "text": "continuous cycle alive - metrics today: sources=8 wins=19 lessons=6 hooks=0; no change was due this cycle",
-    "artifact": "m20261227101753002"
+    "artifact": "m20261227165013560"
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-27T00:14:39+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [looser-loss]: reverted (wins 11.33 -> 7.0 - reverted)",
-   "artifact": "m20261227001439237"
-  },
-  {
-   "ts": "2026-12-27T00:14:39+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [research-4]: reverted (sources 29.33 -> 8.67 - reverted)",
-   "artifact": "m20261227001439237"
-  },
-  {
-   "ts": "2026-12-27T00:14:39+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [more-observations]: reverted (wins 11.33 -> 7.0 - reverted)",
-   "artifact": "m20261227001439237"
-  },
-  {
-   "ts": "2026-12-27T00:14:39+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [win-threshold-1.8]: reverted (wins 11.33 -> 7.0 - reverted)",
-   "artifact": "m20261227001439237"
-  },
-  {
-   "ts": "2026-12-27T00:14:39+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [loss-threshold-0.25]: reverted (wins 11.33 -> 7.0 - reverted)",
-   "artifact": "m20261227001439237"
-  },
-  {
-   "ts": "2026-12-27T00:14:39+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "evaluated [focus-topic]: reverted (sources 29.33 -> 8.67 - reverted)",
-   "artifact": "m20261227001439237"
-  },
-  {
-   "ts": "2026-12-27T00:14:40+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227001440241"
-  },
-  {
-   "ts": "2026-12-27T00:18:22+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 262 py + 4 js files, 4 suites green",
-   "artifact": "m20261227001822588"
-  },
-  {
-   "ts": "2026-12-27T00:18:22+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227001822891"
-  },
-  {
-   "ts": "2026-12-27T00:51:27+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261227005127135"
-  },
   {
    "ts": "2026-12-27T00:51:28+00:00",
    "role": "user",
@@ -837,32 +767,102 @@
    "artifact": "m20261227105957019"
   },
   {
-   "ts": "2026-12-27T11:37:14+00:00",
+   "ts": "2026-12-27T16:34:18+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261227163418936"
+  },
+  {
+   "ts": "2026-12-27T16:39:06+05:30",
    "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [news-audio-tick-staircase] (Rising tick staircase (1400->2170 Hz) under stat count-ups): AssertionError: QC sample failed: AssertionError: (0.0, 0.0) - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261227163906272"
+  },
+  {
+   "ts": "2026-12-27T16:44:38+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261227164438660"
+  },
+  {
+   "ts": "2026-12-27T16:50:13+05:30",
+   "role": "selfimprove",
    "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261227113714012"
+   "text": "continuous cycle alive - metrics today: sources=8 wins=19 lessons=6 hooks=0; no change was due this cycle",
+   "artifact": "m20261227165013560"
   },
   {
-   "ts": "2026-12-27T11:37:14+00:00",
+   "ts": "2026-12-27T16:53:35+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade already present [news-audio-bed-fadeout] (Music-bed tail fade (bed no longer hard-cuts at duration)) - verified in all trees",
+   "artifact": "m20261227165335536"
+  },
+  {
+   "ts": "2026-12-27T16:54:59+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227113714015"
+   "artifact": "m20261227165459608"
   },
   {
-   "ts": "2026-12-27T11:38:22+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "CLEAN - 266 py + 4 js files, 4 suites green",
-   "artifact": "m20261227113822700"
-  },
-  {
-   "ts": "2026-12-27T11:38:22+00:00",
+   "ts": "2026-12-27T17:04:46+05:30",
    "role": "user",
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227113822002"
+   "artifact": "m20261227170446512"
+  },
+  {
+   "ts": "2026-12-27T17:09:10+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [exdoc-audio-hook-sting] (Opening impact sting on hook beats (the one beat with no hit)): AssertionError: QC sample failed: AssertionError - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261227170910544"
+  },
+  {
+   "ts": "2026-12-27T17:09:19+05:30",
+   "role": "review",
+   "kind": "flaw",
+   "text": "3 new flaw(s): out\\2026-12-27\\video.mp4: bars; out\\2026-12-27\\final.mp4: package; out\\2026-12-27\\final.mp4: thumbnail",
+   "artifact": "m20261227170919380"
+  },
+  {
+   "ts": "2026-12-27T17:09:20+05:30",
+   "role": "review",
+   "kind": "blocked",
+   "text": "@visuals BLOCKED from posting until fixed: out\\2026-12-27\\final.mp4 (Extras1.0)",
+   "artifact": "m20261227170920380"
+  },
+  {
+   "ts": "2026-12-27T17:09:20+05:30",
+   "role": "review",
+   "kind": "mark-fixed",
+   "text": "1 flaw(s) fixed after re-render: black",
+   "artifact": "m20261227170920380"
+  },
+  {
+   "ts": "2026-12-27T17:09:20+05:30",
+   "role": "review",
+   "kind": "re-render",
+   "text": "@visuals RE-RENDER requested: out\\2026-12-27\\final.mp4 (Extras1.0) FAIL package, thumbnail - fixes: package: regenerate meta.json with the full package; thumbnail: regenerate a non-blank thumbnail at full size (attempt 1/5)",
+   "artifact": "m20261227170920380"
+  },
+  {
+   "ts": "2026-12-27T17:09:20+05:30",
+   "role": "visuals",
+   "kind": "render",
+   "text": "re-rendering out\\2026-12-27\\final.mp4 with fixes: package: regenerate meta.json with the full package; thumbnail: regenerate a non-blank thumbnail at full size (attempt 1/5, pid 15016, log state/logs/rerender_20261227_170920.log)",
+   "artifact": "m20261227170920380"
+  },
+  {
+   "ts": "2026-12-27T17:14:04+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261227171404388"
   }
  ]
 }
