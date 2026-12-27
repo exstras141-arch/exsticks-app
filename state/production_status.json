@@ -1,57 +1,52 @@
 {
- "checked": "2026-12-27T19:34:01+05:30",
+ "checked": "2026-12-27T14:23:38+00:00",
+ "where": "cloud",
  "channels": {
   "ExSticks2.0": {
    "name": "ExSticks2.0",
-   "switch": true,
-   "disabled_tasks": [],
+   "switch": "active",
    "cloud": {
-    "number": 75,
-    "name": "mindframe-pipeline",
+    "repo": "mindframe-studio",
+    "workflow": "pipeline.yml",
+    "id": 52120076231,
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-27T07:42:18Z",
-    "event": "schedule",
-    "path": ".github/workflows/pipeline.yml",
-    "recent_success": "2026-12-27T07:42:18Z"
+    "created": "2026-12-27T14:05:48Z",
+    "event": "schedule"
    },
-   "last_post": "2026-12-26",
+   "last_post": null,
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "Extras1.0": {
    "name": "Extras1.0",
-   "switch": true,
-   "disabled_tasks": [],
+   "switch": "active",
    "cloud": {
-    "number": 27,
-    "name": "WorldPulse daily",
+    "repo": "news-studio",
+    "workflow": "daily.yml",
+    "id": 52104795331,
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-27T11:56:05Z",
-    "event": "schedule",
-    "path": ".github/workflows/daily.yml",
-    "recent_success": "2026-12-27T11:56:05Z"
+    "created": "2026-12-27T11:56:05Z",
+    "event": "schedule"
    },
-   "last_post": "2026-12-26",
+   "last_post": null,
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "ExDocumentary": {
    "name": "ExDocumentary",
-   "switch": true,
-   "disabled_tasks": [],
+   "switch": "active",
    "cloud": {
-    "number": 19,
-    "name": "exdocumentary",
+    "repo": "exdocumentary",
+    "workflow": "exdocumentary.yml",
+    "id": 52105597095,
     "status": "completed",
     "conclusion": "success",
-    "at": "2026-12-27T12:03:06Z",
-    "event": "schedule",
-    "path": ".github/workflows/exdocumentary.yml",
-    "recent_success": "2026-12-27T12:03:06Z"
+    "created": "2026-12-27T12:03:06Z",
+    "event": "schedule"
    },
-   "last_post": "2026-12-26",
+   "last_post": null,
    "verdict": "IN PRODUCTION",
    "reasons": []
   }
