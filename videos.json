@@ -290,10 +290,10 @@
   "source": "cloud",
   "status": "scheduled",
   "youtube": "PPGx07FSbPo",
-  "size": 9078886,
+  "size": 0,
   "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-27/video.mp4",
   "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-27/thumb.jpg",
-  "pushed_at": "2026-12-27T16:04:12+00:00",
+  "pushed_at": "2026-12-27T16:07:53+00:00",
   "channel": "exsticks2",
   "short": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-27/short.mp4"
  }
