@@ -286,13 +286,15 @@
  },
  {
   "date": "2026-12-27",
-  "title": "37 Failures Before One Win",
-  "source": "local",
+  "title": "365 Days: Calm vs Focus vs Paranoia 🩸",
+  "source": "cloud",
   "status": "rendered",
   "youtube": "",
-  "size": 0,
+  "size": 9078886,
   "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-27/video.mp4",
   "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-27/thumb.jpg",
-  "pushed_at": "2026-12-27T15:46:52+00:00"
+  "pushed_at": "2026-12-27T16:04:02+00:00",
+  "channel": "exsticks2",
+  "short": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-27/short.mp4"
  }
 ]
