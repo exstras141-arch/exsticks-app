@@ -1,8 +1,8 @@
 {
- "phase": "instagram",
- "pct": 100.0,
- "detail": "posted to Instagram",
- "source": "cloud",
- "date": "2026-12-26",
- "updated_at": "2026-12-26T19:01:13+00:00"
+ "phase": "render",
+ "pct": 0.0,
+ "detail": "music + scenes",
+ "source": "local",
+ "date": "2026-12-27",
+ "updated_at": "2026-12-27T03:26:25+00:00"
 }
