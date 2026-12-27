@@ -1,52 +1,57 @@
 {
- "checked": "2026-12-27T14:23:38+00:00",
- "where": "cloud",
+ "checked": "2026-12-27T22:38:44+05:30",
  "channels": {
   "ExSticks2.0": {
    "name": "ExSticks2.0",
-   "switch": "active",
+   "switch": true,
+   "disabled_tasks": [],
    "cloud": {
-    "repo": "mindframe-studio",
-    "workflow": "pipeline.yml",
-    "id": 52120076231,
+    "number": 78,
+    "name": "mindframe-pipeline",
     "status": "completed",
     "conclusion": "success",
-    "created": "2026-12-27T14:05:48Z",
-    "event": "schedule"
+    "at": "2026-12-27T16:55:19Z",
+    "event": "schedule",
+    "path": ".github/workflows/pipeline.yml",
+    "recent_success": "2026-12-27T16:55:19Z"
    },
-   "last_post": null,
+   "last_post": "2026-12-27",
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "Extras1.0": {
    "name": "Extras1.0",
-   "switch": "active",
+   "switch": true,
+   "disabled_tasks": [],
    "cloud": {
-    "repo": "news-studio",
-    "workflow": "daily.yml",
-    "id": 52104795331,
+    "number": 28,
+    "name": "WorldPulse daily",
     "status": "completed",
     "conclusion": "success",
-    "created": "2026-12-27T11:56:05Z",
-    "event": "schedule"
+    "at": "2026-12-27T15:55:54Z",
+    "event": "schedule",
+    "path": ".github/workflows/daily.yml",
+    "recent_success": "2026-12-27T15:55:54Z"
    },
-   "last_post": null,
+   "last_post": "2026-12-27",
    "verdict": "IN PRODUCTION",
    "reasons": []
   },
   "ExDocumentary": {
    "name": "ExDocumentary",
-   "switch": "active",
+   "switch": true,
+   "disabled_tasks": [],
    "cloud": {
-    "repo": "exdocumentary",
-    "workflow": "exdocumentary.yml",
-    "id": 52105597095,
+    "number": 20,
+    "name": "exdocumentary",
     "status": "completed",
     "conclusion": "success",
-    "created": "2026-12-27T12:03:06Z",
-    "event": "schedule"
+    "at": "2026-12-27T16:27:34Z",
+    "event": "schedule",
+    "path": ".github/workflows/exdocumentary.yml",
+    "recent_success": "2026-12-27T16:27:34Z"
    },
-   "last_post": null,
+   "last_post": "2026-12-27",
    "verdict": "IN PRODUCTION",
    "reasons": []
   }
