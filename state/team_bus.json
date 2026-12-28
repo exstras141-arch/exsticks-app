@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T00:00:17+00:00",
+ "generated_at": "2026-12-28T08:44:03+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 1159.7,
+   "age_min": 1353.4,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -28,7 +28,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 1159.7,
+   "age_min": 1353.4,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 4027.9,
+   "age_min": 4221.6,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 4027.9,
+   "age_min": 4221.6,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -88,7 +88,7 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "idle",
-   "age_min": 4022.4,
+   "age_min": 4216.1,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -108,7 +108,7 @@
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
    "state": "idle",
-   "age_min": 5269.8,
+   "age_min": 5463.6,
    "duty": "17:00-23:00",
    "level": 1,
    "tasks": 5,
@@ -128,7 +128,7 @@
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
    "state": "idle",
-   "age_min": 4064.4,
+   "age_min": 4258.2,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 4,
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 576.6,
+   "age_min": 770.4,
    "duty": "",
    "level": 2,
    "tasks": 12,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 4013.9,
+   "age_min": 4207.7,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -188,7 +188,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 1159.7,
+   "age_min": 1353.4,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -208,7 +208,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 1159.7,
+   "age_min": 1353.4,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -228,18 +228,18 @@
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
    "state": "active",
-   "age_min": 0.0,
+   "age_min": 3.2,
    "duty": "",
    "level": 9,
-   "tasks": 88,
-   "xp": 8,
+   "tasks": 89,
+   "xp": 9,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-28T00:00:16+00:00",
+    "ts": "2026-12-28T08:40:53+05:30",
     "role": "visual_improver",
-    "kind": "cycle",
-    "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-    "artifact": "m20261228000016156"
+    "kind": "upgrade",
+    "text": "visual upgrade BLOCKED [news-audio-tick-staircase] (Rising tick staircase (1400->2170 Hz) under stat count-ups): AssertionError: suite failed: PASS frame composites the story photo and keeps its credit\n\nFAILED: Short hook ends with its 30s promise - reverted exactly, @errorfix to inspect",
+    "artifact": "m20261228084053748"
    }
   },
   {
@@ -247,8 +247,8 @@
    "name": "Flaw Hunter",
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
-   "state": "active",
-   "age_min": 2.1,
+   "state": "idle",
+   "age_min": 195.9,
    "duty": "24/7",
    "level": 17,
    "tasks": 167,
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 4017.8,
+   "age_min": 4211.5,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -288,127 +288,22 @@
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
    "state": "active",
-   "age_min": 10.6,
+   "age_min": 2.9,
    "duty": "",
-   "level": 10,
-   "tasks": 97,
-   "xp": 7,
+   "level": 12,
+   "tasks": 110,
+   "xp": 0,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-27T23:49:41+00:00",
+    "ts": "2026-12-28T08:41:09+05:30",
     "role": "selfimprove",
-    "kind": "cycle",
-    "text": "continuous cycle alive - metrics today: sources=8 wins=19 lessons=6 hooks=0; no change was due this cycle",
-    "artifact": "m20261227234941231"
+    "kind": "tune",
+    "text": "applied [topic] focus-topic: focus_weights = {\"topic\": 2, \"engagement\": 1, \"packaging\": 1, \"retention\": 1} - goal sources (topic lessons compound into every brief - weight the focus there); evaluates in 3 days",
+    "artifact": "m20261228084109116"
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-27T12:13:09+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227121309017"
-  },
-  {
-   "ts": "2026-12-27T12:45:45+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261227124545012"
-  },
-  {
-   "ts": "2026-12-27T12:45:45+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227124545016"
-  },
-  {
-   "ts": "2026-12-27T13:02:42+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "1 FLAWS - news-studio/tests/test_regressions.py",
-   "artifact": "m20261227130242507"
-  },
-  {
-   "ts": "2026-12-27T13:02:42+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227130242810"
-  },
-  {
-   "ts": "2026-12-27T13:32:15+00:00",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "research up to date (cached today) (60 results across channels, Tavily)",
-   "artifact": "m20261227133215104"
-  },
-  {
-   "ts": "2026-12-27T13:32:15+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227133215107"
-  },
-  {
-   "ts": "2026-12-27T13:47:15+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "1 FLAWS - news-studio/tests/test_regressions.py",
-   "artifact": "m20261227134715607"
-  },
-  {
-   "ts": "2026-12-27T13:47:16+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227134716913"
-  },
-  {
-   "ts": "2026-12-27T14:20:53+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "1 FLAWS - news-studio/tests/test_regressions.py",
-   "artifact": "m20261227142053606"
-  },
-  {
-   "ts": "2026-12-27T14:20:54+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227142054910"
-  },
-  {
-   "ts": "2026-12-27T14:23:37+00:00",
-   "role": "qc",
-   "kind": "review",
-   "text": "19:30 production check starting (cloud)",
-   "artifact": "m20261227142337482"
-  },
-  {
-   "ts": "2026-12-27T14:23:39+00:00",
-   "role": "qc",
-   "kind": "review",
-   "text": "production verdicts published to the webapp strip",
-   "artifact": "m20261227142339486"
-  },
-  {
-   "ts": "2026-12-27T14:23:40+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227142340487"
-  },
-  {
-   "ts": "2026-12-27T14:30:39+00:00",
-   "role": "visual_improver",
-   "kind": "cycle",
-   "text": "visual improver alive - applied so far: 10 upgrade(s), next in backlog: news-audio-tick-staircase",
-   "artifact": "m20261227143039128"
-  },
   {
    "ts": "2026-12-27T14:30:40+00:00",
    "role": "user",
@@ -863,6 +758,111 @@
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
    "artifact": "m20261228000017159"
+  },
+  {
+   "ts": "2026-12-28T08:40:53+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [news-audio-tick-staircase] (Rising tick staircase (1400->2170 Hz) under stat count-ups): AssertionError: suite failed: PASS frame composites the story photo and keeps its credit\n\nFAILED: Short hook ends with its 30s promise - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261228084053748"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "research refreshed (45 results across channels, Tavily)",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "evaluated [extra-number-query]: kept (wins 10.33 -> 15.0)",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] deeper-research: research_queries_per_channel = 3 - goal sources (more queries per day = more market signals to learn from); evaluates in 3 days",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [packaging] extra-number-query: extra_queries = {\"exsticks2\": [\"number first title examples YouTube Shorts\"], \"extras1\": [\"YouTube title with numbers examples\"], \"exdoc\": [\"documentary shorts titles with numbers\"]} - goal wins (number-first titles keep winning - search for more of them); evaluates in 3 days",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] stricter-wins: win_threshold = 1.5 - goal wins (only call a pattern a winner when it really beats the median); evaluates in 3 days",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [retention] shared-first: shared_lessons_first = true - goal lessons (a lesson from a sister channel can be worth more than a repeat); evaluates in 3 days",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:08+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [engagement] weight-engagement: focus_weights = {\"engagement\": 2, \"packaging\": 1, \"retention\": 1, \"topic\": 1} - goal hooks (engagement lessons are the most common - give that focus more days); evaluates in 3 days",
+   "artifact": "m20261228084108116"
+  },
+  {
+   "ts": "2026-12-28T08:41:09+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] looser-loss: loss_threshold = 0.35 - goal wins (fewer false losses while the channels are still small); evaluates in 3 days",
+   "artifact": "m20261228084109116"
+  },
+  {
+   "ts": "2026-12-28T08:41:09+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] research-4: research_queries_per_channel = 4 - goal sources (3 queries/channel still returns thin market signals on some days); evaluates in 3 days",
+   "artifact": "m20261228084109116"
+  },
+  {
+   "ts": "2026-12-28T08:41:09+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] more-observations: min_observations = 3 - goal wins (patterns seen only twice are noise - require a third sighting); evaluates in 3 days",
+   "artifact": "m20261228084109116"
+  },
+  {
+   "ts": "2026-12-28T08:41:09+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [packaging] win-threshold-1.8: win_threshold = 1.8 - goal wins (1.5 still lets weak patterns through on small channels); evaluates in 3 days",
+   "artifact": "m20261228084109116"
+  },
+  {
+   "ts": "2026-12-28T08:41:09+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] loss-threshold-0.25: loss_threshold = 0.25 - goal wins (tighter loss band once looser-loss proved out); evaluates in 3 days",
+   "artifact": "m20261228084109116"
+  },
+  {
+   "ts": "2026-12-28T08:41:09+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "applied [topic] focus-topic: focus_weights = {\"topic\": 2, \"engagement\": 1, \"packaging\": 1, \"retention\": 1} - goal sources (topic lessons compound into every brief - weight the focus there); evaluates in 3 days",
+   "artifact": "m20261228084109116"
+  },
+  {
+   "ts": "2026-12-28T08:44:03+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261228084403228"
   }
  ]
 }
