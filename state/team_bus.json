@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T09:34:46+05:30",
+ "generated_at": "2026-12-28T10:14:12+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 1404.1,
+   "age_min": 1443.6,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -28,7 +28,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 1404.1,
+   "age_min": 1443.6,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 4272.3,
+   "age_min": 4311.8,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 4272.3,
+   "age_min": 4311.8,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -88,7 +88,7 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "idle",
-   "age_min": 4266.9,
+   "age_min": 4306.3,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -108,7 +108,7 @@
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
    "state": "idle",
-   "age_min": 5514.3,
+   "age_min": 5553.7,
    "duty": "17:00-23:00",
    "level": 1,
    "tasks": 5,
@@ -128,7 +128,7 @@
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
    "state": "idle",
-   "age_min": 4308.9,
+   "age_min": 4348.3,
    "duty": "21:00-23:05",
    "level": 1,
    "tasks": 4,
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 821.1,
+   "age_min": 860.6,
    "duty": "",
    "level": 2,
    "tasks": 12,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 4258.4,
+   "age_min": 4297.8,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -188,7 +188,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 1404.1,
+   "age_min": 1443.6,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -208,7 +208,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 1404.1,
+   "age_min": 1443.6,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -228,18 +228,18 @@
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
    "state": "active",
-   "age_min": 9.4,
+   "age_min": 4.3,
    "duty": "",
    "level": 10,
-   "tasks": 92,
-   "xp": 2,
+   "tasks": 97,
+   "xp": 7,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-28T09:25:23+05:30",
+    "ts": "2026-12-28T10:09:56+05:30",
     "role": "visual_improver",
     "kind": "upgrade",
-    "text": "visual upgrade BLOCKED [exdoc-thumb-case-tab] (CASE FILE tab on the landscape thumbnail (matches the in-video typewriter tag)): AssertionError: anchor missing in C:\\Users\\akhash\\exdocumentary\\engine\\renderer.py: '        d.text((x0, 648), \"EXDOCUMENTARY\", font=_font(26),\\n           ' - reverted exactly, @errorfix to inspect",
-    "artifact": "m20261228092523232"
+    "text": "visual upgrade already present [exdoc-script-cast-multi-structure] (ExDoc: beat-kind seeded backdrop + dim code-drawn cast bottom-left in the 1080x1920 column and landscape panel) - verified in all trees",
+    "artifact": "m20261228100956776"
    }
   },
   {
@@ -248,7 +248,7 @@
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 246.6,
+   "age_min": 286.0,
    "duty": "24/7",
    "level": 17,
    "tasks": 167,
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 4262.2,
+   "age_min": 4301.7,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -288,71 +288,22 @@
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
    "state": "idle",
-   "age_min": 53.6,
+   "age_min": 32.7,
    "duty": "",
    "level": 12,
-   "tasks": 110,
-   "xp": 0,
+   "tasks": 111,
+   "xp": 1,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-28T08:41:09+05:30",
+    "ts": "2026-12-28T09:41:33+05:30",
     "role": "selfimprove",
-    "kind": "tune",
-    "text": "applied [topic] focus-topic: focus_weights = {\"topic\": 2, \"engagement\": 1, \"packaging\": 1, \"retention\": 1} - goal sources (topic lessons compound into every brief - weight the focus there); evaluates in 3 days",
-    "artifact": "m20261228084109116"
+    "kind": "cycle",
+    "text": "continuous cycle alive - metrics today: sources=4 wins=19 lessons=6 hooks=0; no change was due this cycle",
+    "artifact": "m20261228094133132"
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-27T15:30:16+00:00",
-   "role": "visual_improver",
-   "kind": "upgrade",
-   "text": "visual research refreshed (30 sources) - top: How To Make Viral Faceless AI Videos In 2026; YouTube faceless channels, explained: how the model actually works · CTRmaxxing; YouTube Trends to Watch for the Rest of 2026",
-   "artifact": "m20261227153016007"
-  },
-  {
-   "ts": "2026-12-27T15:30:16+00:00",
-   "role": "visual_improver",
-   "kind": "upgrade",
-   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; How to add AI voice on YouTube Videos | Narration Box; YouTube Voice Over: How to Create Better Narration",
-   "artifact": "m20261227153016007"
-  },
-  {
-   "ts": "2026-12-27T15:30:16+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227153016015"
-  },
-  {
-   "ts": "2026-12-27T15:59:42+00:00",
-   "role": "bug",
-   "kind": "hunt",
-   "text": "1 FLAWS - news-studio/tests/test_regressions.py",
-   "artifact": "m20261227155942495"
-  },
-  {
-   "ts": "2026-12-27T15:59:43+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227155943798"
-  },
-  {
-   "ts": "2026-12-27T16:30:07+00:00",
-   "role": "selfimprove",
-   "kind": "cycle",
-   "text": "continuous cycle alive - metrics today: sources=8 wins=19 lessons=6 hooks=0; no change was due this cycle",
-   "artifact": "m20261227163007022"
-  },
-  {
-   "ts": "2026-12-27T16:30:08+00:00",
-   "role": "user",
-   "kind": "chat",
-   "text": "test round-trip: agents, confirm you can read this",
-   "artifact": "m20261227163008025"
-  },
   {
    "ts": "2026-12-27T16:35:28+00:00",
    "role": "bug",
@@ -863,6 +814,55 @@
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
    "artifact": "m20261228093446888"
+  },
+  {
+   "ts": "2026-12-28T09:41:33+05:30",
+   "role": "selfimprove",
+   "kind": "cycle",
+   "text": "continuous cycle alive - metrics today: sources=4 wins=19 lessons=6 hooks=0; no change was due this cycle",
+   "artifact": "m20261228094133132"
+  },
+  {
+   "ts": "2026-12-28T09:41:52+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual research refreshed (30 sources) - top: How To Make Viral Faceless AI Videos In 2026; YouTube faceless channels, explained: how the model actually works · CTRmaxxing; YouTube Trends to Watch for the Rest of 2026",
+   "artifact": "m20261228094152808"
+  },
+  {
+   "ts": "2026-12-28T09:41:52+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; Non-Robotic AI Voice Clones for YouTube: 2026 Guide | Narration Box; How to add AI voice on YouTube Videos | Narration Box",
+   "artifact": "m20261228094152808"
+  },
+  {
+   "ts": "2026-12-28T09:42:08+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade BLOCKED [mindframe-phonk-fadeout] (Gentle outro fade on every phonk render (was a hard cut)): AssertionError: anchor missing in C:\\Users\\akhash\\mindframe-studio\\phonk_engine.py: 'def make_one(h, duration=40.0):' - reverted exactly, @errorfix to inspect",
+   "artifact": "m20261228094208808"
+  },
+  {
+   "ts": "2026-12-28T09:56:23+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade already present [news-script-cast-multi-structure] (News: section-matched structure with 1.5s crossfade + dim code-drawn cast bottom-left above the ticker) - verified in all trees",
+   "artifact": "m20261228095623448"
+  },
+  {
+   "ts": "2026-12-28T10:09:56+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual upgrade already present [exdoc-script-cast-multi-structure] (ExDoc: beat-kind seeded backdrop + dim code-drawn cast bottom-left in the 1080x1920 column and landscape panel) - verified in all trees",
+   "artifact": "m20261228100956776"
+  },
+  {
+   "ts": "2026-12-28T10:14:12+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261228101412684"
   }
  ]
 }
