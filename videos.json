@@ -345,5 +345,17 @@
   "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-29/video.mp4",
   "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-29/thumb.jpg",
   "pushed_at": "2026-12-29T05:54:02+00:00"
+ },
+ {
+  "date": "2026-12-29",
+  "channel": "extras1",
+  "title": "extras1 2026-12-29",
+  "source": "local",
+  "status": "rendered",
+  "youtube": "",
+  "size": 207097300,
+  "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-29-extras1/video.mp4",
+  "thumb": "",
+  "pushed_at": "2026-12-29T05:54:49+00:00"
  }
 ]
