@@ -764,6 +764,10 @@ a.runbtn {
   white-space: nowrap;
 }
 .badge.success { color: var(--green); border-color: #26593C; background: rgba(38, 89, 60, .18); }
+.badge.deleted { color: #FF8A8A; border-color: #5A3030; background: rgba(90, 48, 48, .18); text-decoration: line-through; }
+.badge.chan { color: #9CD6FF; border-color: #2A4A66; background: rgba(42, 74, 102, .20); }
+.badge.chan-extras1 { color: #FFD166; border-color: #665A2A; background: rgba(102, 90, 42, .20); }
+.badge.chan-exdoc { color: #C8A2FF; border-color: #4A3666; background: rgba(74, 54, 102, .20); }
 .badge.failure, .badge.cancelled { color: #FF8A8A; border-color: #5A3030; background: rgba(90, 48, 48, .18); }
 .badge.in_progress, .badge.queued, .badge.requested,
 .badge.waiting { color: var(--amber); border-color: #6B5227; background: rgba(107, 82, 39, .16); }

@@ -152,6 +152,7 @@ async function loadIndex() {
 }
 
 function statusBadge(e) {
+  if (e.status === "deleted") return '<span class="badge deleted">deleted</span>';
   if (e.status === "published" && e.youtube) {
     return '<a class="badge success" target="_blank" rel="noopener" href="https://youtu.be/'
       + e.youtube + '">published &#8599;</a>';
@@ -268,7 +269,10 @@ function visibleEntries() {
   // every video under ITS OWN channel tab (owner 2026-12-25)
   let list = entries.filter((e) => (e.channel || "exsticks2") === vchannel
     && inSegment(e));
-  if (statusFilter !== "all") {
+  if (statusFilter === "all") {
+    // deleted videos are history, not gallery cards (2026-12-28 cleanup)
+    list = list.filter((e) => e.status !== "deleted");
+  } else {
     list = list.filter((e) => (e.status || "rendered") === statusFilter);
   }
   const q = query.trim().toLowerCase();
