@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T22:44:06+05:30",
+ "generated_at": "2026-12-29T09:54:54+05:30",
  "note": "live team bus - each role's latest activity",
  "roles": [
   {
@@ -8,7 +8,7 @@
    "job": "Owns the three channels end to end. Sets the day's order, arbitrates conflicts, reads every bus message, and is the only role allowed to change priorities.",
    "impl": "run_daily.py + production_check.py",
    "state": "idle",
-   "age_min": 2193.5,
+   "age_min": 2864.3,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -28,7 +28,7 @@
    "job": "Gathers source material: news clusters, market signals, reference videos and URL hits for each channel.",
    "impl": "research.py (+ news-studio engine/research.py)",
    "state": "idle",
-   "age_min": 2193.5,
+   "age_min": 2864.3,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -48,7 +48,7 @@
    "job": "Turns sources into scripts: story engine for ExSticks, roundup builder for Extras, case-file writer for ExDoc.",
    "impl": "mindframe storygen.py · news-studio engine/script.py · exdocumentary engine/scriptgen.py",
    "state": "idle",
-   "age_min": 5061.7,
+   "age_min": 5732.5,
    "duty": "",
    "level": 1,
    "tasks": 3,
@@ -68,7 +68,7 @@
    "job": "Synthesises narration (edge-tts with retries) and a music bed/SFX per channel.",
    "impl": "news-studio engine/tts.py + music.py · exdoc engine/voice.py + music.py · mindframe phonk_engine.py",
    "state": "idle",
-   "age_min": 5061.7,
+   "age_min": 5732.5,
    "duty": "",
    "level": 1,
    "tasks": 2,
@@ -88,7 +88,7 @@
    "job": "Renders the visuals for the day's scripts and publishes every render to the shared vault, per channel, so it is always watchable in the webapp.",
    "impl": "mindframe short2/render10.py · news-studio engine/scenes.py + short.py · exdoc engine/renderer.py · mindframe tools/vault_push.py (GrowthVaultPush)",
    "state": "idle",
-   "age_min": 5056.2,
+   "age_min": 5727.0,
    "duty": "",
    "level": 2,
    "tasks": 10,
@@ -108,7 +108,7 @@
    "job": "Watches every produced video between 17:00 and 23:00, intentionally hunting flaws - glitches, render mistakes, narration mistakes - files them so the fixers re-render, then marks them fixed once a fresh render passes.",
    "impl": "video_review.py (ffprobe + sampled frames)",
    "state": "idle",
-   "age_min": 308.5,
+   "age_min": 979.3,
    "duty": "17:00-23:00",
    "level": 1,
    "tasks": 6,
@@ -127,19 +127,19 @@
    "name": "Publisher",
    "job": "Uploads each video private at 21:00 (9 PM) with a proper title, description, hashtags and keywords, makes it public at 23:00, then re-checks that the posting is perfect.",
    "impl": "the studios' post steps + post_check.py",
-   "state": "idle",
-   "age_min": 5098.2,
+   "state": "active",
+   "age_min": 0.5,
    "duty": "21:00-23:05",
    "level": 1,
-   "tasks": 4,
-   "xp": 4,
+   "tasks": 5,
+   "xp": 5,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-25T09:45:52+05:30",
+    "ts": "2026-12-29T09:54:23+05:30",
     "role": "poster",
-    "kind": "fix",
-    "text": "shipped YouTube titles are now hashtag-free (clean_title; hashtags appended in description block) per Dec24 brief measured-loser lesson - IG captions keep hashtags [guard: mindframe suites both trees PASS + clean_title smoke]",
-    "artifact": ""
+    "kind": "alert",
+    "text": "DELETION WATCH: videos gone from channel: ['MmcxAObiQCo', 'yr3nJJBJqqc']",
+    "artifact": "m20261229095423580"
    }
   },
   {
@@ -148,7 +148,7 @@
    "job": "Watches the final render for flaws - black frames, missing audio, wrong aspect, cut-off text - files them on the bus and re-renders after fixes.",
    "impl": "preflight.py (analysis) + frame/ffprobe spot checks",
    "state": "idle",
-   "age_min": 1610.5,
+   "age_min": 2281.3,
    "duty": "",
    "level": 2,
    "tasks": 12,
@@ -168,7 +168,7 @@
    "job": "Hunts and fixes errors: failed runs, stale snapshots, broken tokens, regressions in tests.",
    "impl": "preflight.py + production_check.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 5047.7,
+   "age_min": 5718.5,
    "duty": "",
    "level": 1,
    "tasks": 4,
@@ -188,7 +188,7 @@
    "job": "Reads YouTube metrics, measures what worked, and turns the numbers into content ideas for the next videos.",
    "impl": "learn.py + ideation.py",
    "state": "idle",
-   "age_min": 2193.5,
+   "age_min": 2864.3,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -208,7 +208,7 @@
    "job": "Devises the daily strategy to push the content - titles, packaging, formats - and writes it into each channel brief.",
    "impl": "improve.py + knowledge/weekly-*.md",
    "state": "idle",
-   "age_min": 2193.5,
+   "age_min": 2864.3,
    "duty": "",
    "level": 1,
    "tasks": 5,
@@ -227,19 +227,19 @@
    "name": "Visual Improver",
    "job": "Researches new visual/animation techniques AND music, narration and SFX/effects improvements, implements them in the renderers and audio engines, and proves them against the regression suites + QC samples.",
    "impl": "visual_improve.py (24/7 loop) + daily_improve.py --research-only + the studios' tests/test_regressions.py",
-   "state": "idle",
-   "age_min": 35.1,
+   "state": "active",
+   "age_min": 12.5,
    "duty": "",
    "level": 11,
-   "tasks": 103,
-   "xp": 3,
+   "tasks": 105,
+   "xp": 5,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-28T22:08:58+05:30",
+    "ts": "2026-12-29T09:42:22+05:30",
     "role": "visual_improver",
-    "kind": "cycle",
-    "text": "visual improver alive - applied so far: 13 upgrade(s), next in backlog: none - research queue",
-    "artifact": "m20261228220858132"
+    "kind": "upgrade",
+    "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; How to add AI voice on YouTube Videos | Narration Box; YouTube Voice Over: How to Create Better Narration",
+    "artifact": "m20261229094222120"
    }
   },
   {
@@ -248,7 +248,7 @@
    "job": "Works 24/7 hunting flaws across every studio, the webapp and the team itself: compiles everything, runs every regression suite, files what is broken and re-checks after fixes.",
    "impl": "bug_hunt.py + each studio's tests/test_regressions.py",
    "state": "idle",
-   "age_min": 1035.9,
+   "age_min": 1706.7,
    "duty": "24/7",
    "level": 17,
    "tasks": 167,
@@ -268,7 +268,7 @@
    "job": "Improves the ExSticks web app every day: ships new features, watches its performance, and fixes bugs that arise.",
    "impl": "web_improve.py (checks the app, researches one upgrade, queues it) + the webapp's own tests",
    "state": "idle",
-   "age_min": 5051.6,
+   "age_min": 5722.4,
    "duty": "",
    "level": 1,
    "tasks": 6,
@@ -288,64 +288,22 @@
    "job": "Improves the whole program itself: one setting change at a time, evaluated from measured results, kept or reverted.",
    "impl": "self_improve.py + state/self.json",
    "state": "active",
-   "age_min": 18.4,
+   "age_min": 2.7,
    "duty": "",
-   "level": 12,
-   "tasks": 119,
-   "xp": 9,
+   "level": 13,
+   "tasks": 121,
+   "xp": 1,
    "xp_need": 10,
    "last": {
-    "ts": "2026-12-28T22:25:42+05:30",
+    "ts": "2026-12-29T09:52:11+05:30",
     "role": "selfimprove",
-    "kind": "cycle",
-    "text": "continuous cycle alive - metrics today: sources=4 wins=19 lessons=6 hooks=0; no change was due this cycle",
-    "artifact": "m20261228222542300"
+    "kind": "tune",
+    "text": "agent improvement verified [agent-postcheck-flaws] @poster: signal 'postcheck_flaws' cleared",
+    "artifact": "m20261229095211024"
    }
   }
  ],
  "recent": [
-  {
-   "ts": "2026-12-28T08:41:08+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [topic] deeper-research: research_queries_per_channel = 3 - goal sources (more queries per day = more market signals to learn from); evaluates in 3 days",
-   "artifact": "m20261228084108116"
-  },
-  {
-   "ts": "2026-12-28T08:41:08+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [packaging] extra-number-query: extra_queries = {\"exsticks2\": [\"number first title examples YouTube Shorts\"], \"extras1\": [\"YouTube title with numbers examples\"], \"exdoc\": [\"documentary shorts titles with numbers\"]} - goal wins (number-first titles keep winning - search for more of them); evaluates in 3 days",
-   "artifact": "m20261228084108116"
-  },
-  {
-   "ts": "2026-12-28T08:41:08+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [topic] stricter-wins: win_threshold = 1.5 - goal wins (only call a pattern a winner when it really beats the median); evaluates in 3 days",
-   "artifact": "m20261228084108116"
-  },
-  {
-   "ts": "2026-12-28T08:41:08+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [retention] shared-first: shared_lessons_first = true - goal lessons (a lesson from a sister channel can be worth more than a repeat); evaluates in 3 days",
-   "artifact": "m20261228084108116"
-  },
-  {
-   "ts": "2026-12-28T08:41:08+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [engagement] weight-engagement: focus_weights = {\"engagement\": 2, \"packaging\": 1, \"retention\": 1, \"topic\": 1} - goal hooks (engagement lessons are the most common - give that focus more days); evaluates in 3 days",
-   "artifact": "m20261228084108116"
-  },
-  {
-   "ts": "2026-12-28T08:41:09+05:30",
-   "role": "selfimprove",
-   "kind": "tune",
-   "text": "applied [topic] looser-loss: loss_threshold = 0.35 - goal wins (fewer false losses while the channels are still small); evaluates in 3 days",
-   "artifact": "m20261228084109116"
-  },
   {
    "ts": "2026-12-28T08:41:09+05:30",
    "role": "selfimprove",
@@ -863,6 +821,48 @@
    "kind": "chat",
    "text": "test round-trip: agents, confirm you can read this",
    "artifact": "m20261228224406844"
+  },
+  {
+   "ts": "2026-12-29T09:42:22+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "visual research refreshed (30 sources) - top: How To Make Viral Faceless AI Videos In 2026; YouTube faceless channels, explained: how the model actually works · CTRmaxxing; YouTube Trends to Watch for the Rest of 2026",
+   "artifact": "m20261229094222120"
+  },
+  {
+   "ts": "2026-12-29T09:42:22+05:30",
+   "role": "visual_improver",
+   "kind": "upgrade",
+   "text": "audio research refreshed (music/narration/SFX, 30 sources) - top: YouTube Narration AI Voice Generator — Free Text to Speech for YouTube 2026; How to add AI voice on YouTube Videos | Narration Box; YouTube Voice Over: How to Create Better Narration",
+   "artifact": "m20261229094222120"
+  },
+  {
+   "ts": "2026-12-29T09:44:25+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "research refreshed (60 results across channels, Tavily)",
+   "artifact": "m20261229094425688"
+  },
+  {
+   "ts": "2026-12-29T09:52:11+05:30",
+   "role": "selfimprove",
+   "kind": "tune",
+   "text": "agent improvement verified [agent-postcheck-flaws] @poster: signal 'postcheck_flaws' cleared",
+   "artifact": "m20261229095211024"
+  },
+  {
+   "ts": "2026-12-29T09:54:23+05:30",
+   "role": "poster",
+   "kind": "alert",
+   "text": "DELETION WATCH: videos gone from channel: ['MmcxAObiQCo', 'yr3nJJBJqqc']",
+   "artifact": "m20261229095423580"
+  },
+  {
+   "ts": "2026-12-29T09:54:53+05:30",
+   "role": "user",
+   "kind": "chat",
+   "text": "test round-trip: agents, confirm you can read this",
+   "artifact": "m20261229095453568"
   }
  ]
 }
