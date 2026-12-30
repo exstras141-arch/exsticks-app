@@ -372,5 +372,18 @@
   "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-29-exdoc/video.mp4",
   "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-29-exdoc/thumb.jpg",
   "pushed_at": "2026-12-29T05:56:23+00:00"
+ },
+ {
+  "date": "2026-12-30",
+  "channel": "exsticks2",
+  "title": "3 Started. 1 Finished 365 Days",
+  "source": "local",
+  "status": "rendered",
+  "youtube": "",
+  "size": 10206704,
+  "video": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-30/video.mp4",
+  "short": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-30/short.mp4",
+  "thumb": "https://github.com/exstras141-arch/exsticks-vault/releases/download/d-2026-12-30/thumb.jpg",
+  "pushed_at": "2026-12-30T03:32:53+00:00"
  }
 ]
