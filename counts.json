@@ -1,6 +1,39 @@
 {
- "updated": "2027-01-01T00:41:07+00:00",
- "youtube": {},
+ "updated": "2027-01-01T00:46:53+00:00",
+ "youtube": {
+  "2os5Yj029Rg": {
+   "views": 1073,
+   "likes": 11
+  },
+  "RxuC7k5kTyk": {
+   "views": 0,
+   "likes": 0
+  },
+  "OFpbaxaJ1Hs": {
+   "views": 3,
+   "likes": 0
+  },
+  "sTORfQLxzQY": {
+   "views": 125,
+   "likes": 2
+  },
+  "dBeC6oJycLY": {
+   "views": 5,
+   "likes": 1
+  },
+  "4DrP-oCBO7M": {
+   "views": 1214,
+   "likes": 29
+  },
+  "PItBW7m7ts4": {
+   "views": 6,
+   "likes": 1
+  },
+  "vtaFdpG4tho": {
+   "views": 3,
+   "likes": 1
+  }
+ },
  "instagram": {
   "DhmUQSeMdJl": {
    "views": 0,
@@ -63,14 +96,5 @@
    "likes": 38
   }
  },
- "missing": [
-  "2os5Yj029Rg",
-  "RxuC7k5kTyk",
-  "OFpbaxaJ1Hs",
-  "sTORfQLxzQY",
-  "dBeC6oJycLY",
-  "4DrP-oCBO7M",
-  "PItBW7m7ts4",
-  "vtaFdpG4tho"
- ]
+ "missing": []
 }
