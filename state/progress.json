@@ -1,8 +1,8 @@
 {
- "phase": "instagram",
- "pct": 100.0,
- "detail": "posted to Instagram",
+ "phase": "upload",
+ "pct": 0.0,
+ "detail": "uploading to YouTube (private)",
  "source": "cloud",
  "date": "2027-01-02",
- "updated_at": "2027-01-02T17:59:25+00:00"
+ "updated_at": "2027-01-02T18:40:14+00:00"
 }
